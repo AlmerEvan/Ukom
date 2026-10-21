@@ -2,7 +2,6 @@ package com.example.filmversefe.data.repository
 
 import com.example.filmversefe.data.api.FilmApiService
 import com.example.filmversefe.data.model.Film
-import javax.inject.Inject
 import kotlinx.coroutines.withTimeout
 
 /**
@@ -14,9 +13,9 @@ import kotlinx.coroutines.withTimeout
  * - Data transformation
  * - Caching (opsional)
  *
- * Dependency Injection: Hilt
+ * Dependency Injection: Manual (di cellphone via FilmViewModelFactory)
  */
-class FilmRepository @Inject constructor(
+class FilmRepository(
     private val api: FilmApiService
 ) {
 
