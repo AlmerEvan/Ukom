@@ -1,15 +1,10 @@
 package com.example.filmversefe.ui.screens
 
-import androidx.compose.animation.AnimatedVisibility
-import androidx.compose.animation.fadeOut
-import androidx.compose.animation.shrinkVertically
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
-import androidx.compose.foundation.layout.BoxWithConstraints
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.PaddingValues
-import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
@@ -39,12 +34,9 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.foundation.layout.fillMaxWidth
 import com.example.filmversefe.data.model.Film
 import com.example.filmversefe.ui.components.PosterGridCard
-import com.example.filmversefe.ui.theme.FilmverseDarkSlateGray
 import com.example.filmversefe.ui.theme.FilmverseMidnightBlack
-import com.example.filmversefe.ui.theme.FilmverseLightGray
 import com.example.filmversefe.ui.theme.FilmverseOffWhite
 import com.example.filmversefe.ui.theme.FilmverseCrimsonRed
 import com.example.filmversefe.ui.viewmodel.FavoriteViewModel
