@@ -155,46 +155,6 @@ class SearchViewModel(
         isLoading = false
     }
 
-    /**
-     * Toggle favorite status
-     *
-     * @param film Film yang akan di-toggle
-     */
-    fun toggleFavorite(film: Film) {
-        viewModelScope.launch {
-            try {
-                val updatedFilm = repository.toggleFavorite(film.id)
-
-                // Update search results dengan film yang sudah updated
-                searchResults = searchResults.map {
-                    if (it.id == updatedFilm.id) updatedFilm else it
-                }
-            } catch (e: Exception) {
-                errorMessage = "Failed to update favorite: ${e.message}"
-            }
-        }
-    }
-    
-    /**
-     * Toggle watchlist status
-     *
-     * @param film Film yang akan di-toggle
-     */
-    fun toggleWatchlist(film: Film) {
-        viewModelScope.launch {
-            try {
-                val updatedFilm = repository.toggleWatchlist(film.id)
-
-                // Update search results dengan film yang sudah updated
-                searchResults = searchResults.map {
-                    if (it.id == updatedFilm.id) updatedFilm else it
-                }
-            } catch (e: Exception) {
-                errorMessage = "Failed to update watchlist: ${e.message}"
-            }
-        }
-    }
-
     companion object {
         /** Debounce live search (ms) */
         private const val SEARCH_DEBOUNCE_MS = 300L

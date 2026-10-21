@@ -77,8 +77,6 @@ object NavigationRoutes {
     const val TERMS = "terms"
     const val ABOUT = "about"
 
-    fun detailRoute(filmId: String) = "detail/$filmId"
-
     fun availabilityRoute(filmId: String) = "availability/$filmId"
 
     /**

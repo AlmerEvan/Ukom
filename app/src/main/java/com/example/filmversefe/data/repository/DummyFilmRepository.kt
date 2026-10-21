@@ -1179,40 +1179,10 @@ object DummyFilmRepository {
     )
 
     /**
-     * Get film by ID
-     */
-    fun getFilmById(id: String): Film? {
-        return getDummyFilms().find { it.id == id }
-    }
-
-    /**
-     * Get films by category (FILM, SERIES, ANIME)
-     */
-    fun getFilmsByCategory(category: String): List<Film> {
-        return getDummyFilms().filter { it.category == category }
-    }
-
-    /**
      * Get films by type (film, series, anime) - legacy support
      */
     fun getFilmsByType(type: String): List<Film> {
         return getDummyFilms().filter { it.type == type }
-    }
-
-    /**
-     * Get top rated films (rating >= 8.8)
-     */
-    fun getTopRatedFilms(): List<Film> {
-        return getDummyFilms()
-            .filter { it.isTopRated }
-            .sortedByDescending { it.rating }
-    }
-
-    /**
-     * Get trending films
-     */
-    fun getTrendingFilms(): List<Film> {
-        return getDummyFilms().filter { it.isTrending }
     }
 
     /**

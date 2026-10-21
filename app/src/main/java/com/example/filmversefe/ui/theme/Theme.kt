@@ -2,7 +2,6 @@ package com.example.filmversefe.ui.theme
 
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.darkColorScheme
-import androidx.compose.material3.lightColorScheme
 import androidx.compose.runtime.Composable
 
 /**
@@ -51,15 +50,6 @@ private val FilmverseDarkColorScheme = darkColorScheme(
     outlineVariant = FilmverseMutedGray,
     
     scrim = FilmverseOverlay
-)
-
-/**
- * Light Color Scheme (tidak digunakan untuk FILMVERSE, tapi tetap ada untuk fallback)
- */
-private val FilmverseLightColorScheme = lightColorScheme(
-    primary = FilmverseCrimsonRed,
-    secondary = FilmverseDarkSlateGray,
-    tertiary = FilmverseCrimsonRed
 )
 
 /**

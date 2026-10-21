@@ -393,42 +393,6 @@ fun PremiumFeatureRow(
 }
 
 /**
- * Premium Feature Item for guest screen
- */
-@Composable
-fun PremiumFeatureItem(
-    icon: ImageVector,
-    label: String,
-    tint: Color
-) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp)
-    ) {
-        Box(
-            modifier = Modifier
-                .size(64.dp)
-                .clip(CircleShape)
-                .background(Color(0xFF1A1A1A))
-                .border(1.dp, Color(0xFF333333), CircleShape),
-            contentAlignment = Alignment.Center
-        ) {
-            Icon(
-                imageVector = icon,
-                contentDescription = label,
-                tint = tint,
-                modifier = Modifier.size(28.dp)
-            )
-        }
-        Text(
-            text = label,
-            fontSize = 12.sp,
-            color = Color(0xFFB0B0B0)
-        )
-    }
-}
-
-/**
  * Logged In Profile Content
  */
 @Composable
@@ -734,44 +698,6 @@ fun ProfileStatsSection(
     }
 }
 
-@Composable
-fun StatItem(
-    value: String,
-    label: String,
-    title: String,
-    valueColor: Color
-) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally
-    ) {
-        Text(
-            text = title,
-            fontSize = 10.sp,
-            fontWeight = FontWeight.Medium,
-            color = Color(0xFF808080),
-            letterSpacing = 1.sp
-        )
-        Spacer(modifier = Modifier.height(8.dp))
-        Row(
-            verticalAlignment = Alignment.Bottom
-        ) {
-            Text(
-                text = value,
-                fontSize = 28.sp,
-                fontWeight = FontWeight.Bold,
-                color = valueColor
-            )
-            Spacer(modifier = Modifier.width(4.dp))
-            Text(
-                text = label,
-                fontSize = 12.sp,
-                color = valueColor,
-                modifier = Modifier.padding(bottom = 4.dp)
-            )
-        }
-    }
-}
-
 /**
  * Collections Section
  */
@@ -930,79 +856,6 @@ fun MinimalCollectionItem(
     }
 }
 
-/**
- * Coming Soon Dialog
- */
-@Composable
-fun ComingSoonDialog(onDismiss: () -> Unit) {
-    Dialog(onDismissRequest = onDismiss) {
-        Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = Color(0xFF1C1C1E)
-            )
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.End
-                ) {
-                    IconButton(onClick = onDismiss) {
-                        Icon(
-                            imageVector = Icons.Filled.Close,
-                            contentDescription = "Close",
-                            tint = FilmverseOffWhite.copy(alpha = 0.6f),
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
-                }
-
-                // Icon
-                Box(
-                    modifier = Modifier
-                        .size(64.dp)
-                        .clip(CircleShape)
-                        .background(Color(0xFF666666).copy(alpha = 0.15f)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.Filled.People,
-                        contentDescription = "Friends",
-                        tint = Color(0xFF999999),
-                        modifier = Modifier.size(32.dp)
-                    )
-                }
-                
-                Spacer(modifier = Modifier.height(16.dp))
-                
-                Text(
-                    text = "Coming Soon!",
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White
-                )
-                
-                Spacer(modifier = Modifier.height(8.dp))
-                
-                Text(
-                    text = "Friends feature will be available in the next update. Stay tuned!",
-                    fontSize = 14.sp,
-                    color = Color(0xFFB0B0B0),
-                    textAlign = TextAlign.Center,
-                    lineHeight = 20.sp
-                )
-            }
-        }
-    }
-}
 /**
  * Logout Confirmation Dialog
  */

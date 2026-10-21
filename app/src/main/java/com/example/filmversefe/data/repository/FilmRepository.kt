@@ -105,21 +105,6 @@ class FilmRepository @Inject constructor(
     }
 
     /**
-     * Fetch film berdasarkan type (film, series, anime)
-     *
-     * @param type Film type
-     * @return List<Film>
-     */
-    suspend fun fetchFilmsByType(type: String): List<Film> {
-        return try {
-            api.getFilms().filter { it.type == type }
-        } catch (e: Exception) {
-            // Fallback ke dummy data
-            DummyFilmRepository.getFilmsByType(type)
-        }
-    }
-
-    /**
      * Toggle favorite status
      *
      * @param id Film ID

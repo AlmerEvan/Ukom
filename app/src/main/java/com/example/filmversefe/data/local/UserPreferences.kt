@@ -82,32 +82,4 @@ class UserPreferences(context: Context) {
         email = null
         // Keep local data (favorites, watchlist) but clear session
     }
-    
-    /**
-     * Add a movie to recently viewed
-     */
-    fun addToRecentlyViewed(filmId: String) {
-        val current = recentlyViewedIds.toMutableList()
-        current.remove(filmId) // Remove if exists
-        current.add(0, filmId) // Add to front
-        recentlyViewedIds = current
-    }
-    
-    /**
-     * Add to search history
-     */
-    fun addToSearchHistory(query: String) {
-        if (query.isBlank()) return
-        val current = searchHistory.toMutableList()
-        current.remove(query) // Remove if exists
-        current.add(0, query) // Add to front
-        searchHistory = current
-    }
-    
-    /**
-     * Clear search history
-     */
-    fun clearSearchHistory() {
-        searchHistory = emptyList()
-    }
 }

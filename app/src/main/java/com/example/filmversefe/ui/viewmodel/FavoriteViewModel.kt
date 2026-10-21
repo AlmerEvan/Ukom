@@ -59,23 +59,6 @@ class FavoriteViewModel(
     }
 
     /**
-     * Remove dari favorit
-     *
-     * @param film Film yang akan dihapus
-     */
-    fun removeFavorite(film: Film) {
-        viewModelScope.launch {
-            try {
-                repository.toggleFavorite(film.id)
-                // Refresh list
-                loadFavorites()
-            } catch (e: Exception) {
-                errorMessage = "Failed to remove favorite: ${e.message}"
-            }
-        }
-    }
-
-    /**
      * Retry loading favorites
      */
     fun retryLoadFavorites() {

@@ -75,13 +75,4 @@ class DetailViewModel(
             }
         }
     }
-
-    /**
-     * Retry loading film
-     *
-     * @param id Film ID
-     */
-    fun retryLoadFilm(id: String) {
-        loadFilm(id)
-    }
 }

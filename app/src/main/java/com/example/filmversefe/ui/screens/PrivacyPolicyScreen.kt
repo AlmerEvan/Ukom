@@ -171,55 +171,6 @@ fun PrivacyPolicyScreen(
 }
 
 /**
- * Status Bar Overlay
- */
-@Composable
-fun StatusBarOverlay() {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .height(48.dp)
-            .background(
-                FilmverseMidnightBlack.copy(alpha = 0.8f)
-            )
-            .padding(horizontal = 32.dp),
-        horizontalArrangement = Arrangement.SpaceBetween,
-        verticalAlignment = Alignment.CenterVertically
-    ) {
-        Text(
-            text = "9:41",
-            fontSize = 14.sp,
-            fontWeight = FontWeight.SemiBold,
-            color = FilmverseOffWhite
-        )
-
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(6.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Icon(
-                imageVector = Icons.Default.SignalCellularAlt,
-                contentDescription = "Signal",
-                tint = FilmverseOffWhite,
-                modifier = Modifier.size(18.dp)
-            )
-            Icon(
-                imageVector = Icons.Default.Wifi,
-                contentDescription = "WiFi",
-                tint = FilmverseOffWhite,
-                modifier = Modifier.size(18.dp)
-            )
-            Icon(
-                imageVector = Icons.Default.BatteryFull,
-                contentDescription = "Battery",
-                tint = FilmverseOffWhite,
-                modifier = Modifier.size(18.dp)
-            )
-        }
-    }
-}
-
-/**
  * Policy Numbered Section
  *
  * Dipakai bersama oleh Privacy Policy & Terms Conditions.

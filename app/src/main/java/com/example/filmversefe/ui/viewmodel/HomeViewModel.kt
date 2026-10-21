@@ -88,13 +88,6 @@ class HomeViewModel(
     }
 
     /**
-     * Retry loading films
-     */
-    fun retryLoadFilms() {
-        loadFilms()
-    }
-
-    /**
      * Toggle favorite status untuk film
      *
      * @param film Film yang akan di-toggle

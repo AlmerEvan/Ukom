@@ -206,11 +206,6 @@ class AuthViewModel(
         errorMessage = null
     }
 
-    /** Menghapus pesan sukses. */
-    fun clearSuccess() {
-        successMessage = null
-    }
-
     // ========== HELPER ==========
 
     /**
