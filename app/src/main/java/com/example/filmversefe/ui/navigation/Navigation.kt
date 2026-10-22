@@ -21,6 +21,7 @@ import com.example.filmversefe.data.api.RetrofitClient
 import com.example.filmversefe.data.local.UserPreferences
 import com.example.filmversefe.data.repository.AuthRepositoryProvider
 import com.example.filmversefe.data.repository.FilmRepository
+import com.example.filmversefe.ui.screens.AboutScreen
 import com.example.filmversefe.ui.screens.AvailabilityScreen
 import com.example.filmversefe.ui.screens.LoginScreen
 import com.example.filmversefe.ui.screens.MainScreen
@@ -30,6 +31,7 @@ import com.example.filmversefe.ui.screens.PrivacyPolicyScreen
 import com.example.filmversefe.ui.screens.RegisterScreen
 import com.example.filmversefe.ui.screens.SettingScreen
 import com.example.filmversefe.ui.screens.SplashScreen
+import com.example.filmversefe.ui.screens.TermsConditionsScreen
 import com.example.filmversefe.ui.viewmodel.AuthViewModel
 import com.example.filmversefe.ui.viewmodel.AuthViewModelFactory
 import com.example.filmversefe.ui.viewmodel.DetailViewModel
@@ -300,16 +302,22 @@ fun FilmVerseNavHost(
         // ========== TERMS OF SERVICE ==========
         composable(NavigationRoutes.TERMS) {
             RequireAuth(navController = navController) {
-                // TODO: Implement Terms of Service screen
-                TODO("Terms of Service screen not implemented")
+                TermsConditionsScreen(
+                    onBack = {
+                        navController.popBackStack()
+                    }
+                )
             }
         }
 
         // ========== ABOUT SCREEN ==========
         composable(NavigationRoutes.ABOUT) {
             RequireAuth(navController = navController) {
-                // TODO: Implement About screen
-                TODO("About screen not implemented")
+                AboutScreen(
+                    onBackClick = {
+                        navController.popBackStack()
+                    }
+                )
             }
         }
     }

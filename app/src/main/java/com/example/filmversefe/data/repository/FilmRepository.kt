@@ -51,6 +51,9 @@ class FilmRepository(
      * watch/providers, release_dates) dan disimpan di cache agar tidak
      * melakukan request ulang.
      *
+     * Request dibatasi dengan [withTimeout] agar screen detail tidak
+     * menggantung di state loading ketika server tidak terjangkau.
+     *
      * @param id Film ID
      * @return Film
      */
@@ -58,7 +61,9 @@ class FilmRepository(
         detailCache[id]?.let { return it }
 
         return try {
-            api.getFilmDetail(id).also { detailCache[id] = it }
+            withTimeout(DETAIL_TIMEOUT_MS) {
+                api.getFilmDetail(id)
+            }.also { detailCache[id] = it }
         } catch (e: Exception) {
             // Fallback ke dummy data
             val dummy = DummyFilmRepository.getDummyFilms().firstOrNull { it.id == id }
@@ -79,7 +84,11 @@ class FilmRepository(
             if (query.isBlank()) {
                 emptyList()
             } else {
-                api.searchFilms(query)
+                // Batas waktu agar search screen tidak menggantung di state
+                // loading ketika server tidak terjangkau
+                withTimeout(SEARCH_TIMEOUT_MS) {
+                    api.searchFilms(query)
+                }
             }
         } catch (e: Exception) {
             // Fallback ke dummy data search
@@ -142,5 +151,11 @@ class FilmRepository(
          * Cache detail film (shared antar instance repository).
          */
         private val detailCache = mutableMapOf<String, Film>()
+
+        /** Batas waktu request detail film (ms). */
+        private const val DETAIL_TIMEOUT_MS = 4_000L
+
+        /** Batas waktu request pencarian film (ms). */
+        private const val SEARCH_TIMEOUT_MS = 2_500L
     }
 }

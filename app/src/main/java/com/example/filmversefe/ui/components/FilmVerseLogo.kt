@@ -44,7 +44,7 @@ fun FilmVerseLogo(
         modifier = modifier,
         color = color,
         fontSize = fontSize,
-        lineHeight = fontSize * 1.2f,
+        lineHeight = fontSize * 1.05f,
         fontFamily = FontFamily.SansSerif,
         fontWeight = FontWeight.Normal,
         letterSpacing = (-0.5).sp,

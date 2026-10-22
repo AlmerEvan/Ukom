@@ -417,8 +417,7 @@ fun LoggedInProfileContent(
         item {
             ProfileHeader(
                 username = username,
-                onEditProfileClick = onEditProfileClick,
-                onSettingsClick = onSettingsClick
+                onEditProfileClick = onEditProfileClick
             )
         }
         
@@ -437,7 +436,8 @@ fun LoggedInProfileContent(
                 watchlistCount = watchlistCount,
                 onFavoriteClick = onFavoriteClick,
                 onWatchlistClick = onWatchlistClick,
-                onSearchHistoryClick = onSearchHistoryClick
+                onSearchHistoryClick = onSearchHistoryClick,
+                onSettingsClick = onSettingsClick
             )
         }
         
@@ -481,8 +481,7 @@ fun LoggedInProfileContent(
 @Composable
 fun ProfileHeader(
     username: String,
-    onEditProfileClick: () -> Unit,
-    onSettingsClick: () -> Unit
+    onEditProfileClick: () -> Unit
 ) {
     Column(
         modifier = Modifier
@@ -531,34 +530,15 @@ fun ProfileHeader(
                 modifier = Modifier.weight(1f),
                 verticalArrangement = Arrangement.spacedBy(4.dp)
             ) {
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    verticalAlignment = Alignment.CenterVertically
-                ) {
-                    Text(
-                        text = username,
-                        fontSize = 36.sp,
-                        fontWeight = FontWeight.Light,
-                        color = FilmverseOffWhite,
-                        letterSpacing = (-0.5).sp,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis,
-                        modifier = Modifier.weight(1f, fill = false)
-                    )
-
-                    // Settings icon - sejajar vertikal dengan nama, di kanan nama
-                    IconButton(
-                        onClick = onSettingsClick,
-                        modifier = Modifier.size(48.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Filled.Settings,
-                            contentDescription = "Settings",
-                            tint = FilmverseLightGray.copy(alpha = 0.7f),
-                            modifier = Modifier.size(20.dp)
-                        )
-                    }
-                }
+                Text(
+                    text = username,
+                    fontSize = 36.sp,
+                    fontWeight = FontWeight.Light,
+                    color = FilmverseOffWhite,
+                    letterSpacing = (-0.5).sp,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
 
                 // Edit Profile - text only (tanpa ikon & border)
                 Box(
@@ -707,7 +687,8 @@ fun CollectionsSection(
     watchlistCount: Int,
     onFavoriteClick: () -> Unit,
     onWatchlistClick: () -> Unit,
-    onSearchHistoryClick: () -> Unit
+    onSearchHistoryClick: () -> Unit,
+    onSettingsClick: () -> Unit
 ) {
     Column(
         modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp)
@@ -784,6 +765,16 @@ fun CollectionsSection(
             title = "Search History",
             subtitle = "View recent activity",
             onClick = onSearchHistoryClick
+        )
+        
+        Spacer(modifier = Modifier.height(12.dp))
+        
+        // Setting - Compact Card (item paling bawah di section Collections)
+        MinimalCollectionItem(
+            icon = Icons.Filled.Settings,
+            title = "Setting",
+            subtitle = "App preferences",
+            onClick = onSettingsClick
         )
     }
 }

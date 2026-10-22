@@ -55,6 +55,14 @@ class SearchViewModel(
     /** Job pencarian aktif (dibatalkan bila query berubah) */
     private var searchJob: Job? = null
 
+    /**
+     * Token request terakhir.
+     *
+     * Dipakai untuk mengabaikan hasil pencarian yang sudah basi (race
+     * condition antar request).
+     */
+    private var searchToken = 0
+
     init {
         loadPopularFilms()
     }
@@ -81,8 +89,10 @@ class SearchViewModel(
     /**
      * Update search query dan langsung menjalankan pencarian (live search).
      *
-     * Pencarian dibatalkan & di-debounce selama [SEARCH_DEBOUNCE_MS] supaya
-     * request sebelumnya tidak menimpa hasil yang baru (race condition).
+     * - Pencarian dibatalkan & di-debounce selama [SEARCH_DEBOUNCE_MS] agar
+     *   tidak ada request bertumpuk.
+     * - Hasil basi diabaikan lewat [searchToken].
+     * - Pencarian hanya mencocokkan **judul** film (case-insensitive).
      *
      * @param query Search keyword
      */
@@ -91,6 +101,7 @@ class SearchViewModel(
 
         // Batalkan pencarian sebelumnya
         searchJob?.cancel()
+        val token = ++searchToken
 
         if (query.isBlank()) {
             searchResults = emptyList()
@@ -106,12 +117,19 @@ class SearchViewModel(
             delay(SEARCH_DEBOUNCE_MS)
 
             try {
-                searchResults = repository.searchFilms(query)
+                val results = filterByTitle(repository.searchFilms(query), query)
+                if (token == searchToken) {
+                    searchResults = results
+                }
             } catch (e: Exception) {
-                errorMessage = "Gagal mencari film: ${e.message}"
-                searchResults = emptyList()
+                if (token == searchToken) {
+                    errorMessage = "Gagal mencari film: ${e.message}"
+                    searchResults = emptyList()
+                }
             } finally {
-                isLoading = false
+                if (token == searchToken) {
+                    isLoading = false
+                }
             }
         }
     }
@@ -128,17 +146,25 @@ class SearchViewModel(
 
         // Batalkan pencarian sebelumnya & jalankan tanpa debounce
         searchJob?.cancel()
+        val token = ++searchToken
         hasSearched = true
 
         searchJob = viewModelScope.launch {
             isLoading = true
             try {
-                searchResults = repository.searchFilms(query)
+                val results = filterByTitle(repository.searchFilms(query), query)
+                if (token == searchToken) {
+                    searchResults = results
+                }
             } catch (e: Exception) {
-                errorMessage = "Gagal mencari film: ${e.message}"
-                searchResults = emptyList()
+                if (token == searchToken) {
+                    errorMessage = "Gagal mencari film: ${e.message}"
+                    searchResults = emptyList()
+                }
             } finally {
-                isLoading = false
+                if (token == searchToken) {
+                    isLoading = false
+                }
             }
         }
     }
@@ -148,11 +174,33 @@ class SearchViewModel(
      */
     fun clearSearch() {
         searchJob?.cancel()
+        searchToken++
         searchQuery = ""
         searchResults = emptyList()
         errorMessage = null
         hasSearched = false
         isLoading = false
+    }
+
+    /**
+     * Filter hasil pencarian **hanya berdasarkan judul film**.
+     *
+     * - Pencocokan case-insensitive dengan "contains"
+     * - Judul yang diawali query didahulukan, lalu judul yang mengandung query
+     *
+     * @param films Hasil mentah dari repository
+     * @param query Keyword pencarian
+     */
+    private fun filterByTitle(films: List<Film>, query: String): List<Film> {
+        val keyword = query.trim()
+        if (keyword.isEmpty()) return emptyList()
+
+        val startsWith = films.filter { it.title.startsWith(keyword, ignoreCase = true) }
+        val contains = films.filter {
+            !it.title.startsWith(keyword, ignoreCase = true) &&
+                it.title.contains(keyword, ignoreCase = true)
+        }
+        return startsWith + contains
     }
 
     companion object {

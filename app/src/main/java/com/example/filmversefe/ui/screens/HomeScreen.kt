@@ -1,7 +1,6 @@
 package com.example.filmversefe.ui.screens
 
 import android.content.Intent
-import android.net.Uri
 import androidx.compose.foundation.background
 import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
@@ -31,6 +30,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
+import androidx.core.net.toUri
 import androidx.compose.ui.unit.sp
 import com.example.filmversefe.data.model.Film
 import com.example.filmversefe.ui.components.FilmVerseLogo
@@ -102,7 +102,7 @@ fun HomeScreen(
     val context = LocalContext.current
     val onTrailerClick: (Film) -> Unit = { film ->
         film.trailerUrl?.let { url ->
-            val intent = Intent(Intent.ACTION_VIEW, Uri.parse(url))
+            val intent = Intent(Intent.ACTION_VIEW, url.toUri())
             context.startActivity(intent)
         }
     }
@@ -275,7 +275,7 @@ private fun HomeTopBar(
         Box(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(top = 12.dp, bottom = 8.dp),
+                .padding(top = 8.dp, bottom = 4.dp),
             contentAlignment = Alignment.Center
         ) {
             FilmVerseLogo(fontSize = 30.sp)
@@ -313,7 +313,7 @@ private fun CategoryTab(
     Column(
         modifier = modifier
             .clickable(onClick = onClick)
-            .padding(top = 4.dp),
+            .padding(top = 2.dp),
         horizontalAlignment = Alignment.CenterHorizontally
     ) {
         Text(
@@ -324,7 +324,7 @@ private fun CategoryTab(
             maxLines = 1
         )
 
-        Spacer(modifier = Modifier.height(10.dp))
+        Spacer(modifier = Modifier.height(8.dp))
 
         // Indikator garis bawah
         Box(
@@ -336,6 +336,6 @@ private fun CategoryTab(
                 )
         )
 
-        Spacer(modifier = Modifier.height(10.dp))
+        Spacer(modifier = Modifier.height(8.dp))
     }
 }

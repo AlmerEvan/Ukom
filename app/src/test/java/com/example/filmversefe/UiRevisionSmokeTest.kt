@@ -2,9 +2,12 @@ package com.example.filmversefe
 
 import android.content.Context
 import androidx.compose.ui.test.assertIsDisplayed
+import androidx.compose.ui.test.hasScrollAction
+import androidx.compose.ui.test.hasText
 import androidx.compose.ui.test.junit4.createComposeRule
 import androidx.compose.ui.test.onNodeWithContentDescription
 import androidx.compose.ui.test.onNodeWithText
+import androidx.compose.ui.test.performScrollToNode
 import androidx.test.core.app.ApplicationProvider
 import androidx.test.ext.junit.runners.AndroidJUnit4
 import com.example.filmversefe.data.local.UserPreferences
@@ -67,7 +70,7 @@ class UiRevisionSmokeTest {
         composeTestRule.onNodeWithText("Recent Searches").assertIsDisplayed()
 
         // Placeholder search bar
-        composeTestRule.onNodeWithText("Search Film, Movie, ...").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Cari film, series, atau animasi").assertIsDisplayed()
     }
 
     @Test
@@ -87,7 +90,9 @@ class UiRevisionSmokeTest {
         // Tombol Edit Profile berupa teks (Title Case)
         composeTestRule.onNodeWithText("Edit Profile").assertIsDisplayed()
 
-        // Ikon Settings di sebelah nama
-        composeTestRule.onNodeWithContentDescription("Settings").assertIsDisplayed()
+        // Ikon Settings dipindah ke section Collections (item paling bawah)
+        composeTestRule.onNode(hasScrollAction())
+            .performScrollToNode(hasText("Setting"))
+        composeTestRule.onNodeWithText("Setting").assertIsDisplayed()
     }
 }

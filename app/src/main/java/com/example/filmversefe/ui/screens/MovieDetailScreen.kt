@@ -53,6 +53,7 @@ import androidx.compose.ui.draw.alpha
 import androidx.compose.ui.draw.scale
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
+import androidx.compose.ui.graphics.painter.ColorPainter
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.res.painterResource
@@ -67,8 +68,10 @@ import com.example.filmversefe.ui.components.CastCrewDetailsSection
 import com.example.filmversefe.ui.components.WhereToWatchRow
 import com.example.filmversefe.ui.theme.FilmverseCrimsonRed
 import com.example.filmversefe.ui.theme.FilmverseDarkSlateGray
+import com.example.filmversefe.ui.theme.FilmverseLightGray
 import com.example.filmversefe.ui.theme.FilmverseMidnightBlack
 import com.example.filmversefe.ui.theme.FilmverseOffWhite
+import com.example.filmversefe.ui.theme.FilmverseSurfaceVariant
 import com.example.filmversefe.ui.utils.ImageLoaderUtils
 import com.example.filmversefe.ui.viewmodel.DetailViewModel
 
@@ -193,7 +196,7 @@ fun MovieDetailScreen(
                             containerColor = FilmverseCrimsonRed
                         )
                     ) {
-                        Text("Retry", color = Color.White)
+                        Text("Coba Lagi", color = Color.White)
                     }
                 }
             }
@@ -212,11 +215,14 @@ fun MovieDetailScreen(
                         .aspectRatio(16f / 9f)
                 ) {
                     // Backdrop Image (BoxFit.cover + placeholder + error fallback)
+                    // CATATAN: placeholder memakai ColorPainter, bukan painterResource(),
+                    // karena drawable <shape> tidak bisa dipakai oleh painterResource()
+                    // (hanya vector & bitmap) - sebelumnya menyebabkan force close.
                     AsyncImage(
                         model = backdropImageModel,
                         contentDescription = "Backdrop",
                         contentScale = ContentScale.Crop,
-                        placeholder = painterResource(R.drawable.bg_image_placeholder),
+                        placeholder = ColorPainter(FilmverseSurfaceVariant),
                         error = painterResource(R.drawable.ic_image_error),
                         modifier = Modifier.fillMaxSize()
                     )

@@ -32,6 +32,7 @@ import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
+import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextField
@@ -49,6 +50,7 @@ import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.ContentScale
 import androidx.compose.ui.platform.LocalContext
 import androidx.compose.ui.text.SpanStyle
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
@@ -57,6 +59,7 @@ import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import com.example.filmversefe.data.local.UserPreferences
 import com.example.filmversefe.data.model.Film
 import com.example.filmversefe.ui.components.PosterGridCard
 import com.example.filmversefe.ui.theme.FilmverseBorder
@@ -72,10 +75,13 @@ import com.example.filmversefe.ui.viewmodel.SearchViewModel
  * Search Screen
  *
  * Features:
- * - Search bar dengan tombol kembali (kiri) dan tombol clear (kanan)
+ * - Search bar dengan tombol kembali (kiri) dan tombol clear (kanan, hanya
+ *   muncul saat ada teks)
  * - Fokus otomatis ke search bar saat screen dibuka
- * - Live search (debounce 300ms) sejak huruf pertama diketik
- * - "Recent Searches" (chip) + "Popular Search" (poster grid) saat input kosong
+ * - Live search (debounce 300ms) sejak huruf pertama diketik, hanya mencocokkan
+ *   judul film
+ * - "Recent Searches" (chip, disimpan saat pencarian benar-benar dijalankan)
+ *   + "Popular Search" (poster grid) saat input kosong
  * - Hasil pencarian: list vertikal poster + judul + tahun rilis
  */
 @Composable
@@ -90,9 +96,27 @@ fun SearchScreen(
     val isLoading = viewModel.isLoading
     val hasSearched = viewModel.hasSearched
 
-    // Recent searches state
-    val recentSearches = remember { mutableStateListOf("Inception", "Christopher Nolan", "Sci-Fi") }
+    val context = LocalContext.current
+    val userPrefs = remember { UserPreferences(context) }
+
+    // Recent searches - disimpan lokal, hanya diisi saat user benar-benar mencari
+    val recentSearches = remember {
+        mutableStateListOf<String>().apply {
+            addAll(userPrefs.searchHistory.ifEmpty { DEFAULT_RECENT_SEARCHES })
+        }
+    }
     val focusRequester = remember { FocusRequester() }
+
+    fun rememberSearch(query: String) {
+        val keyword = query.trim()
+        if (keyword.isEmpty()) return
+        recentSearches.remove(keyword)
+        recentSearches.add(0, keyword)
+        while (recentSearches.size > MAX_RECENT_SEARCHES) {
+            recentSearches.removeAt(recentSearches.lastIndex)
+        }
+        userPrefs.searchHistory = recentSearches.toList()
+    }
 
     // Fokus otomatis ke search bar saat screen dibuka
     LaunchedEffect(Unit) {
@@ -128,18 +152,20 @@ fun SearchScreen(
                 onValueChange = { newQuery ->
                     viewModel.updateSearchQuery(newQuery)
                 },
+                textStyle = SearchInputTextStyle,
                 placeholder = {
                     Text(
-                        text = "Search Film, Movie, ...",
-                        color = Color(0xFF8E8E93),
-                        fontSize = 16.sp
+                        text = "Cari film, series, atau animasi",
+                        style = SearchInputTextStyle.copy(color = SearchPlaceholderColor),
+                        maxLines = 1,
+                        overflow = TextOverflow.Ellipsis
                     )
                 },
                 leadingIcon = {
                     Icon(
                         imageVector = Icons.Filled.Search,
                         contentDescription = "Search",
-                        tint = Color(0xFF8E8E93),
+                        tint = SearchPlaceholderColor,
                         modifier = Modifier.size(20.dp)
                     )
                 },
@@ -150,7 +176,7 @@ fun SearchScreen(
                             Icon(
                                 imageVector = Icons.Filled.Close,
                                 contentDescription = "Clear search",
-                                tint = Color(0xFF8E8E93),
+                                tint = SearchPlaceholderColor,
                                 modifier = Modifier.size(20.dp)
                             )
                         }
@@ -162,11 +188,12 @@ fun SearchScreen(
                 keyboardActions = KeyboardActions(
                     onSearch = {
                         viewModel.executeSearch()
+                        rememberSearch(searchQuery)
                     }
                 ),
                 modifier = Modifier
                     .weight(1f)
-                    .height(48.dp)
+                    .height(52.dp)
                     .focusRequester(focusRequester),
                 colors = TextFieldDefaults.colors(
                     focusedTextColor = FilmverseOffWhite,
@@ -178,6 +205,7 @@ fun SearchScreen(
                     cursorColor = FilmverseCrimsonRed
                 ),
                 singleLine = true,
+                maxLines = 1,
                 shape = RoundedCornerShape(12.dp)
             )
         }
@@ -194,10 +222,7 @@ fun SearchScreen(
                     item {
                         Text(
                             text = "Recent Searches",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = Color(0xFF8E8E93),
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.SemiBold,
+                            style = SearchSectionTitleStyle,
                             modifier = Modifier.padding(bottom = 12.dp)
                         )
                     }
@@ -206,13 +231,14 @@ fun SearchScreen(
                     item {
                         LazyRow(
                             horizontalArrangement = Arrangement.spacedBy(8.dp),
-                            modifier = Modifier.padding(bottom = 32.dp)
+                            modifier = Modifier.padding(bottom = 28.dp)
                         ) {
                             items(recentSearches) { search ->
                                 RecentSearchChip(
                                     text = search,
                                     onRemove = {
                                         recentSearches.remove(search)
+                                        userPrefs.searchHistory = recentSearches.toList()
                                     },
                                     onClick = {
                                         viewModel.updateSearchQuery(search)
@@ -226,10 +252,7 @@ fun SearchScreen(
                     item {
                         Text(
                             text = "Popular Search",
-                            style = MaterialTheme.typography.labelMedium,
-                            color = Color(0xFF8E8E93),
-                            fontSize = 13.sp,
-                            fontWeight = FontWeight.SemiBold,
+                            style = SearchSectionTitleStyle,
                             modifier = Modifier.padding(bottom = 12.dp)
                         )
                     }
@@ -252,6 +275,7 @@ fun SearchScreen(
                                     }
 
                                     // Penyeimbang untuk baris terakhir yang tidak penuh
+                                    // (transparan - tidak muncul sebagai kotak kosong)
                                     repeat(POPULAR_GRID_COLUMNS - rowFilms.size) {
                                         Spacer(modifier = Modifier.weight(1f))
                                     }
@@ -291,7 +315,7 @@ fun SearchScreen(
                         modifier = Modifier.padding(32.dp)
                     ) {
                         Text(
-                            text = "Tidak ada hasil",
+                            text = "Film tidak ditemukan",
                             style = MaterialTheme.typography.headlineMedium,
                             color = FilmverseLightGray,
                             fontWeight = FontWeight.Light,
@@ -311,7 +335,10 @@ fun SearchScreen(
                             title = film.title,
                             year = film.releaseDate.take(4),
                             posterUrl = film.posterUrl,
-                            onClick = { onFilmClick(film) }
+                            onClick = {
+                                rememberSearch(searchQuery)
+                                onFilmClick(film)
+                            }
                         )
 
                         HorizontalDivider(
@@ -422,5 +449,31 @@ fun RecentSearchChip(
     }
 }
 
+/** Style bersama untuk teks input & placeholder search bar. */
+private val SearchInputTextStyle = TextStyle(
+    fontSize = 16.sp,
+    lineHeight = 22.sp,
+    fontWeight = FontWeight.Normal,
+    color = FilmverseOffWhite
+)
+
+/** Style bersama untuk judul section ("Recent Searches" & "Popular Search"). */
+private val SearchSectionTitleStyle = TextStyle(
+    fontSize = 14.sp,
+    lineHeight = 20.sp,
+    fontWeight = FontWeight.SemiBold,
+    color = Color(0xFF8E8E93),
+    letterSpacing = 0.2.sp
+)
+
+/** Warna placeholder search bar (abu-abu mengikuti tema). */
+private val SearchPlaceholderColor = Color(0xFF8E8E93)
+
 /** Jumlah kolom pada grid "Popular Search". */
 private const val POPULAR_GRID_COLUMNS = 3
+
+/** Maksimum jumlah riwayat pencarian yang disimpan. */
+private const val MAX_RECENT_SEARCHES = 10
+
+/** Riwayat pencarian bawaan (dipakai saat belum ada riwayat tersimpan). */
+private val DEFAULT_RECENT_SEARCHES = listOf("Inception", "Christopher Nolan", "Sci-Fi")

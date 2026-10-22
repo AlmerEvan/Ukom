@@ -12,6 +12,10 @@ object ImageLoaderUtils {
     /**
      * Konversi posterUrl ke model yang bisa digunakan AsyncImage
      * Format: "drawable://R.drawable.xxx" atau "banner_name" atau URL biasa
+     *
+     * Untuk drawable lokal dikembalikan sebagai URI `android.resource://`
+     * karena Coil 2 hanya menerima String/Uri/Drawable/Bitmap/ByteArray -
+     * resource id (Int) tidak bisa dimuat dan akan menghasilkan gambar kosong.
      */
     fun getImageModel(
         context: Context,
@@ -23,11 +27,7 @@ object ImageLoaderUtils {
             posterUrl.startsWith("drawable://") -> {
                 // Extract resource ID dari drawable path
                 val resourceName = posterUrl.removePrefix("drawable://")
-                context.resources.getIdentifier(
-                    resourceName,
-                    "drawable",
-                    context.packageName
-                )
+                resourceUri(context, resourceName)
             }
             posterUrl.startsWith("http") -> {
                 // URL biasa dari internet
@@ -35,13 +35,25 @@ object ImageLoaderUtils {
             }
             else -> {
                 // Assume it's a drawable resource name (e.g., "banner_inception")
-                context.resources.getIdentifier(
-                    posterUrl,
-                    "drawable",
-                    context.packageName
-                )
+                resourceUri(context, posterUrl)
             }
         }
+    }
+
+    /**
+     * URI resource lokal untuk drawable yangNamanya.
+     *
+     * Mengembalikan null bila resource tidak ditemukan, supaya UI bisa
+     * menampilkan placeholder alih-alih gambar rusak.
+     */
+    private fun resourceUri(context: Context, resourceName: String): String? {
+        val resourceId = context.resources.getIdentifier(
+            resourceName,
+            "drawable",
+            context.packageName
+        )
+        if (resourceId == 0) return null
+        return "android.resource://${context.packageName}/$resourceId"
     }
 
     /**
