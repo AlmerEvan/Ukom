@@ -89,10 +89,10 @@ fun RegisterScreen(
         val trimmedName = name.trim()
         val trimmedEmail = email.trim()
 
-        nameError = if (trimmedName.isEmpty()) "Nama tidak boleh kosong" else null
+        nameError = if (trimmedName.isEmpty()) "Name cannot be empty" else null
         emailError = when {
-            trimmedEmail.isEmpty() -> "Email tidak boleh kosong"
-            !Validators.isValidEmail(trimmedEmail) -> "Format email tidak valid"
+            trimmedEmail.isEmpty() -> "Email cannot be empty"
+            !Validators.isValidEmail(trimmedEmail) -> "Invalid email format"
             else -> null
         }
         if (nameError != null || emailError != null) return
@@ -125,7 +125,7 @@ fun RegisterScreen(
 
             // Judul & subjudul
             Text(
-                text = "Buat akun baru",
+                text = "Create a new account",
                 style = MaterialTheme.typography.headlineSmall,
                 color = FilmverseOffWhite,
                 textAlign = TextAlign.Center
@@ -134,7 +134,7 @@ fun RegisterScreen(
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                text = "Daftar untuk menyimpan film favoritmu",
+                text = "Register to save your favorite movies",
                 style = MaterialTheme.typography.bodyMedium,
                 color = FilmverseLightGray,
                 textAlign = TextAlign.Center
@@ -150,8 +150,8 @@ fun RegisterScreen(
                     if (nameError != null) nameError = null
                     viewModel.clearError()
                 },
-                label = "NAMA",
-                placeholder = "Nama lengkap",
+                label = "NAME",
+                placeholder = "Full name",
                 icon = Icons.Default.Person,
                 keyboardType = KeyboardType.Text,
                 imeAction = ImeAction.Next,
@@ -189,7 +189,7 @@ fun RegisterScreen(
 
             // Tombol Daftar
             AuthPrimaryButton(
-                text = "Daftar",
+                text = "Register",
                 isLoading = isLoading,
                 onClick = { submit() }
             )
@@ -203,7 +203,7 @@ fun RegisterScreen(
 
             // Registrasi dengan Google (dummy)
             GoogleSignInButton(
-                text = "Daftar dengan Google",
+                text = "Register with Google",
                 isLoading = isLoading,
                 onClick = {
                     focusManager.clearFocus()
@@ -215,8 +215,8 @@ fun RegisterScreen(
 
             // Link ke Login
             AuthFooterLink(
-                prefix = "Sudah punya akun?",
-                action = "Masuk",
+                prefix = "Already have an account?",
+                action = "Sign In",
                 onActionClick = onLoginClick
             )
 

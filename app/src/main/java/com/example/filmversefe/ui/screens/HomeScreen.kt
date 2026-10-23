@@ -16,6 +16,7 @@ import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
@@ -34,6 +35,7 @@ import androidx.core.net.toUri
 import androidx.compose.ui.unit.sp
 import com.example.filmversefe.data.model.Film
 import com.example.filmversefe.ui.components.FilmVerseLogo
+import com.example.filmversefe.ui.components.TabIndicator
 import com.example.filmversefe.ui.components.TopRatedSection
 import com.example.filmversefe.ui.components.TrendingSection
 import com.example.filmversefe.ui.theme.FilmverseCrimsonRed
@@ -326,14 +328,11 @@ private fun CategoryTab(
 
         Spacer(modifier = Modifier.height(8.dp))
 
-        // Indikator garis bawah
-        Box(
-            modifier = Modifier
-                .width(if (selected) 26.dp else 0.dp)
-                .height(2.dp)
-                .background(
-                    color = if (selected) FilmverseOffWhite else Color.Transparent
-                )
+        // Indikator garis bawah - gaya sama dengan tab Movie Detail (Gambar 3)
+        TabIndicator(
+            selected = selected,
+            width = 28.dp,
+            height = 2.dp
         )
 
         Spacer(modifier = Modifier.height(8.dp))

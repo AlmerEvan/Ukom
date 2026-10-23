@@ -69,8 +69,8 @@ fun LoginScreen(
     fun submit() {
         val trimmed = email.trim()
         emailError = when {
-            trimmed.isEmpty() -> "Email tidak boleh kosong"
-            !Validators.isValidEmail(trimmed) -> "Format email tidak valid"
+            trimmed.isEmpty() -> "Email cannot be empty"
+            !Validators.isValidEmail(trimmed) -> "Invalid email format"
             else -> null
         }
         if (emailError != null) return
@@ -103,7 +103,7 @@ fun LoginScreen(
 
             // Judul & subjudul
             Text(
-                text = "Selamat datang kembali",
+                text = "Welcome back",
                 style = MaterialTheme.typography.headlineSmall,
                 color = FilmverseOffWhite,
                 textAlign = TextAlign.Center
@@ -112,7 +112,7 @@ fun LoginScreen(
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                text = "Masuk untuk melanjutkan menjelajah dunia film",
+                text = "Sign in to continue exploring the world of film",
                 style = MaterialTheme.typography.bodyMedium,
                 color = FilmverseLightGray,
                 textAlign = TextAlign.Center
@@ -121,7 +121,7 @@ fun LoginScreen(
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                text = "Kode OTP hanya diperlukan saat pendaftaran akun baru.",
+                text = "OTP code is only required when registering a new account.",
                 style = MaterialTheme.typography.bodySmall,
                 color = FilmverseLightGray.copy(alpha = 0.7f),
                 textAlign = TextAlign.Center
@@ -157,7 +157,7 @@ fun LoginScreen(
 
             // Tombol Masuk
             AuthPrimaryButton(
-                text = "Masuk",
+                text = "Sign In",
                 isLoading = isLoading,
                 onClick = { submit() }
             )
@@ -171,7 +171,7 @@ fun LoginScreen(
 
             // Login dengan Google (dummy)
             GoogleSignInButton(
-                text = "Lanjutkan dengan Google",
+                text = "Continue with Google",
                 isLoading = isLoading,
                 onClick = {
                     focusManager.clearFocus()
@@ -183,8 +183,8 @@ fun LoginScreen(
 
             // Link ke Registrasi
             AuthFooterLink(
-                prefix = "Belum punya akun?",
-                action = "Daftar",
+                prefix = "Don't have an account?",
+                action = "Register",
                 onActionClick = onRegisterClick
             )
 

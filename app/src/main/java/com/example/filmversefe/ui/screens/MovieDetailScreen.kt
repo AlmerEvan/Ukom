@@ -1,8 +1,15 @@
 package com.example.filmversefe.ui.screens
 
+import androidx.compose.animation.core.LinearEasing
+import androidx.compose.animation.core.RepeatMode
+import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.animateFloatAsState
+import androidx.compose.animation.core.infiniteRepeatable
+import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
 import androidx.compose.foundation.background
+import androidx.compose.foundation.border
+import androidx.compose.foundation.clickable
 import androidx.compose.foundation.interaction.MutableInteractionSource
 import androidx.compose.foundation.interaction.collectIsPressedAsState
 import androidx.compose.foundation.layout.Arrangement
@@ -27,10 +34,12 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
 import androidx.compose.material.icons.filled.PlayArrow
+import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
@@ -50,7 +59,9 @@ import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.alpha
+import androidx.compose.ui.draw.clip
 import androidx.compose.ui.draw.scale
+import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.painter.ColorPainter
@@ -115,8 +126,8 @@ fun MovieDetailScreen(
         film?.let { AvailabilityMapper.build(it) }
     }
 
-    var isFavorite by remember { mutableStateOf(false) }
-    var isWatchlist by remember { mutableStateOf(false) }
+    var isFavorite by remember(film) { mutableStateOf(film?.isFavorite ?: false) }
+    var isWatchlist by remember(film) { mutableStateOf(film?.isWatchlist ?: false) }
 
     // Load film when screen opens
     LaunchedEffect(filmId) {
@@ -128,24 +139,9 @@ fun MovieDetailScreen(
             .fillMaxSize()
             .background(FilmverseMidnightBlack)
     ) {
-        // Loading State
+        // Loading State: Skeleton shimmer rapi tanpa kedipan
         if (isLoading) {
-            Column(
-                modifier = Modifier.fillMaxSize(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
-            ) {
-                CircularProgressIndicator(
-                    color = FilmverseCrimsonRed,
-                    modifier = Modifier.size(50.dp)
-                )
-                Text(
-                    text = "Loading film details...",
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = FilmverseOffWhite,
-                    modifier = Modifier.padding(top = 16.dp)
-                )
-            }
+            MovieDetailSkeleton(onBackClick = onBackClick)
         }
         // Error State
         else if (errorMessage != null) {
@@ -196,7 +192,7 @@ fun MovieDetailScreen(
                             containerColor = FilmverseCrimsonRed
                         )
                     ) {
-                        Text("Coba Lagi", color = Color.White)
+                        Text("Try Again", color = Color.White)
                     }
                 }
             }
@@ -244,6 +240,21 @@ fun MovieDetailScreen(
                             )
                     )
 
+                    // ========== TOP GRADIENT SCRIM - for back button readability ==========
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth()
+                            .height(120.dp)
+                            .background(
+                                brush = Brush.verticalGradient(
+                                    colors = listOf(
+                                        Color.Black.copy(alpha = 0.55f),
+                                        Color.Transparent
+                                    )
+                                )
+                            )
+                    )
+
                     // ========== BACK BUTTON - Top Left Floating ==========
                     // SafeArea (status bar) + padding tambahan, touch area min 48x48dp
                     IconButton(
@@ -253,10 +264,6 @@ fun MovieDetailScreen(
                             .statusBarsPadding()
                             .padding(start = 12.dp, top = 8.dp)
                             .size(48.dp)
-                            .background(
-                                color = Color.Black.copy(alpha = 0.55f),
-                                shape = CircleShape
-                            )
                     ) {
                         Icon(
                             imageVector = Icons.AutoMirrored.Filled.ArrowBack,
@@ -266,39 +273,24 @@ fun MovieDetailScreen(
                         )
                     }
 
-                    // ========== PLAY BUTTON - "Play Trailer" pill di tengah ==========
-                    // NOTE: This is an INFORMATION app - button plays TRAILER only
-                    // Warna putih semi-transparan + ikon gelap agar kontras di
-                    // backdrop terang maupun gelap.
-                    Surface(
-                        onClick = { onTrailerClick() },
-                        shape = RoundedCornerShape(50.dp),
-                        color = Color.White.copy(alpha = 0.92f),
-                        contentColor = Color.Black,
+                    // ========== PLAY BUTTON - Circular icon-only button at center ==========
+                    Box(
                         modifier = Modifier
+                            .size(68.dp)
                             .align(Alignment.Center)
-                            .padding(horizontal = 24.dp)
+                            .background(
+                                color = Color.Black.copy(alpha = 0.55f),
+                                shape = CircleShape
+                            )
+                            .clickable { onTrailerClick() },
+                        contentAlignment = Alignment.Center
                     ) {
-                        Row(
-                            modifier = Modifier.padding(horizontal = 20.dp, vertical = 12.dp),
-                            verticalAlignment = Alignment.CenterVertically,
-                            horizontalArrangement = Arrangement.Center
-                        ) {
-                            Icon(
-                                imageVector = Icons.Default.PlayArrow,
-                                contentDescription = "Play Trailer",
-                                tint = Color.Black,
-                                modifier = Modifier.size(22.dp)
-                            )
-                            Spacer(modifier = Modifier.width(8.dp))
-                            Text(
-                                text = "Play Trailer",
-                                fontSize = 14.sp,
-                                fontWeight = FontWeight.Bold,
-                                color = Color.Black,
-                                maxLines = 1
-                            )
-                        }
+                        Icon(
+                            imageVector = Icons.Default.PlayArrow,
+                            contentDescription = "Play Trailer",
+                            tint = Color.White,
+                            modifier = Modifier.size(32.dp)
+                        )
                     }
                 }
 
@@ -354,18 +346,21 @@ fun MovieDetailScreen(
                             .padding(vertical = 16.dp),
                         horizontalArrangement = Arrangement.spacedBy(12.dp)
                     ) {
-                        // Favorite Button (Liked/Loved)
+                        // Favorite Button
                         AnimatedActionButton(
                             icon = if (isFavorite) Icons.Filled.Favorite else Icons.Default.FavoriteBorder,
-                            label = if (isFavorite) "Liked" else "Like",
+                            label = "Favorite",
                             isActive = isFavorite,
-                            onClick = { isFavorite = !isFavorite },
+                            onClick = {
+                                isFavorite = !isFavorite
+                                viewModel.toggleFavorite()
+                            },
                             modifier = Modifier.weight(1f)
                         )
 
                         // Watchlist Button - SEPARATE from Favorite
                         AnimatedActionButton(
-                            icon = Icons.Default.Add,
+                            icon = if (isWatchlist) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
                             label = "Watchlist",
                             isActive = isWatchlist,
                             onClick = { isWatchlist = !isWatchlist },
@@ -434,7 +429,7 @@ fun AnimatedActionButton(
     Button(
         onClick = onClick,
         modifier = modifier
-            .height(48.dp)
+            .height(52.dp)
             .scale(scale),
         colors = ButtonDefaults.buttonColors(
             containerColor = if (isActive) 
@@ -455,14 +450,16 @@ fun AnimatedActionButton(
                 androidx.compose.ui.graphics.Color.Black 
             else 
                 Color.White,
-            modifier = Modifier.size(20.dp)
+            modifier = Modifier.size(22.dp)
         )
         Spacer(modifier = Modifier.width(8.dp))
         Text(
             text = label,
-            color = if (isActive && label == "Watchlist") 
-                androidx.compose.ui.graphics.Color.Black 
-            else 
+            fontSize = 16.sp,
+            fontWeight = FontWeight.SemiBold,
+            color = if (isActive && label == "Watchlist")
+                androidx.compose.ui.graphics.Color.Black
+            else
                 Color.White
         )
     }
@@ -477,8 +474,180 @@ fun InfoChip(label: String) {
 }
 
 /**
- * Trivia & Fun Facts Section
+ * Skeleton shimmer loading yang meniru persis struktur MovieDetailScreen
+ * (hero banner, judul, chip meta, chip genre, tombol aksi, dan sinopsis).
  */
+@Composable
+private fun MovieDetailSkeleton(
+    onBackClick: () -> Unit
+) {
+    val transition = rememberInfiniteTransition(label = "detail_shimmer")
+    val translateAnim by transition.animateFloat(
+        initialValue = 0f,
+        targetValue = 1200f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 1200, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "shimmer_offset"
+    )
+
+    val shimmerBrush = Brush.linearGradient(
+        colors = listOf(
+            FilmverseSurfaceVariant,
+            FilmverseDarkSlateGray,
+            FilmverseSurfaceVariant
+        ),
+        start = Offset(translateAnim - 600f, translateAnim - 600f),
+        end = Offset(translateAnim, translateAnim)
+    )
+
+    Column(
+        modifier = Modifier
+            .fillMaxSize()
+            .background(FilmverseMidnightBlack)
+            .verticalScroll(rememberScrollState())
+    ) {
+        // Hero Banner Skeleton (16:9)
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .aspectRatio(16f / 9f)
+                .background(shimmerBrush)
+        ) {
+            IconButton(
+                onClick = onBackClick,
+                modifier = Modifier
+                    .align(Alignment.TopStart)
+                    .statusBarsPadding()
+                    .padding(start = 12.dp, top = 8.dp)
+                    .size(48.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.ArrowBack,
+                    contentDescription = "Back",
+                    tint = Color.White,
+                    modifier = Modifier.size(22.dp)
+                )
+            }
+        }
+
+        // Info Content Skeleton
+        Column(modifier = Modifier.padding(24.dp)) {
+            // Title placeholder
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth(0.65f)
+                    .height(28.dp)
+                    .clip(RoundedCornerShape(6.dp))
+                    .background(shimmerBrush)
+            )
+
+            // Chips Row (Year, Duration, Rating)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                repeat(3) {
+                    Box(
+                        modifier = Modifier
+                            .width(60.dp)
+                            .height(28.dp)
+                            .clip(RoundedCornerShape(6.dp))
+                            .background(shimmerBrush)
+                    )
+                }
+            }
+
+            // Genre chips row
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(top = 12.dp),
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                repeat(3) {
+                    Box(
+                        modifier = Modifier
+                            .width(76.dp)
+                            .height(30.dp)
+                            .clip(RoundedCornerShape(8.dp))
+                            .background(shimmerBrush)
+                    )
+                }
+            }
+
+            HorizontalDivider(
+                modifier = Modifier.padding(vertical = 16.dp),
+                color = MaterialTheme.colorScheme.outlineVariant.copy(alpha = 0.3f)
+            )
+
+            // Action buttons row (Favorite & Watchlist)
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 8.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(50.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(shimmerBrush)
+                )
+                Box(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(50.dp)
+                        .clip(RoundedCornerShape(12.dp))
+                        .background(shimmerBrush)
+                )
+            }
+
+            Spacer(modifier = Modifier.height(16.dp))
+
+            // Synopsis title
+            Box(
+                modifier = Modifier
+                    .width(90.dp)
+                    .height(20.dp)
+                    .clip(RoundedCornerShape(4.dp))
+                    .background(shimmerBrush)
+            )
+
+            Spacer(modifier = Modifier.height(10.dp))
+
+            // Synopsis lines
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .height(14.dp)
+                    .clip(RoundedCornerShape(4.dp))
+                    .background(shimmerBrush)
+            )
+            Spacer(modifier = Modifier.height(6.dp))
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth(0.92f)
+                    .height(14.dp)
+                    .clip(RoundedCornerShape(4.dp))
+                    .background(shimmerBrush)
+            )
+            Spacer(modifier = Modifier.height(6.dp))
+            Box(
+                modifier = Modifier
+                    .fillMaxWidth(0.75f)
+                    .height(14.dp)
+                    .clip(RoundedCornerShape(4.dp))
+                    .background(shimmerBrush)
+            )
+        }
+    }
+}
+
 
 
 

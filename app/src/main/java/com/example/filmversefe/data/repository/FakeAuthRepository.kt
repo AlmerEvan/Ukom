@@ -53,14 +53,14 @@ class FakeAuthRepository(context: Context) : AuthRepository {
         val normalized = normalizeEmail(email)
 
         if (isEmailRegistered(normalized)) {
-            return AuthResult.Failure("Email sudah terdaftar. Silakan masuk.")
+            return AuthResult.Failure("Email is already registered. Please sign in.")
         }
 
         // TODO: ganti dengan panggilan API "register" pada backend asli.
         saveRegisteredUser(name, normalized)
         return AuthResult.OtpSent(
             email = normalized,
-            message = "Kode OTP telah dikirim ke $normalized"
+            message = "OTP code has been sent to $normalized"
         )
     }
 
@@ -69,7 +69,7 @@ class FakeAuthRepository(context: Context) : AuthRepository {
         val normalized = normalizeEmail(email)
 
         if (code.trim() != VALID_OTP_CODE) {
-            return AuthResult.Failure("Kode OTP salah. Silakan coba lagi.")
+            return AuthResult.Failure("Incorrect OTP code. Please try again.")
         }
 
         val user = AuthUser(
@@ -104,7 +104,7 @@ class FakeAuthRepository(context: Context) : AuthRepository {
         // TODO: ganti dengan panggilan API "resend-otp" pada backend asli.
         return AuthResult.OtpSent(
             email = normalized,
-            message = "Kode OTP baru telah dikirim ke $normalized"
+            message = "A new OTP code has been sent to $normalized"
         )
     }
 

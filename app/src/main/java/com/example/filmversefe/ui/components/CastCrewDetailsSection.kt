@@ -141,6 +141,27 @@ private val DetailTabs = listOf("Cast", "Crew", "Details")
 private const val CAST_INITIAL_COUNT = 9
 
 /**
+ * Indikator garis bawah merah untuk tab aktif (dipakai bersama oleh Movie Detail dan Home).
+ */
+@Composable
+fun TabIndicator(
+    selected: Boolean,
+    modifier: Modifier = Modifier,
+    width: androidx.compose.ui.unit.Dp = 28.dp,
+    height: androidx.compose.ui.unit.Dp = 2.dp
+) {
+    Box(
+        modifier = modifier
+            .width(if (selected) width else 0.dp)
+            .height(height)
+            .background(
+                if (selected) FilmverseCrimsonRed
+                else androidx.compose.ui.graphics.Color.Transparent
+            )
+    )
+}
+
+/**
  * Tab pada section detail: teks terang + garis indikator untuk tab aktif.
  */
 @Composable
@@ -164,14 +185,10 @@ private fun DetailTab(
 
         Spacer(modifier = Modifier.height(10.dp))
 
-        Box(
-            modifier = Modifier
-                .width(if (selected) 26.dp else 0.dp)
-                .height(2.dp)
-                .background(
-                    if (selected) FilmverseCrimsonRed
-                    else androidx.compose.ui.graphics.Color.Transparent
-                )
+        TabIndicator(
+            selected = selected,
+            width = 28.dp,
+            height = 2.dp
         )
 
         Spacer(modifier = Modifier.height(10.dp))

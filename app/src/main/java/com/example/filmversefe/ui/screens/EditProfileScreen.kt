@@ -86,9 +86,9 @@ fun EditProfileScreen(
             
             Text(
                 text = "Edit Profile",
-                fontSize = 13.sp,
+                fontSize = 20.sp,
                 fontWeight = FontWeight.SemiBold,
-                color = FilmverseOffWhite.copy(alpha = 0.75f)
+                color = FilmverseOffWhite
             )
             
             Spacer(modifier = Modifier.width(40.dp))
@@ -346,23 +346,14 @@ fun EditProfileScreen(
             }
         }
         
-        Spacer(modifier = Modifier.height(60.dp))
+        Spacer(modifier = Modifier.height(32.dp))
 
-        // Save Button
-        Column(
+        // Save Button (desain minimalis tanpa border, sama seperti tombol logout di Profile)
+        Row(
             modifier = Modifier
                 .fillMaxWidth()
-                .padding(horizontal = 32.dp)
-                .padding(bottom = 32.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(16.dp)
-        ) {
-            Button(
-                onClick = {
-                    if (isSaving) return@Button
-
+                .clickable(enabled = !isSaving) {
                     isSaving = true
-                    // Save to preferences
                     userPrefs.username = username
                     onSaveClick(username, bio, selectedTheme, isPublicProfile)
 
@@ -371,39 +362,36 @@ fun EditProfileScreen(
                         isSaving = false
                         onBackClick()
                     }
-                },
-                enabled = !isSaving,
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .height(52.dp),
-                shape = RoundedCornerShape(12.dp),
-                colors = ButtonDefaults.buttonColors(
-                    containerColor = FilmverseCrimsonRed,
-                    contentColor = Color.White,
-                    disabledContainerColor = FilmverseCrimsonRed.copy(alpha = 0.5f),
-                    disabledContentColor = Color.White.copy(alpha = 0.7f)
-                ),
-                elevation = ButtonDefaults.buttonElevation(
-                    defaultElevation = 0.dp,
-                    pressedElevation = 0.dp
-                )
-            ) {
-                if (isSaving) {
-                    CircularProgressIndicator(
-                        color = Color.White,
-                        strokeWidth = 2.dp,
-                        modifier = Modifier.size(20.dp)
-                    )
-                } else {
-                    Text(
-                        text = "Save Changes",
-                        fontSize = 15.sp,
-                        fontWeight = FontWeight.Medium,
-                        color = Color.White
-                    )
                 }
+                .padding(horizontal = 24.dp, vertical = 16.dp),
+            horizontalArrangement = Arrangement.Center,
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            if (isSaving) {
+                CircularProgressIndicator(
+                    color = FilmverseOffWhite,
+                    strokeWidth = 2.dp,
+                    modifier = Modifier.size(18.dp)
+                )
+            } else {
+                Icon(
+                    imageVector = Icons.Default.Check,
+                    contentDescription = "Save Changes",
+                    tint = FilmverseOffWhite.copy(alpha = 0.4f),
+                    modifier = Modifier.size(18.dp)
+                )
+                Spacer(modifier = Modifier.width(8.dp))
+                Text(
+                    text = "Save Changes",
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Light,
+                    color = FilmverseOffWhite,
+                    letterSpacing = 0.5.sp
+                )
             }
         }
+
+        Spacer(modifier = Modifier.height(60.dp))
     }
 }
 

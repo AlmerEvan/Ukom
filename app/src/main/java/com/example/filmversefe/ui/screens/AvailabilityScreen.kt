@@ -135,7 +135,7 @@ fun AvailabilityScreen(
                 }
 
                 availability == null || availability.isEmpty -> {
-                    AvailabilityEmptyState("Belum ada informasi tempat menonton")
+                    AvailabilityEmptyState("No streaming information available")
                 }
 
                 else -> {
@@ -168,7 +168,7 @@ fun AvailabilityScreen(
                                         if (!opened) {
                                             scope.launch {
                                                 snackbarHostState.showSnackbar(
-                                                    "Tidak dapat membuka tautan provider"
+                                                    "Unable to open provider link"
                                                 )
                                             }
                                         }
@@ -259,8 +259,10 @@ private fun AvailabilityEmptyState(message: String) {
     ) {
         Text(
             text = message,
-            style = MaterialTheme.typography.titleMedium,
-            color = FilmverseLightGray.copy(alpha = 0.8f),
+            style = MaterialTheme.typography.headlineMedium,
+            color = FilmverseLightGray,
+            fontWeight = FontWeight.Light,
+            letterSpacing = 0.2.sp,
             textAlign = androidx.compose.ui.text.style.TextAlign.Center
         )
     }

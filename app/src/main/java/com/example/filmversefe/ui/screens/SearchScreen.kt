@@ -54,6 +54,7 @@ import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.buildAnnotatedString
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.text.withStyle
 import androidx.compose.ui.unit.dp
@@ -118,11 +119,6 @@ fun SearchScreen(
         userPrefs.searchHistory = recentSearches.toList()
     }
 
-    // Fokus otomatis ke search bar saat screen dibuka
-    LaunchedEffect(Unit) {
-        focusRequester.requestFocus()
-    }
-
     Column(
         modifier = Modifier
             .fillMaxSize()
@@ -155,7 +151,7 @@ fun SearchScreen(
                 textStyle = SearchInputTextStyle,
                 placeholder = {
                     Text(
-                        text = "Cari film, series, atau animasi",
+                        text = "Search Movie, Series",
                         style = SearchInputTextStyle.copy(color = SearchPlaceholderColor),
                         maxLines = 1,
                         overflow = TextOverflow.Ellipsis
@@ -252,8 +248,15 @@ fun SearchScreen(
                     item {
                         Text(
                             text = "Popular Search",
-                            style = SearchSectionTitleStyle,
-                            modifier = Modifier.padding(bottom = 12.dp)
+                            style = SearchSectionTitleStyle.copy(
+                                fontSize = 20.sp,
+                                fontWeight = FontWeight.Bold,
+                                color = FilmverseOffWhite
+                            ),
+                            textAlign = TextAlign.Center,
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(bottom = 12.dp)
                         )
                     }
 
@@ -315,7 +318,7 @@ fun SearchScreen(
                         modifier = Modifier.padding(32.dp)
                     ) {
                         Text(
-                            text = "Film tidak ditemukan",
+                            text = "No movies found",
                             style = MaterialTheme.typography.headlineMedium,
                             color = FilmverseLightGray,
                             fontWeight = FontWeight.Light,

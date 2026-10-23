@@ -67,7 +67,7 @@ class FilmRepository(
         } catch (e: Exception) {
             // Fallback ke dummy data
             val dummy = DummyFilmRepository.getDummyFilms().firstOrNull { it.id == id }
-                ?: throw Exception("Film tidak ditemukan: $id")
+                ?: throw Exception("Film not found: $id")
             detailCache[id] = dummy
             dummy
         }
@@ -125,10 +125,10 @@ class FilmRepository(
             // Fallback - toggle in DummyFilmRepository and return updated film
             DummyFilmRepository.toggleFavorite(id)
             val updatedFilm = DummyFilmRepository.getDummyFilms().firstOrNull { it.id == id }
-            updatedFilm ?: throw Exception("Film tidak ditemukan: $id")
+            updatedFilm ?: throw Exception("Film not found: $id")
         }
     }
-    
+
     /**
      * Toggle watchlist status
      *
@@ -142,7 +142,7 @@ class FilmRepository(
             // Fallback - toggle in DummyFilmRepository and return updated film
             DummyFilmRepository.toggleWatchlist(id)
             val updatedFilm = DummyFilmRepository.getDummyFilms().firstOrNull { it.id == id }
-            updatedFilm ?: throw Exception("Film tidak ditemukan: $id")
+            updatedFilm ?: throw Exception("Film not found: $id")
         }
     }
 

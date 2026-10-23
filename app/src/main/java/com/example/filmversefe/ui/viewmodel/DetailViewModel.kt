@@ -46,7 +46,7 @@ class DetailViewModel(
      */
     fun loadFilm(id: String) {
         if (id.isBlank()) {
-            errorMessage = "Film tidak ditemukan"
+            errorMessage = "Film not found"
             film = null
             return
         }
@@ -58,7 +58,7 @@ class DetailViewModel(
             try {
                 film = repository.fetchFilmDetail(id)
             } catch (e: Exception) {
-                errorMessage = "Gagal memuat detail film. Periksa koneksi lalu coba lagi."
+                errorMessage = "Failed to load film details. Check your connection and try again."
                 film = null
             } finally {
                 isLoading = false

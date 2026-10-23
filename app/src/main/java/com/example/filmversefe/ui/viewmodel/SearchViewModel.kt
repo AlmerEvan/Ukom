@@ -123,7 +123,7 @@ class SearchViewModel(
                 }
             } catch (e: Exception) {
                 if (token == searchToken) {
-                    errorMessage = "Gagal mencari film: ${e.message}"
+                    errorMessage = "Failed to search films: ${e.message}"
                     searchResults = emptyList()
                 }
             } finally {
@@ -158,7 +158,7 @@ class SearchViewModel(
                 }
             } catch (e: Exception) {
                 if (token == searchToken) {
-                    errorMessage = "Gagal mencari film: ${e.message}"
+                    errorMessage = "Failed to search films: ${e.message}"
                     searchResults = emptyList()
                 }
             } finally {

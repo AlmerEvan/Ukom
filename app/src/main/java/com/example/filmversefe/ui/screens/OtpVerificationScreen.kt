@@ -134,7 +134,7 @@ fun OtpVerificationScreen(
                 ) {
                     Icon(
                         imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                        contentDescription = "Kembali",
+                        contentDescription = "Back",
                         tint = FilmverseOffWhite
                     )
                 }
@@ -149,7 +149,7 @@ fun OtpVerificationScreen(
 
             // Judul & petunjuk
             Text(
-                text = "Verifikasi Kode",
+                text = "Verify Code",
                 style = MaterialTheme.typography.headlineSmall,
                 color = FilmverseOffWhite,
                 textAlign = TextAlign.Center
@@ -158,7 +158,7 @@ fun OtpVerificationScreen(
             Spacer(modifier = Modifier.height(8.dp))
 
             Text(
-                text = "Kode dikirim ke $email",
+                text = "Code sent to $email",
                 style = MaterialTheme.typography.bodyMedium,
                 color = FilmverseLightGray,
                 textAlign = TextAlign.Center
@@ -243,7 +243,7 @@ fun OtpVerificationScreen(
 
             // Tombol Verifikasi
             AuthPrimaryButton(
-                text = "Verifikasi",
+                text = "Verify",
                 isLoading = isLoading,
                 enabled = code.length == OTP_LENGTH,
                 onClick = { submit() }
@@ -254,14 +254,14 @@ fun OtpVerificationScreen(
             // Kirim ulang kode (aktif setelah timer habis)
             if (secondsLeft > 0) {
                 Text(
-                    text = "Kirim ulang kode dalam ${formatCountdown(secondsLeft)}",
+                    text = "Resend code in ${formatCountdown(secondsLeft)}",
                     fontSize = 13.sp,
                     color = FilmverseLightGray
                 )
             } else {
                 TextButton(onClick = { viewModel.resendOtp(email) }) {
                     Text(
-                        text = "Kirim ulang kode",
+                        text = "Resend code",
                         fontSize = 13.sp,
                         fontWeight = FontWeight.SemiBold,
                         color = FilmverseCrimsonRed

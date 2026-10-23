@@ -44,7 +44,6 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
-import androidx.compose.ui.window.Dialog
 import coil.compose.AsyncImage
 import com.example.filmversefe.data.local.UserPreferences
 import com.example.filmversefe.ui.theme.*
@@ -76,32 +75,20 @@ fun ProfileScreen(
 ) {
     val context = LocalContext.current
     val userPrefs = remember { UserPreferences(context) }
-    var isLoggedIn by remember { mutableStateOf(userPrefs.isLoggedIn) }
-    var username by remember { mutableStateOf(userPrefs.username) }
-    var email by remember { mutableStateOf(userPrefs.email) }
-    var showLogoutDialog by remember { mutableStateOf(false) }
-    
-    // Logout Confirmation Dialog
-    if (showLogoutDialog) {
-        LogoutConfirmationDialog(
-            onConfirm = {
-                showLogoutDialog = false
-                userPrefs.logout()
-                isLoggedIn = false
-                username = null
-                email = null
-                onLogout()
-            },
-            onDismiss = { showLogoutDialog = false }
-        )
-    }
-    
+    val isLoggedIn by remember { mutableStateOf(userPrefs.isLoggedIn) }
+    val username by remember { mutableStateOf(userPrefs.username) }
+    val email by remember { mutableStateOf(userPrefs.email) }
+    var isLoggingOut by remember { mutableStateOf(false) }
+
     Box(
         modifier = Modifier
             .fillMaxSize()
             .background(FilmverseMidnightBlack)
     ) {
-        if (isLoggedIn) {
+        if (isLoggingOut) {
+            // Tahan tampilan saat proses logout berlangsung ke LoginScreen
+            // Latar FilmverseMidnightBlack mencegah kedipan tampilan guest sama sekali
+        } else if (isLoggedIn) {
             // ========== LOGGED IN STATE ==========
             LoggedInProfileContent(
                 username = username ?: "Filmverse User",
@@ -113,7 +100,11 @@ fun ProfileScreen(
                 onFavoriteClick = onFavoriteClick,
                 onWatchlistClick = onWatchlistClick,
                 onSearchHistoryClick = onSearchHistoryClick,
-                onLogout = { showLogoutDialog = true }
+                onLogout = {
+                    isLoggingOut = true
+                    userPrefs.logout()
+                    onLogout()
+                }
             )
         } else {
             // ========== GUEST STATE ==========
@@ -574,11 +565,11 @@ fun ProfileHeader(
             verticalArrangement = Arrangement.spacedBy(8.dp)
         ) {
             Text(
-                text = "BIO",
+                text = "Bio",
                 fontSize = 9.sp,
                 fontWeight = FontWeight.SemiBold,
                 color = FilmverseOffWhite.copy(alpha = 0.4f),
-                letterSpacing = 2.sp
+                letterSpacing = 0.5.sp
             )
             Text(
                 text = "Movie enthusiast | Lover of cinema | Always discovering new stories",
@@ -628,11 +619,11 @@ fun ProfileStatsSection(
                 color = FilmverseOffWhite
             )
             Text(
-                text = "FAVORITES",
+                text = "Favorites",
                 fontSize = 9.sp,
                 fontWeight = FontWeight.Medium,
                 color = FilmverseOffWhite.copy(alpha = 0.4f),
-                letterSpacing = 2.sp
+                letterSpacing = 0.5.sp
             )
         }
         
@@ -668,11 +659,11 @@ fun ProfileStatsSection(
                 color = FilmverseOffWhite
             )
             Text(
-                text = "WATCHLIST",
+                text = "Watchlist",
                 fontSize = 9.sp,
                 fontWeight = FontWeight.Medium,
                 color = FilmverseOffWhite.copy(alpha = 0.4f),
-                letterSpacing = 2.sp
+                letterSpacing = 0.5.sp
             )
         }
     }
@@ -753,7 +744,7 @@ fun CollectionsSection(
         MinimalCollectionItem(
             icon = Icons.Filled.BookmarkBorder,
             title = "Watchlist",
-            subtitle = "$watchlistCount Title",
+            subtitle = "$watchlistCount Titles",
             onClick = onWatchlistClick
         )
         
@@ -847,117 +838,3 @@ fun MinimalCollectionItem(
     }
 }
 
-/**
- * Logout Confirmation Dialog
- */
-@Composable
-fun LogoutConfirmationDialog(
-    onConfirm: () -> Unit,
-    onDismiss: () -> Unit
-) {
-    Dialog(onDismissRequest = onDismiss) {
-        Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(16.dp),
-            shape = RoundedCornerShape(20.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = Color(0xFF1C1C1E)
-            )
-        ) {
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(24.dp),
-                horizontalAlignment = Alignment.CenterHorizontally
-            ) {
-                // Icon
-                Box(
-                    modifier = Modifier
-                        .size(64.dp)
-                        .clip(CircleShape)
-                        .background(Color(0xFF666666).copy(alpha = 0.15f)),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.Logout,
-                        contentDescription = "Logout",
-                        tint = Color(0xFF999999),
-                        modifier = Modifier.size(32.dp)
-                    )
-                }
-                
-                Spacer(modifier = Modifier.height(16.dp))
-                
-                Text(
-                    text = "Log Out",
-                    fontSize = 20.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = Color.White
-                )
-                
-                Spacer(modifier = Modifier.height(8.dp))
-                
-                Text(
-                    text = "Are you sure you want to log out? You'll need to sign in again to access your account.",
-                    fontSize = 14.sp,
-                    color = Color(0xFFB0B0B0),
-                    textAlign = TextAlign.Center,
-                    lineHeight = 20.sp
-                )
-                
-                Spacer(modifier = Modifier.height(20.dp))
-                
-                // Buttons
-                Row(
-                    modifier = Modifier.fillMaxWidth(),
-                    horizontalArrangement = Arrangement.spacedBy(12.dp)
-                ) {
-                    // Cancel Button
-                    OutlinedButton(
-                        onClick = onDismiss,
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(48.dp),
-                        shape = RoundedCornerShape(24.dp),
-                        colors = ButtonDefaults.outlinedButtonColors(
-                            contentColor = FilmverseOffWhite
-                        ),
-                        border = androidx.compose.foundation.BorderStroke(
-                            1.dp,
-                            FilmverseOffWhite.copy(alpha = 0.2f)
-                        )
-                    ) {
-                        Text(
-                            text = "Cancel",
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                    }
-                    
-                    // Logout Button
-                    OutlinedButton(
-                        onClick = onConfirm,
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(48.dp),
-                        shape = RoundedCornerShape(24.dp),
-                        colors = ButtonDefaults.outlinedButtonColors(
-                            contentColor = FilmverseOffWhite
-                        ),
-                        border = androidx.compose.foundation.BorderStroke(
-                            1.dp,
-                            FilmverseOffWhite.copy(alpha = 0.2f)
-                        )
-                    ) {
-                        Text(
-                            text = "Log Out",
-                            fontSize = 16.sp,
-                            fontWeight = FontWeight.SemiBold
-                        )
-                    }
-                }
-            }
-        }
-    }
-}
