@@ -68,11 +68,21 @@ interface AuthRepository {
     suspend fun verifyOtp(email: String, code: String, name: String?): AuthResult
 
     /**
-     * Login memakai akun Google (saat ini disimulasikan).
+     * Login memakai akun Google.
      *
      * @return [AuthResult.Success] bila login berhasil
      */
     suspend fun signInWithGoogle(): AuthResult
+
+    /**
+     * Login dengan akun Google yang dipilih dari Google Account Chooser.
+     */
+    suspend fun signInWithGoogleAccount(
+        email: String,
+        name: String? = null,
+        idToken: String? = null,
+        photoUrl: String? = null
+    ): AuthResult = signInWithGoogle()
 
     /**
      * Mengirim ulang kode OTP.

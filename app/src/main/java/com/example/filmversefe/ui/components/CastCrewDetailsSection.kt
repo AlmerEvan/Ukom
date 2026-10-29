@@ -47,9 +47,10 @@ fun CastCrewDetailsSection(
 ) {
     var selectedTab by remember { mutableIntStateOf(0) }
     var showAllCast by remember { mutableStateOf(false) }
+    var showAllCrew by remember { mutableStateOf(false) }
 
     val cast = rememberCastEntries(film)
-    val crewGroups = rememberCrewGroups(film)
+    val crewEntries = rememberCrewEntries(film)
 
     Column(modifier = modifier.fillMaxWidth()) {
         // ===== TAB BAR =====
@@ -83,7 +84,11 @@ fun CastCrewDetailsSection(
                 onShowMore = { showAllCast = true }
             )
 
-            1 -> CrewTabContent(crewGroups = crewGroups)
+            1 -> CrewTabContent(
+                crewEntries = crewEntries,
+                showAll = showAllCrew,
+                onShowMore = { showAllCrew = true }
+            )
 
             else -> DetailsTabContent(film = film)
         }
@@ -109,28 +114,47 @@ private fun rememberCastEntries(film: Film): List<CastEntry> {
 }
 
 /**
+ * Data crew satu orang: nama + jabatan.
+ */
+private data class CrewEntry(
+    val name: String,
+    val job: String
+)
+
+/**
  * Data crew per jabatan: memakai `credits.crew` dari TMDB, dengan fallback
  * ke field `director` yang sudah ada pada model film.
+ * Sutradara dan produser masing-masing tampil di baris individual.
  */
 @Composable
-private fun rememberCrewGroups(film: Film): List<Pair<String, List<String>>> {
+private fun rememberCrewEntries(film: Film): List<CrewEntry> {
     return remember(film) {
-        val fromCredits = film.credits?.crew.orEmpty()
-            .filter { it.job.isNotBlank() }
-            .groupBy { it.job.trim() }
-            .filterKeys { it in RELEVANT_CREW_JOBS }
-            .toList()
-            .sortedBy { it.first }
-            .map { (job, people) ->
-                job to people.map { it.name.trim() }.filter { it.isNotBlank() }.distinct()
-            }
-            .filter { it.second.isNotEmpty() }
+        val directorEntries = film.director?.let {
+            listOf(CrewEntry(name = it.name.trim(), job = "Director"))
+        } ?: emptyList()
 
-        if (fromCredits.isNotEmpty()) {
-            fromCredits
-        } else {
-            film.director?.let { listOf("Director" to listOf(it.name)) } ?: emptyList()
-        }
+        val fromCredits = film.credits?.crew.orEmpty()
+            .filter { it.job.isNotBlank() && it.job.trim() in RELEVANT_CREW_JOBS }
+            .map { CrewEntry(name = it.name.trim(), job = it.job.trim()) }
+            .filter { it.name.isNotBlank() }
+
+        (directorEntries + fromCredits)
+            .distinctBy { "${it.name.lowercase()}|${it.job.lowercase()}" }
+            .sortedWith(
+                compareBy(
+                    { entry ->
+                        when (entry.job.lowercase()) {
+                            "director" -> 0
+                            "producer" -> 1
+                            "executive producer" -> 2
+                            "screenplay" -> 3
+                            "writer" -> 4
+                            else -> 5
+                        }
+                    },
+                    { it.name }
+                )
+            )
     }
 }
 
@@ -248,46 +272,69 @@ private fun CastTabContent(
 }
 
 /**
- * Tab Crew: dikelompokkan per jabatan.
+ * Tab Crew: satu baris per orang (nama di atas, jabatan di bawah) — sama persis seperti Cast.
  */
 @Composable
 private fun CrewTabContent(
-    crewGroups: List<Pair<String, List<String>>>
+    crewEntries: List<CrewEntry>,
+    showAll: Boolean,
+    onShowMore: () -> Unit
 ) {
-    if (crewGroups.isEmpty()) {
-        DetailEmptyState("Belum ada data crew")
+    if (crewEntries.isEmpty()) {
+        DetailEmptyState("None")
         return
     }
 
+    val visible = if (showAll) crewEntries else crewEntries.take(CAST_INITIAL_COUNT)
+    val remaining = crewEntries.size - visible.size
+
     Column(modifier = Modifier.fillMaxWidth()) {
-        crewGroups.forEachIndexed { groupIndex, (job, names) ->
-            Column(
-                modifier = Modifier
-                    .fillMaxWidth()
-                    .padding(horizontal = 24.dp, vertical = 12.dp)
-            ) {
-                Text(
-                    text = job,
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = FilmverseLightGray.copy(alpha = 0.55f)
-                )
+        visible.forEachIndexed { index, person ->
+            DetailListRow(
+                title = person.name,
+                subtitle = person.job.ifBlank { "None" }
+            )
 
-                Spacer(modifier = Modifier.height(6.dp))
-
-                Text(
-                    text = names.joinToString(", "),
-                    fontSize = 15.sp,
-                    fontWeight = FontWeight.Normal,
-                    color = FilmverseOffWhite
-                )
-            }
-
-            if (groupIndex < crewGroups.lastIndex) {
+            if (index < visible.lastIndex) {
                 HorizontalDivider(
                     color = FilmverseBorder.copy(alpha = 0.35f),
                     thickness = 0.5.dp
                 )
+            }
+        }
+
+        if (remaining > 0) {
+            TextButton(
+                onClick = onShowMore,
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 8.dp)
+            ) {
+                Text(
+                    text = "Show $remaining More",
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.SemiBold,
+                    color = FilmverseOffWhite.copy(alpha = 0.85f)
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Enum status serial: dibatasi hanya "Finished" atau "Ongoing".
+ */
+enum class SeriesStatus(val display: String) {
+    FINISHED("Finished"),
+    ONGOING("Ongoing");
+
+    companion object {
+        fun from(status: String?): SeriesStatus {
+            if (status.isNullOrBlank()) return ONGOING
+            val lower = status.trim().lowercase()
+            return when {
+                lower in listOf("finished", "ended", "complete", "completed", "tamat", "finish") -> FINISHED
+                else -> ONGOING
             }
         }
     }
@@ -297,6 +344,8 @@ private fun CrewTabContent(
  * Tab Details: studios, negara, bahasa, judul alternatif, dan networks.
  *
  * Kelompok yang datanya kosong disembunyikan sepenuhnya.
+ * Tipe Film -> menampilkan Studio + Country (menyembunyikan episode/season/status).
+ * Tipe Series/Anime -> menampilkan Episodes, Seasons, Status enum (menyembunyikan studio/country).
  */
 @Composable
 private fun DetailsTabContent(film: Film) {
@@ -327,16 +376,42 @@ private fun DetailsTabContent(film: Film) {
     val networks = film.networks.map { it.name.trim() }.filter { it.isNotBlank() }.distinct()
 
     val groups = buildList {
-        if (studios.isNotEmpty()) add(DetailGroup("Studios", studios))
-        if (countries.isNotEmpty()) add(DetailGroup("Country", countries))
+        if (isSeries) {
+            // Series / Anime: studios, episodes, seasons, status (strictly enum constrained), networks
+            val studioVal = film.studio?.trim()?.takeIf { it.isNotBlank() } ?: studios.firstOrNull()
+            if (!studioVal.isNullOrBlank()) {
+                add(DetailGroup("Studios", listOf(studioVal)))
+            }
+
+            val episodes = film.episodeCount?.takeIf { it > 0 }?.toString() ?: "None"
+            val seasons = film.totalSeasons?.takeIf { it > 0 }?.toString() ?: "None"
+            val status = SeriesStatus.from(film.status).display
+
+            add(DetailGroup("Episodes", listOf(episodes)))
+            add(DetailGroup("Seasons", listOf(seasons)))
+            add(DetailGroup("Status", listOf(status)))
+            if (networks.isNotEmpty()) add(DetailGroup("Networks", networks))
+        } else {
+            // Film: studios + country (sembunyikan episode/season/status)
+            if (studios.isNotEmpty()) {
+                add(DetailGroup("Studios", studios))
+            } else {
+                add(DetailGroup("Studios", listOf("None")))
+            }
+
+            if (countries.isNotEmpty()) {
+                add(DetailGroup("Country", countries))
+            } else {
+                add(DetailGroup("Country", listOf("None")))
+            }
+        }
         if (originalLanguage.isNotBlank()) add(DetailGroup("Original Language", listOf(originalLanguage)))
         if (spokenLanguages.isNotEmpty()) add(DetailGroup("Spoken Languages", spokenLanguages))
         if (alternativeNames.isNotEmpty()) add(DetailGroup("Alternative Names", alternativeNames))
-        if (isSeries && networks.isNotEmpty()) add(DetailGroup("Networks", networks))
     }
 
     if (groups.isEmpty()) {
-        DetailEmptyState("Belum ada informasi detail")
+        DetailEmptyState("None")
         return
     }
 
@@ -424,11 +499,21 @@ private fun DetailEmptyState(message: String) {
             .padding(horizontal = 24.dp, vertical = 32.dp),
         contentAlignment = Alignment.Center
     ) {
-        Text(
-            text = message,
-            style = MaterialTheme.typography.bodyMedium,
-            color = FilmverseLightGray.copy(alpha = 0.7f)
-        )
+        if (message.equals("None", ignoreCase = true)) {
+            Text(
+                text = "None",
+                style = MaterialTheme.typography.headlineMedium,
+                color = FilmverseLightGray,
+                fontWeight = FontWeight.Light,
+                letterSpacing = 0.2.sp
+            )
+        } else {
+            Text(
+                text = message,
+                style = MaterialTheme.typography.bodyMedium,
+                color = FilmverseLightGray.copy(alpha = 0.7f)
+            )
+        }
     }
 }
 

@@ -46,13 +46,7 @@ class WatchlistViewModel(
             isLoading = true
             errorMessage = null
             try {
-                // TODO: Replace with actual repository call when backend is integrated
-                // watchlistFilms = repository.getWatchlistFilms()
-                
-                // For now, using dummy data
-                watchlistFilms = com.example.filmversefe.data.repository.DummyFilmRepository
-                    .getWatchlistFilms()
-                
+                watchlistFilms = repository.fetchWatchlistFilms()
             } catch (e: Exception) {
                 errorMessage = "Failed to load watchlist: ${e.message}"
             } finally {
@@ -63,24 +57,18 @@ class WatchlistViewModel(
 
     /**
      * Toggle watchlist status for a film
-     * 
+     *
      * @param film Film to toggle
      */
     fun toggleWatchlist(film: Film) {
         viewModelScope.launch {
             try {
-                // TODO: Call repository to update watchlist status
-                // repository.toggleWatchlist(film.id)
-                
-                // For now, update local state
-                val updatedFilm = film.copy(isWatchlist = !film.isWatchlist)
-                
+                val updatedFilm = repository.toggleWatchlist(film.id)
                 if (updatedFilm.isWatchlist) {
-                    watchlistFilms = watchlistFilms + updatedFilm
+                    watchlistFilms = watchlistFilms.filter { it.id != film.id } + updatedFilm
                 } else {
                     watchlistFilms = watchlistFilms.filter { it.id != film.id }
                 }
-                
             } catch (e: Exception) {
                 errorMessage = "Failed to update watchlist: ${e.message}"
             }
@@ -89,17 +77,14 @@ class WatchlistViewModel(
 
     /**
      * Remove film from watchlist
-     * 
+     *
      * @param film Film to remove
      */
     fun removeFromWatchlist(film: Film) {
         viewModelScope.launch {
             try {
-                // TODO: Call repository to remove from watchlist
-                // repository.removeFromWatchlist(film.id)
-                
+                repository.toggleWatchlist(film.id)
                 watchlistFilms = watchlistFilms.filter { it.id != film.id }
-                
             } catch (e: Exception) {
                 errorMessage = "Failed to remove from watchlist: ${e.message}"
             }

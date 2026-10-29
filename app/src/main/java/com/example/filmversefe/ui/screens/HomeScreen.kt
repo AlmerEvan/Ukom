@@ -18,7 +18,6 @@ import androidx.compose.foundation.layout.width
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
@@ -35,6 +34,7 @@ import androidx.core.net.toUri
 import androidx.compose.ui.unit.sp
 import com.example.filmversefe.data.model.Film
 import com.example.filmversefe.ui.components.FilmVerseLogo
+import com.example.filmversefe.ui.components.HomeScreenSkeleton
 import com.example.filmversefe.ui.components.TabIndicator
 import com.example.filmversefe.ui.components.TopRatedSection
 import com.example.filmversefe.ui.components.TrendingSection
@@ -46,9 +46,6 @@ import com.example.filmversefe.ui.viewmodel.HomeViewModel
 
 /**
  * Tab kategori pada top bar Home.
- *
- * Konten "anime" sudah digabung ke kategori "Animation" (lihat
- * [com.example.filmversefe.data.repository.DummyFilmRepository]).
  */
 private val HomeCategoryTabs = listOf(
     "Movie" to HomeViewModel.CATEGORY_MOVIE,
@@ -125,24 +122,7 @@ fun HomeScreen(
             when {
                 // Loading State (including saat berpindah tab kategori)
                 isLoading || isSwitchingCategory -> {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(24.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center
-                    ) {
-                        CircularProgressIndicator(
-                            color = FilmverseCrimsonRed,
-                            modifier = Modifier.size(50.dp)
-                        )
-                        Text(
-                            text = "Loading content...",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = FilmverseLightGray,
-                            modifier = Modifier.padding(top = 16.dp)
-                        )
-                    }
+                    HomeScreenSkeleton()
                 }
 
                 // Error State
@@ -202,18 +182,9 @@ fun HomeScreen(
                             .filter { it.isTrending }
                             .take(10)
 
-                        // If no trending films, show recent films from this category
-                        val displayTrending = if (trendingFilms.isEmpty()) {
-                            filteredFilms
-                                .sortedByDescending { it.voteCount }
-                                .take(10)
-                        } else {
-                            trendingFilms
-                        }
-
-                        if (displayTrending.isNotEmpty()) {
+                        if (trendingFilms.isNotEmpty()) {
                             TrendingSection(
-                                films = displayTrending,
+                                films = trendingFilms,
                                 onFilmClick = onFilmClick,
                                 onFavoriteClick = onFavoriteClick,
                                 onTrailerClick = onTrailerClick,
@@ -224,21 +195,12 @@ fun HomeScreen(
                         // ========== SECTION 2: TOP 10 RATED ==========
                         // Layout: Horizontal scroll, card sama seperti Trending Now
                         val topRatedFilms = filteredFilms
-                            .filter { it.isTopRated }
                             .sortedByDescending { it.rating }
+                            .take(10)
 
-                        // If no top rated films, show highest rated from this category
-                        val displayTopRated = if (topRatedFilms.isEmpty()) {
-                            filteredFilms
-                                .sortedByDescending { it.rating }
-                                .take(10)
-                        } else {
-                            topRatedFilms
-                        }
-
-                        if (displayTopRated.isNotEmpty()) {
+                        if (topRatedFilms.isNotEmpty()) {
                             TopRatedSection(
-                                films = displayTopRated,
+                                films = topRatedFilms,
                                 onFilmClick = onFilmClick,
                                 onFavoriteClick = onFavoriteClick,
                                 onTrailerClick = onTrailerClick,

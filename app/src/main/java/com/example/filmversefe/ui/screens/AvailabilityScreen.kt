@@ -19,7 +19,6 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
 import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -42,6 +41,7 @@ import androidx.compose.ui.unit.sp
 import com.example.filmversefe.data.config.AvailabilityMapper
 import com.example.filmversefe.data.config.ProviderLinks
 import com.example.filmversefe.data.model.AvailabilityProvider
+import com.example.filmversefe.ui.components.AvailabilitySkeleton
 import com.example.filmversefe.data.model.FilmAvailability
 import com.example.filmversefe.ui.components.ProviderLogo
 import com.example.filmversefe.ui.theme.FilmverseBorder
@@ -119,15 +119,7 @@ fun AvailabilityScreen(
             // ===== CONTENT =====
             when {
                 isLoading -> {
-                    Box(
-                        modifier = Modifier.fillMaxSize(),
-                        contentAlignment = Alignment.Center
-                    ) {
-                        CircularProgressIndicator(
-                            color = FilmverseCrimsonRed,
-                            modifier = Modifier.size(44.dp)
-                        )
-                    }
+                    AvailabilitySkeleton()
                 }
 
                 errorMessage != null -> {

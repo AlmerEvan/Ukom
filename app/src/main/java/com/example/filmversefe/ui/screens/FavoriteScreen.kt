@@ -15,7 +15,6 @@ import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LargeTopAppBar
@@ -35,7 +34,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.filmversefe.data.model.Film
+import com.example.filmversefe.ui.components.PosterCardSkeleton
 import com.example.filmversefe.ui.components.PosterGridCard
+import com.example.filmversefe.ui.components.PosterGridSkeleton
 import com.example.filmversefe.ui.theme.FilmverseMidnightBlack
 import com.example.filmversefe.ui.theme.FilmverseOffWhite
 import com.example.filmversefe.ui.theme.FilmverseCrimsonRed
@@ -45,7 +46,7 @@ import com.example.filmversefe.ui.viewmodel.FavoriteViewModel
  * Favorite Screen dengan MVVM Pattern
  *
  * Menampilkan:
- * - Loading state (CircularProgressIndicator)
+ * - Loading state (PosterGridSkeleton)
  * - Error state with retry button
  * - List of favorited films
  * - Empty state if no favorites
@@ -108,15 +109,7 @@ fun FavoriteScreen(
         ) {
             // Loading State
             if (isLoading) {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator(
-                        color = FilmverseCrimsonRed,
-                        modifier = Modifier.size(50.dp)
-                    )
-                }
+                PosterGridSkeleton()
             }
             // Error State
             else if (errorMessage != null) {

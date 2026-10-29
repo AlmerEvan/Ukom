@@ -1,7 +1,12 @@
 package com.example.filmversefe.data.api
 
+import com.example.filmversefe.data.model.CreateReviewRequest
+import com.example.filmversefe.data.model.CreateReviewResponse
 import com.example.filmversefe.data.model.Film
+import com.example.filmversefe.data.model.ReviewsResponse
+import retrofit2.http.Body
 import retrofit2.http.GET
+import retrofit2.http.POST
 import retrofit2.http.Path
 import retrofit2.http.Query
 
@@ -81,11 +86,20 @@ interface FilmApiService {
      *
      * @param id Film ID
      */
-    @GET("films/{id}/favorite")
+    @POST("films/{id}/favorite")
     suspend fun toggleFavorite(
         @Path("id") id: String
     ): Film
-    
+
+    /**
+     * Get daftar film watchlist (jika ada authentication)
+     *
+     * Endpoint: GET /api/films/watchlist
+     * Response: List<Film>
+     */
+    @GET("films/watchlist")
+    suspend fun getWatchlistFilms(): List<Film>
+
     /**
      * Tambah/hapus dari watchlist
      *
@@ -94,8 +108,31 @@ interface FilmApiService {
      *
      * @param id Film ID
      */
-    @GET("films/{id}/watchlist")
+    @POST("films/{id}/watchlist")
     suspend fun toggleWatchlist(
         @Path("id") id: String
     ): Film
+
+    /**
+     * Get daftar review film
+     *
+     * Endpoint: GET /api/films/{id}/reviews
+     */
+    @GET("films/{id}/reviews")
+    suspend fun getFilmReviews(
+        @Path("id") id: String,
+        @Query("page") page: Int = 1,
+        @Query("per_page") perPage: Int = 10
+    ): ReviewsResponse
+
+    /**
+     * Tambah atau perbarui review film
+     *
+     * Endpoint: POST /api/films/{id}/reviews
+     */
+    @POST("films/{id}/reviews")
+    suspend fun postFilmReview(
+        @Path("id") id: String,
+        @Body request: CreateReviewRequest
+    ): CreateReviewResponse
 }

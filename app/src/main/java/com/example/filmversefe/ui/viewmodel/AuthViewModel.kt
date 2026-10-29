@@ -164,11 +164,30 @@ class AuthViewModel(
     }
 
     /**
-     * Login dengan akun Google (simulasi).
+     * Login dengan akun Google.
      */
     fun signInWithGoogle() {
         launchRequest {
             when (val result = repository.signInWithGoogle()) {
+                is AuthResult.Success -> {
+                    signedIn = true
+                }
+                is AuthResult.OtpSent -> {
+                    successMessage = result.message
+                }
+                is AuthResult.Failure -> {
+                    errorMessage = result.message
+                }
+            }
+        }
+    }
+
+    /**
+     * Login dengan akun Google dari account chooser.
+     */
+    fun signInWithGoogleAccount(email: String, name: String? = null, idToken: String? = null, photoUrl: String? = null) {
+        launchRequest {
+            when (val result = repository.signInWithGoogleAccount(email, name, idToken, photoUrl)) {
                 is AuthResult.Success -> {
                     signedIn = true
                 }

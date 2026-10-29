@@ -43,7 +43,6 @@ import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -75,8 +74,11 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.example.filmversefe.R
 import com.example.filmversefe.data.config.AvailabilityMapper
+import com.example.filmversefe.data.local.UserPreferences
 import com.example.filmversefe.ui.components.CastCrewDetailsSection
+import com.example.filmversefe.ui.components.ReviewSection
 import com.example.filmversefe.ui.components.WhereToWatchRow
+import com.example.filmversefe.ui.theme.FilmverseBorder
 import com.example.filmversefe.ui.theme.FilmverseCrimsonRed
 import com.example.filmversefe.ui.theme.FilmverseDarkSlateGray
 import com.example.filmversefe.ui.theme.FilmverseLightGray
@@ -110,13 +112,15 @@ fun MovieDetailScreen(
     filmId: String,
     onBackClick: () -> Unit = {},
     onTrailerClick: () -> Unit = {},
-    onAvailabilityClick: (filmId: String) -> Unit = {}
+    onAvailabilityClick: (filmId: String) -> Unit = {},
+    onRequireLogin: () -> Unit = {}
 ) {
     val film = viewModel.film
     val isLoading = viewModel.isLoading
     val errorMessage = viewModel.errorMessage
 
     val context = LocalContext.current
+    val userPreferences = remember { UserPreferences(context) }
     val backdropImageModel = remember(film?.backdropUrl) {
         ImageLoaderUtils.getBackdropImageModel(context, film?.backdropUrl)
     }
@@ -305,16 +309,29 @@ fun MovieDetailScreen(
                         color = MaterialTheme.colorScheme.onBackground
                     )
 
-                    // Year, Duration, Rating Row - Prominent Meta
-                    Row(
+                    val isSeriesOrAnime = film.type.equals("series", ignoreCase = true) ||
+                            film.type.equals("anime", ignoreCase = true) ||
+                            film.category.equals("SERIES", ignoreCase = true) ||
+                            film.category.equals("ANIME", ignoreCase = true)
+
+                    // Year, Duration, Rating Row (plus Studio for series/anime) - Prominent Meta
+                    FlowRow(
                         modifier = Modifier
                             .fillMaxWidth()
                             .padding(top = 14.dp),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp)
+                        horizontalArrangement = Arrangement.spacedBy(10.dp),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
                     ) {
-                        InfoChip(label = film.releaseDate.take(4))
-                        InfoChip(label = "${film.duration} min")
+                        if (film.releaseDate.isNotBlank()) {
+                            InfoChip(label = film.releaseDate.take(4))
+                        }
+                        if (film.duration > 0) {
+                            InfoChip(label = "${film.duration} min")
+                        }
                         InfoChip(label = "★ ${film.rating}")
+                        if (isSeriesOrAnime && !film.studio.isNullOrBlank()) {
+                            InfoChip(label = film.studio.trim())
+                        }
                     }
 
                     // Genres - Wrap (jarak antar baris tetap rapat)
@@ -380,7 +397,7 @@ fun MovieDetailScreen(
                     )
 
                     Text(
-                        text = film.overview,
+                        text = film.synopsis,
                         style = MaterialTheme.typography.bodyMedium.copy(
                             lineHeight = 20.sp
                         ),
@@ -405,6 +422,32 @@ fun MovieDetailScreen(
                 CastCrewDetailsSection(film = film)
 
                 Spacer(modifier = Modifier.height(24.dp))
+
+                HorizontalDivider(
+                    color = FilmverseBorder.copy(alpha = 0.35f),
+                    thickness = 0.5.dp,
+                    modifier = Modifier.padding(horizontal = 24.dp)
+                )
+
+                Spacer(modifier = Modifier.height(24.dp))
+
+                // ========== UNIVERSAL REVIEW SECTION ==========
+                ReviewSection(
+                    filmId = film.id,
+                    reviews = viewModel.reviews,
+                    totalReviews = viewModel.totalReviews,
+                    userReview = viewModel.userReview,
+                    isLoggedIn = userPreferences.isLoggedIn,
+                    onRequireLogin = onRequireLogin,
+                    onSubmitReview = { rating, text, onDone ->
+                        viewModel.submitReview(film.id, rating, text, onDone)
+                    },
+                    isSubmitting = viewModel.isSubmittingReview,
+                    submitError = viewModel.reviewSubmitError,
+                    onClearError = { viewModel.clearReviewError() }
+                )
+
+                Spacer(modifier = Modifier.height(36.dp))
             }
         }
     }

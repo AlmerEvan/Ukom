@@ -27,6 +27,7 @@ import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.remember
 import androidx.compose.runtime.getValue
@@ -45,6 +46,7 @@ import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import com.example.filmversefe.data.api.RetrofitClient
 import com.example.filmversefe.data.local.UserPreferences
 import com.example.filmversefe.ui.theme.*
 
@@ -75,10 +77,45 @@ fun ProfileScreen(
 ) {
     val context = LocalContext.current
     val userPrefs = remember { UserPreferences(context) }
-    val isLoggedIn by remember { mutableStateOf(userPrefs.isLoggedIn) }
-    val username by remember { mutableStateOf(userPrefs.username) }
-    val email by remember { mutableStateOf(userPrefs.email) }
+    var isLoggedIn by remember { mutableStateOf(userPrefs.isLoggedIn) }
+    var username by remember { mutableStateOf(userPrefs.username) }
+    var email by remember { mutableStateOf(userPrefs.email) }
+    var avatarUrl by remember { mutableStateOf(userPrefs.avatarUrl) }
+    var bio by remember { mutableStateOf(userPrefs.bio) }
     var isLoggingOut by remember { mutableStateOf(false) }
+
+    LaunchedEffect(Unit) {
+        // Sync local preferences immediately
+        isLoggedIn = userPrefs.isLoggedIn
+        username = userPrefs.username
+        email = userPrefs.email
+        avatarUrl = userPrefs.avatarUrl
+        bio = userPrefs.bio
+
+        // Also fetch fresh profile from backend if logged in
+        if (userPrefs.isLoggedIn && !userPrefs.authToken.isNullOrBlank()) {
+            try {
+                val response = RetrofitClient.getAuthApiService().getMe()
+                val user = response.user
+                if (response.success && user != null) {
+                    user.name.let {
+                        userPrefs.username = it
+                        username = it
+                    }
+                    user.avatarUrl?.let {
+                        userPrefs.avatarUrl = it
+                        avatarUrl = it
+                    }
+                    (user.bio ?: "None").let {
+                        userPrefs.bio = it
+                        bio = it
+                    }
+                }
+            } catch (_: Exception) {
+                // Silently keep cached local state on network error
+            }
+        }
+    }
 
     Box(
         modifier = Modifier
@@ -93,6 +130,8 @@ fun ProfileScreen(
             LoggedInProfileContent(
                 username = username ?: "Filmverse User",
                 email = email ?: "user@filmverse.com",
+                avatarUrl = avatarUrl,
+                bio = bio,
                 favoriteCount = favoriteCount,
                 watchlistCount = watchlistCount,
                 onEditProfileClick = onEditProfileClick,
@@ -390,6 +429,8 @@ fun PremiumFeatureRow(
 fun LoggedInProfileContent(
     username: String,
     email: String,
+    avatarUrl: String? = null,
+    bio: String = "None",
     favoriteCount: Int,
     watchlistCount: Int,
     onEditProfileClick: () -> Unit,
@@ -408,6 +449,8 @@ fun LoggedInProfileContent(
         item {
             ProfileHeader(
                 username = username,
+                avatarUrl = avatarUrl,
+                bio = bio,
                 onEditProfileClick = onEditProfileClick
             )
         }
@@ -472,6 +515,8 @@ fun LoggedInProfileContent(
 @Composable
 fun ProfileHeader(
     username: String,
+    avatarUrl: String? = null,
+    bio: String = "None",
     onEditProfileClick: () -> Unit
 ) {
     Column(
@@ -507,15 +552,26 @@ fun ProfileHeader(
                         .background(Color(0xFF1A1A1A)),
                     contentAlignment = Alignment.Center
                 ) {
-                    Icon(
-                        imageVector = Icons.Filled.Person,
-                        contentDescription = "Avatar",
-                        tint = FilmverseOffWhite.copy(alpha = 0.6f),
-                        modifier = Modifier.size(48.dp)
-                    )
+                    if (!avatarUrl.isNullOrBlank()) {
+                        AsyncImage(
+                            model = avatarUrl,
+                            contentDescription = "Avatar",
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .clip(CircleShape),
+                            contentScale = ContentScale.Crop
+                        )
+                    } else {
+                        Icon(
+                            imageVector = Icons.Filled.Person,
+                            contentDescription = "Avatar",
+                            tint = FilmverseOffWhite.copy(alpha = 0.6f),
+                            modifier = Modifier.size(48.dp)
+                        )
+                    }
                 }
             }
-            
+
             // Username, Settings Icon and Edit Profile
             Column(
                 modifier = Modifier.weight(1f),
@@ -549,10 +605,10 @@ fun ProfileHeader(
                 }
             }
         }
-        
+
         // Bio Section
         Spacer(modifier = Modifier.height(24.dp))
-        
+
         Column(
             modifier = Modifier
                 .fillMaxWidth()
@@ -571,14 +627,25 @@ fun ProfileHeader(
                 color = FilmverseOffWhite.copy(alpha = 0.4f),
                 letterSpacing = 0.5.sp
             )
-            Text(
-                text = "Movie enthusiast | Lover of cinema | Always discovering new stories",
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Light,
-                color = FilmverseOffWhite.copy(alpha = 0.7f),
-                lineHeight = 20.sp,
-                letterSpacing = 0.3.sp
-            )
+            val isNone = bio.isBlank() || bio.equals("None", ignoreCase = true)
+            if (isNone) {
+                Text(
+                    text = "None",
+                    style = MaterialTheme.typography.headlineMedium,
+                    color = FilmverseLightGray,
+                    fontWeight = FontWeight.Light,
+                    letterSpacing = 0.2.sp
+                )
+            } else {
+                Text(
+                    text = bio,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Light,
+                    color = FilmverseOffWhite.copy(alpha = 0.7f),
+                    lineHeight = 20.sp,
+                    letterSpacing = 0.3.sp
+                )
+            }
         }
 
     }

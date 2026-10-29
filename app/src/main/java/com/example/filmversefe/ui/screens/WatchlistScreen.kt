@@ -12,7 +12,6 @@ import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.ExperimentalMaterial3Api
 import androidx.compose.material3.LargeTopAppBar
 import androidx.compose.material3.MaterialTheme
@@ -35,6 +34,7 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import com.example.filmversefe.data.model.Film
 import com.example.filmversefe.ui.components.PosterGridCard
+import com.example.filmversefe.ui.components.PosterGridSkeleton
 import com.example.filmversefe.ui.theme.FilmverseCrimsonRed
 import com.example.filmversefe.ui.theme.FilmverseDarkSlateGray
 import com.example.filmversefe.ui.theme.FilmverseLightGray
@@ -111,24 +111,7 @@ fun WatchlistScreen(
             when {
                 // Loading State
                 isLoading -> {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(24.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center
-                    ) {
-                        CircularProgressIndicator(
-                            color = FilmverseCrimsonRed,
-                            modifier = Modifier.size(50.dp)
-                        )
-                        Text(
-                            text = "Loading watchlist...",
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = FilmverseLightGray,
-                            modifier = Modifier.padding(top = 16.dp)
-                        )
-                    }
+                    PosterGridSkeleton()
                 }
 
                 // Error State

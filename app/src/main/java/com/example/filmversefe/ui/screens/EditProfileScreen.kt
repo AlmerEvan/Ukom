@@ -1,6 +1,7 @@
 package com.example.filmversefe.ui.screens
 
 import android.net.Uri
+import android.widget.Toast
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.foundation.background
@@ -28,10 +29,16 @@ import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import com.example.filmversefe.data.api.RetrofitClient
 import com.example.filmversefe.data.local.UserPreferences
+import com.example.filmversefe.ui.components.ButtonShimmerText
 import com.example.filmversefe.ui.theme.*
-import kotlinx.coroutines.delay
+import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
+import kotlinx.coroutines.withContext
+import okhttp3.MediaType.Companion.toMediaTypeOrNull
+import okhttp3.MultipartBody
+import okhttp3.RequestBody.Companion.toRequestBody
 
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -43,10 +50,14 @@ fun EditProfileScreen(
     val userPrefs = remember { UserPreferences(context) }
     
     var username by remember { mutableStateOf(userPrefs.username ?: "Demo User") }
-    var bio by remember { mutableStateOf("Movie enthusiast | Lover of cinema | Always discovering new stories") }
+    var bio by remember { mutableStateOf(
+        userPrefs.bio.let { if (it == "None") "" else it }
+    ) }
     var selectedTheme by remember { mutableStateOf("English") }
     var isPublicProfile by remember { mutableStateOf(true) }
     var profileImageUri by remember { mutableStateOf<Uri?>(null) }
+    // Existing remote avatar URL (from prefs), cleared if user picks new photo
+    var existingAvatarUrl by remember { mutableStateOf(userPrefs.avatarUrl) }
     var isSaving by remember { mutableStateOf(false) }
     val scope = rememberCoroutineScope()
     
@@ -55,6 +66,7 @@ fun EditProfileScreen(
         contract = ActivityResultContracts.GetContent()
     ) { uri: Uri? ->
         profileImageUri = uri
+        if (uri != null) existingAvatarUrl = null // local photo overrides remote
     }
     
     Column(
@@ -123,6 +135,15 @@ fun EditProfileScreen(
                     if (profileImageUri != null) {
                         AsyncImage(
                             model = profileImageUri,
+                            contentDescription = "Profile",
+                            modifier = Modifier
+                                .fillMaxSize()
+                                .clip(CircleShape),
+                            contentScale = ContentScale.Crop
+                        )
+                    } else if (!existingAvatarUrl.isNullOrBlank()) {
+                        AsyncImage(
+                            model = existingAvatarUrl,
                             contentDescription = "Profile",
                             modifier = Modifier
                                 .fillMaxSize()
@@ -354,13 +375,57 @@ fun EditProfileScreen(
                 .fillMaxWidth()
                 .clickable(enabled = !isSaving) {
                     isSaving = true
-                    userPrefs.username = username
-                    onSaveClick(username, bio, selectedTheme, isPublicProfile)
+                    val trimmedName = username.trim().ifBlank { userPrefs.username ?: "FilmVerse User" }
+                    val trimmedBio = bio.trim().ifBlank { "None" }
+
+                    // Immediate local update so UI transitions with latest state
+                    userPrefs.username = trimmedName
+                    userPrefs.bio = trimmedBio
 
                     scope.launch {
-                        delay(SAVE_DELAY_MS)
-                        isSaving = false
-                        onBackClick()
+                        try {
+                            val nameBody = trimmedName.toRequestBody("text/plain".toMediaTypeOrNull())
+                            val bioBody = trimmedBio.toRequestBody("text/plain".toMediaTypeOrNull())
+
+                            val avatarPart = profileImageUri?.let { uri ->
+                                withContext(Dispatchers.IO) {
+                                    val bytes = context.contentResolver.openInputStream(uri)?.use { it.readBytes() }
+                                    if (bytes != null && bytes.isNotEmpty()) {
+                                        val mimeType = context.contentResolver.getType(uri) ?: "image/jpeg"
+                                        val reqFile = bytes.toRequestBody(mimeType.toMediaTypeOrNull())
+                                        MultipartBody.Part.createFormData("avatar", "avatar.jpg", reqFile)
+                                    } else null
+                                }
+                            }
+
+                            // Perform real API call to update profile on backend & DB
+                            val response = withContext(Dispatchers.IO) {
+                                RetrofitClient.getAuthApiService().updateProfile(
+                                    name = nameBody,
+                                    bio = bioBody,
+                                    avatar = avatarPart
+                                )
+                            }
+
+                            val userDto = response.user
+                            if (response.success && userDto != null) {
+                                userPrefs.username = userDto.name
+                                userPrefs.bio = userDto.bio ?: trimmedBio
+                                if (!userDto.avatarUrl.isNullOrBlank()) {
+                                    userPrefs.avatarUrl = userDto.avatarUrl
+                                }
+                                Toast.makeText(context, "Profil berhasil disimpan", Toast.LENGTH_SHORT).show()
+                            } else {
+                                Toast.makeText(context, response.message ?: "Profil disimpan secara lokal", Toast.LENGTH_SHORT).show()
+                            }
+                        } catch (e: Exception) {
+                            // On network error, local prefs are already kept
+                            Toast.makeText(context, "Disimpan lokal: ${e.localizedMessage ?: "Offline"}", Toast.LENGTH_SHORT).show()
+                        } finally {
+                            isSaving = false
+                            onSaveClick(userPrefs.username ?: trimmedName, userPrefs.bio, selectedTheme, isPublicProfile)
+                            onBackClick()
+                        }
                     }
                 }
                 .padding(horizontal = 24.dp, vertical = 16.dp),
@@ -368,10 +433,9 @@ fun EditProfileScreen(
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (isSaving) {
-                CircularProgressIndicator(
-                    color = FilmverseOffWhite,
-                    strokeWidth = 2.dp,
-                    modifier = Modifier.size(18.dp)
+                ButtonShimmerText(
+                    text = "Saving Changes...",
+                    color = FilmverseOffWhite
                 )
             } else {
                 Icon(

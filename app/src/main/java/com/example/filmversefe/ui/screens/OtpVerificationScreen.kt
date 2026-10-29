@@ -95,8 +95,8 @@ fun OtpVerificationScreen(
     }
 
     // Timer hitung mundur untuk kirim ulang kode
-    LaunchedEffect(email) {
-        while (secondsLeft > 0) {
+    LaunchedEffect(secondsLeft) {
+        if (secondsLeft > 0) {
             delay(1000)
             secondsLeft -= 1
         }
@@ -259,7 +259,13 @@ fun OtpVerificationScreen(
                     color = FilmverseLightGray
                 )
             } else {
-                TextButton(onClick = { viewModel.resendOtp(email) }) {
+                TextButton(
+                    onClick = {
+                        viewModel.clearError()
+                        secondsLeft = RESEND_COUNTDOWN_SECONDS
+                        viewModel.resendOtp(email)
+                    }
+                ) {
                     Text(
                         text = "Resend code",
                         fontSize = 13.sp,

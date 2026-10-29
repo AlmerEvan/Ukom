@@ -44,7 +44,7 @@ class FakeAuthRepository(context: Context) : AuthRepository {
             name = findAccountName(normalized),
             email = normalized
         )
-        userPreferences.login(user.name, user.email)
+        userPreferences.login(user.id, user.name, user.email)
         return AuthResult.Success(user)
     }
 
@@ -79,7 +79,7 @@ class FakeAuthRepository(context: Context) : AuthRepository {
         )
 
         // TODO: ganti dengan penyimpanan token/sesi dari backend asli.
-        userPreferences.login(user.name, user.email)
+        userPreferences.login(user.id, user.name, user.email)
         return AuthResult.Success(user)
     }
 
@@ -93,7 +93,7 @@ class FakeAuthRepository(context: Context) : AuthRepository {
             name = account.name,
             email = account.email
         )
-        userPreferences.login(user.name, user.email)
+        userPreferences.login(user.id, user.name, user.email)
         return AuthResult.Success(user)
     }
 

@@ -43,7 +43,7 @@ import com.example.filmversefe.ui.utils.ImageLoaderUtils
 @Composable
 fun PosterGridCard(
     title: String,
-    posterUrl: String,
+    posterUrl: String? = null,
     onClick: () -> Unit,
     modifier: Modifier = Modifier,
     showTitle: Boolean = false

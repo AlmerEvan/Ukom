@@ -242,6 +242,9 @@ fun FilmVerseNavHost(
                     onAvailabilityClick = { id ->
                         navController.navigate(NavigationRoutes.availabilityRoute(id))
                     },
+                    onRequireLogin = {
+                        navController.navigate(NavigationRoutes.LOGIN)
+                    }
                 )
             }
         }

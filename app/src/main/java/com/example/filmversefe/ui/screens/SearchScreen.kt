@@ -28,7 +28,6 @@ import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Search
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -63,6 +62,7 @@ import coil.compose.AsyncImage
 import com.example.filmversefe.data.local.UserPreferences
 import com.example.filmversefe.data.model.Film
 import com.example.filmversefe.ui.components.PosterGridCard
+import com.example.filmversefe.ui.components.SearchListSkeleton
 import com.example.filmversefe.ui.theme.FilmverseBorder
 import com.example.filmversefe.ui.theme.FilmverseCrimsonRed
 import com.example.filmversefe.ui.theme.FilmverseDarkSlateGray
@@ -295,15 +295,7 @@ fun SearchScreen(
 
             // Loading state
             isLoading -> {
-                Box(
-                    modifier = Modifier.fillMaxSize(),
-                    contentAlignment = Alignment.Center
-                ) {
-                    CircularProgressIndicator(
-                        color = FilmverseCrimsonRed,
-                        modifier = Modifier.size(50.dp)
-                    )
-                }
+                SearchListSkeleton()
             }
 
             // Empty state - tidak ada hasil
@@ -364,7 +356,7 @@ fun SearchScreen(
 private fun SearchResultItem(
     title: String,
     year: String,
-    posterUrl: String,
+    posterUrl: String? = null,
     onClick: () -> Unit,
     modifier: Modifier = Modifier
 ) {

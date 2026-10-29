@@ -20,7 +20,6 @@ import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
-import androidx.compose.material3.CircularProgressIndicator
 import androidx.compose.material3.Icon
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.OutlinedButton
@@ -189,10 +188,9 @@ fun AuthPrimaryButton(
         )
     ) {
         if (isLoading) {
-            CircularProgressIndicator(
-                color = Color.White,
-                strokeWidth = 2.dp,
-                modifier = Modifier.size(22.dp)
+            ButtonShimmerText(
+                text = "Please wait...",
+                color = Color.White
             )
         } else {
             Text(
@@ -230,10 +228,9 @@ fun GoogleSignInButton(
         border = BorderStroke(1.dp, FilmverseOffWhite.copy(alpha = 0.2f))
     ) {
         if (isLoading) {
-            CircularProgressIndicator(
-                color = FilmverseOffWhite,
-                strokeWidth = 2.dp,
-                modifier = Modifier.size(20.dp)
+            ButtonShimmerText(
+                text = "Connecting...",
+                color = FilmverseOffWhite
             )
         } else {
             Icon(

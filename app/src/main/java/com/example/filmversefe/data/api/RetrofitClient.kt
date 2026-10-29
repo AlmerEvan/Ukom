@@ -19,25 +19,58 @@ import java.util.concurrent.TimeUnit
  */
 object RetrofitClient {
 
-    // Base URL backend (sesuaikan dengan server Anda)
-    // Development: http://localhost:8000/api/
-    // Production: https://api.yourserver.com/
-    private const val BASE_URL = "http://192.168.1.100:8000/api/"
+    // IP host PC untuk HP fisik via Wi-Fi/Hotspot (Ganti ke 10.0.2.2 jika kembali ke Emulator)
+    @Volatile
+    var baseUrl: String = "http://192.168.43.26:8000/api/"
+        set(value) {
+            val normalized = if (value.endsWith("/")) value else "$value/"
+            if (field != normalized) {
+                field = normalized
+                retrofitInstance = null
+                apiServiceInstance = null
+            }
+        }
+
+    @Volatile
+    var tokenProvider: (() -> String?)? = null
+
+    @Volatile
+    private var retrofitInstance: Retrofit? = null
+
+    @Volatile
+    private var apiServiceInstance: FilmApiService? = null
 
     // JSON instance untuk serialization
-    private val json = Json {
+    val json = Json {
         ignoreUnknownKeys = true
         coerceInputValues = true
+        isLenient = true
     }
 
-    /**
-     * Create Retrofit instance
-     *
-     * @return Retrofit configured instance
-     */
+    private fun createOkHttpClient(): OkHttpClient {
+        return OkHttpClient.Builder()
+            .addInterceptor { chain ->
+                val requestBuilder = chain.request().newBuilder()
+                    .addHeader("Accept", "application/json")
+                tokenProvider?.invoke()?.let { token ->
+                    if (token.isNotBlank()) {
+                        requestBuilder.addHeader("Authorization", "Bearer $token")
+                    }
+                }
+                chain.proceed(requestBuilder.build())
+            }
+            .addInterceptor(HttpLoggingInterceptor().apply {
+                level = HttpLoggingInterceptor.Level.HEADERS
+            })
+            .connectTimeout(10, TimeUnit.SECONDS)
+            .readTimeout(10, TimeUnit.SECONDS)
+            .writeTimeout(10, TimeUnit.SECONDS)
+            .build()
+    }
+
     private fun createRetrofit(): Retrofit {
         return Retrofit.Builder()
-            .baseUrl(BASE_URL)
+            .baseUrl(baseUrl)
             .client(createOkHttpClient())
             .addConverterFactory(
                 json.asConverterFactory(
@@ -47,33 +80,18 @@ object RetrofitClient {
             .build()
     }
 
-    /**
-     * Create OkHttpClient dengan logging & timeout
-     */
-    private fun createOkHttpClient(): OkHttpClient {
-        return OkHttpClient.Builder()
-            .addInterceptor(HttpLoggingInterceptor().apply {
-                level = HttpLoggingInterceptor.Level.NONE
-            })
-            .connectTimeout(3, TimeUnit.SECONDS)
-            .readTimeout(5, TimeUnit.SECONDS)
-            .writeTimeout(5, TimeUnit.SECONDS)
-            .build()
-    }
+    val instance: Retrofit
+        get() = retrofitInstance ?: synchronized(this) {
+            retrofitInstance ?: createRetrofit().also { retrofitInstance = it }
+        }
 
-    /**
-     * Lazy initialize Retrofit
-     */
-    val instance: Retrofit by lazy {
-        createRetrofit()
-    }
-
-    /**
-     * Get API Service instance
-     *
-     * @return FilmApiService
-     */
     fun getApiService(): FilmApiService {
-        return instance.create(FilmApiService::class.java)
+        return apiServiceInstance ?: synchronized(this) {
+            apiServiceInstance ?: instance.create(FilmApiService::class.java).also { apiServiceInstance = it }
+        }
+    }
+
+    fun getAuthApiService(): AuthApiService {
+        return instance.create(AuthApiService::class.java)
     }
 }

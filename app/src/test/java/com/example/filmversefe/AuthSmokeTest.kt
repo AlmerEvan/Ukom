@@ -79,9 +79,9 @@ class AuthSmokeTest {
             }
         }
 
-        composeTestRule.onNodeWithText("Selamat datang kembali").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Welcome back").assertIsDisplayed()
         composeTestRule.onNode(hasSetTextAction()).performTextInput("ahmad@filmverse.id")
-        composeTestRule.onNodeWithText("Masuk").performClick()
+        composeTestRule.onNodeWithText("Sign In").performClick()
 
         // Delay jaringan dummy (1 detik) dimajukan pada main looper
         advanceMainLooper(2_000)
@@ -103,9 +103,9 @@ class AuthSmokeTest {
         }
 
         composeTestRule.onNode(hasSetTextAction()).performTextInput("bukan-email")
-        composeTestRule.onNodeWithText("Masuk").performClick()
+        composeTestRule.onNodeWithText("Sign In").performClick()
 
-        composeTestRule.onNodeWithText("Format email tidak valid").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Invalid email format").assertIsDisplayed()
     }
 
     @Test
@@ -122,9 +122,9 @@ class AuthSmokeTest {
             }
         }
 
-        composeTestRule.onNodeWithText("Kode dikirim ke ahmad@filmverse.id").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Code sent to ahmad@filmverse.id").assertIsDisplayed()
         composeTestRule.onNode(hasSetTextAction()).performTextInput("123456")
-        composeTestRule.onNodeWithText("Verifikasi").performClick()
+        composeTestRule.onNodeWithText("Verify").performClick()
 
         advanceMainLooper(2_000)
 
@@ -146,11 +146,11 @@ class AuthSmokeTest {
         }
 
         composeTestRule.onNode(hasSetTextAction()).performTextInput("111111")
-        composeTestRule.onNodeWithText("Verifikasi").performClick()
+        composeTestRule.onNodeWithText("Verify").performClick()
 
         advanceMainLooper(2_000)
 
-        composeTestRule.onNodeWithText("Kode OTP salah. Silakan coba lagi.").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Incorrect OTP code. Please try again.").assertIsDisplayed()
     }
 
     @Test
@@ -165,8 +165,8 @@ class AuthSmokeTest {
 
         // Splash tampil dulu, lalu dialihkan ke halaman Login
         composeTestRule.waitUntil(timeoutMillis = 15_000) {
-            composeTestRule.onAllNodesWithText("Selamat datang kembali").fetchSemanticsNodes().isNotEmpty()
+            composeTestRule.onAllNodesWithText("Welcome back").fetchSemanticsNodes().isNotEmpty()
         }
-        composeTestRule.onNodeWithText("Selamat datang kembali").assertIsDisplayed()
+        composeTestRule.onNodeWithText("Welcome back").assertIsDisplayed()
     }
 }

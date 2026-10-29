@@ -15,9 +15,6 @@ data class Person(
     @SerialName("name")
     val name: String,
     
-    @SerialName("photo_url")
-    val photoUrl: String,
-    
     @SerialName("role_type")
     val roleType: PersonRole, // DIRECTOR, ACTOR, PRODUCER, etc.
     
@@ -44,9 +41,6 @@ data class Person(
     
     @SerialName("awards")
     val awards: List<Award> = emptyList(),
-    
-    @SerialName("known_for")
-    val knownFor: String = "", // Genre or specialty
     
     @SerialName("popularity_score")
     val popularityScore: Float = 0f,
@@ -129,9 +123,6 @@ data class Collaboration(
     @SerialName("name")
     val name: String,
     
-    @SerialName("photo_url")
-    val photoUrl: String,
-    
     @SerialName("collaboration_count")
     val collaborationCount: Int, // Number of films worked together
     
@@ -189,9 +180,6 @@ data class CastMember(
     @SerialName("name")
     val name: String,
     
-    @SerialName("photo_url")
-    val photoUrl: String,
-    
     @SerialName("character_name")
     val characterName: String,
     
@@ -210,6 +198,4 @@ data class DirectorInfo(
     @SerialName("name")
     val name: String,
     
-    @SerialName("photo_url")
-    val photoUrl: String
 )

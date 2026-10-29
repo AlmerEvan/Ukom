@@ -6,6 +6,7 @@ import androidx.compose.runtime.setValue
 import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.filmversefe.data.model.Film
+import com.example.filmversefe.data.model.FilmReview
 import com.example.filmversefe.data.repository.FilmRepository
 import kotlinx.coroutines.launch
 
@@ -37,6 +38,30 @@ class DetailViewModel(
     var errorMessage by mutableStateOf<String?>(null)
         private set
 
+    /** Reviews list */
+    var reviews by mutableStateOf<List<FilmReview>>(emptyList())
+        private set
+
+    /** Total count of reviews */
+    var totalReviews by mutableStateOf(0)
+        private set
+
+    /** Logged-in user's own review if already given */
+    var userReview by mutableStateOf<FilmReview?>(null)
+        private set
+
+    /** Loading state for reviews */
+    var isReviewsLoading by mutableStateOf(false)
+        private set
+
+    /** Submitting review loading state */
+    var isSubmittingReview by mutableStateOf(false)
+        private set
+
+    /** Error when submitting review */
+    var reviewSubmitError by mutableStateOf<String?>(null)
+        private set
+
     // ========== FUNCTIONS ==========
 
     /**
@@ -57,6 +82,7 @@ class DetailViewModel(
 
             try {
                 film = repository.fetchFilmDetail(id)
+                loadReviews(id)
             } catch (e: Exception) {
                 errorMessage = "Failed to load film details. Check your connection and try again."
                 film = null
@@ -64,6 +90,64 @@ class DetailViewModel(
                 isLoading = false
             }
         }
+    }
+
+    /**
+     * Load reviews for the film
+     */
+    fun loadReviews(id: String) {
+        if (id.isBlank()) return
+        viewModelScope.launch {
+            isReviewsLoading = true
+            try {
+                val res = repository.fetchReviews(id = id, page = 1, perPage = 20)
+                if (res.success) {
+                    reviews = res.reviews
+                    totalReviews = res.total
+                    userReview = res.userReview
+                }
+            } catch (_: Exception) {
+                // Keep existing reviews on error
+            } finally {
+                isReviewsLoading = false
+            }
+        }
+    }
+
+    /**
+     * Submit or update review
+     */
+    fun submitReview(
+        filmId: String,
+        rating: Float,
+        reviewText: String,
+        onSuccess: () -> Unit
+    ) {
+        viewModelScope.launch {
+            isSubmittingReview = true
+            reviewSubmitError = null
+            try {
+                val res = repository.submitReview(filmId, rating, reviewText)
+                if (res.success) {
+                    // Refresh reviews list
+                    loadReviews(filmId)
+                    onSuccess()
+                } else {
+                    reviewSubmitError = res.message.ifBlank { "Failed to submit review" }
+                }
+            } catch (e: Exception) {
+                reviewSubmitError = e.localizedMessage ?: "Failed to connect to server"
+            } finally {
+                isSubmittingReview = false
+            }
+        }
+    }
+
+    /**
+     * Clear submit review error
+     */
+    fun clearReviewError() {
+        reviewSubmitError = null
     }
 
     /**

@@ -388,7 +388,7 @@ fun TrendingFilmCard(
             modifier = Modifier.fillMaxSize()
         ) {
             val context = LocalContext.current
-            val rawUrl = film.backdropUrl.ifBlank { film.posterUrl }
+            val rawUrl = film.backdropUrl?.ifBlank { film.posterUrl } ?: film.posterUrl
             val imageModel = ImageLoaderUtils.getImageModel(context, rawUrl)
 
             AsyncImage(

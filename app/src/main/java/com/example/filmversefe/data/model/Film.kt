@@ -14,8 +14,7 @@ import kotlinx.serialization.Serializable
  * @param posterUrl URL gambar poster
  * @param backdropUrl URL gambar backdrop (untuk detail screen)
  * @param rating Rating film (0-10)
- * @param voteCount Jumlah vote/rating
- * @param overview Sinopsis/deskripsi film
+ * @param synopsis Sinopsis/deskripsi film
  * @param releaseDate Tanggal rilis
  * @param genres List genre film
  * @param duration Durasi dalam menit (untuk film) atau durasi per episode (untuk series/anime)
@@ -25,7 +24,6 @@ import kotlinx.serialization.Serializable
  * @param type Tipe konten: "film", "series", "anime"
  * @param category Category konten: "FILM", "SERIES", "ANIME"
  * @param isTrending Apakah trending sekarang
- * @param isTopRated Apakah masuk top rated
  * @param totalSeasons Total season (untuk series/anime)
  * @param episodeCount Total episode (untuk anime)
  * @param status Status produksi: "Ongoing", "Finished"
@@ -40,19 +38,16 @@ data class Film(
     val title: String,
 
     @SerialName("poster_url")
-    val posterUrl: String,
+    val posterUrl: String? = null,
 
     @SerialName("backdrop_url")
-    val backdropUrl: String,
+    val backdropUrl: String? = null,
 
     @SerialName("rating")
     val rating: Float,
 
-    @SerialName("vote_count")
-    val voteCount: Int = 0,
-
-    @SerialName("overview")
-    val overview: String,
+    @SerialName("synopsis")
+    val synopsis: String,
 
     @SerialName("release_date")
     val releaseDate: String,
@@ -81,8 +76,6 @@ data class Film(
     @SerialName("is_trending")
     val isTrending: Boolean = false,
 
-    @SerialName("is_top_rated")
-    val isTopRated: Boolean = false,
 
     // Series/Anime specific fields
     @SerialName("total_seasons")
@@ -104,15 +97,6 @@ data class Film(
     @SerialName("cast")
     val cast: List<CastMember> = emptyList(),
     
-    @SerialName("budget")
-    val budget: Long? = null,
-    
-    @SerialName("revenue")
-    val revenue: Long? = null,
-    
-    @SerialName("tagline")
-    val tagline: String? = null,
-
     // ========== DETAIL TAMBAHAN (satu request append_to_response) ==========
 
     /** Credit film: cast & crew */
@@ -151,4 +135,3 @@ data class Film(
     @SerialName("networks")
     val networks: List<Network> = emptyList()
 )
-

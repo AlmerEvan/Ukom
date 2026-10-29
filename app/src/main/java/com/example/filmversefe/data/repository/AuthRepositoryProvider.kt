@@ -21,7 +21,7 @@ object AuthRepositoryProvider {
      */
     fun get(context: Context): AuthRepository {
         return instance ?: synchronized(this) {
-            instance ?: FakeAuthRepository(context.applicationContext).also { instance = it }
+            instance ?: RemoteAuthRepository(context.applicationContext).also { instance = it }
         }
     }
 }

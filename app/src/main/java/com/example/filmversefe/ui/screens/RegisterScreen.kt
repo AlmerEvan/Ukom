@@ -1,5 +1,12 @@
 package com.example.filmversefe.ui.screens
 
+import android.accounts.AccountManager
+import androidx.activity.compose.rememberLauncherForActivityResult
+import androidx.activity.result.contract.ActivityResultContracts
+import androidx.compose.ui.platform.LocalContext
+import com.google.android.gms.auth.api.signin.GoogleSignIn
+import com.google.android.gms.auth.api.signin.GoogleSignInOptions
+import com.google.android.gms.common.api.ApiException
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
@@ -71,6 +78,38 @@ fun RegisterScreen(
 
     val isLoading = viewModel.isLoading
     val otpRequested = viewModel.otpRequested
+
+    val context = LocalContext.current
+    val googleSignInClient = remember {
+        val gso = GoogleSignInOptions.Builder(GoogleSignInOptions.DEFAULT_SIGN_IN)
+            .requestEmail()
+            .requestProfile()
+            .build()
+        GoogleSignIn.getClient(context, gso)
+    }
+
+    val googleSignInLauncher = rememberLauncherForActivityResult(
+        contract = ActivityResultContracts.StartActivityForResult()
+    ) { result ->
+        val task = GoogleSignIn.getSignedInAccountFromIntent(result.data)
+        try {
+            val account = task.getResult(ApiException::class.java)
+            val accountEmail = account?.email
+            if (!accountEmail.isNullOrBlank()) {
+                viewModel.signInWithGoogleAccount(
+                    email = accountEmail,
+                    name = account.displayName ?: account.givenName,
+                    idToken = account.idToken,
+                    photoUrl = account.photoUrl?.toString()
+                )
+            }
+        } catch (_: Exception) {
+            val fallbackAccount = result.data?.getStringExtra(AccountManager.KEY_ACCOUNT_NAME)
+            if (!fallbackAccount.isNullOrBlank()) {
+                viewModel.signInWithGoogleAccount(fallbackAccount)
+            }
+        }
+    }
 
     // Navigasi ke halaman verifikasi OTP ketika kode berhasil diminta
     LaunchedEffect(otpRequested) {
@@ -201,13 +240,32 @@ fun RegisterScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            // Registrasi dengan Google (dummy)
+            // Registrasi dengan Google
             GoogleSignInButton(
                 text = "Register with Google",
                 isLoading = isLoading,
                 onClick = {
                     focusManager.clearFocus()
-                    viewModel.signInWithGoogle()
+                    try {
+                        googleSignInClient.signOut().addOnCompleteListener {
+                            googleSignInLauncher.launch(googleSignInClient.signInIntent)
+                        }
+                    } catch (_: Exception) {
+                        try {
+                            val intent = AccountManager.newChooseAccountIntent(
+                                null,
+                                null,
+                                arrayOf("com.google"),
+                                null,
+                                null,
+                                null,
+                                null
+                            )
+                            googleSignInLauncher.launch(intent)
+                        } catch (_: Exception) {
+                            viewModel.signInWithGoogle()
+                        }
+                    }
                 }
             )
 

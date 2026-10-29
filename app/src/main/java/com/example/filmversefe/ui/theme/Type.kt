@@ -148,7 +148,7 @@ val FilmverseTypography = Typography(
 
     /**
      * Body Medium - Teks konten standar
-     * Contoh: Description, overview
+     * Contoh: Description, synopsis
      * Font Size: 14sp | Weight: Regular
      */
     bodyMedium = TextStyle(

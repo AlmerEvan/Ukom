@@ -72,13 +72,13 @@ class SearchViewModel(
     /**
      * Load film yang paling banyak dicari untuk section "Popular Search".
      *
-     * Film dengan vote count tertinggi dipakai sebagai proxy "paling dicari".
+     * Film dengan rating tertinggi dipakai sebagai proxy "paling dicari".
      */
     fun loadPopularFilms() {
         viewModelScope.launch {
             try {
                 popularFilms = repository.fetchAllFilms()
-                    .sortedByDescending { it.voteCount }
+                    .sortedByDescending { it.rating }
                     .take(POPULAR_FILMS_LIMIT)
             } catch (e: Exception) {
                 popularFilms = emptyList()
