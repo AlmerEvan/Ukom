@@ -10,7 +10,10 @@ import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
+import androidx.compose.material.icons.filled.Delete
+import androidx.compose.material.icons.filled.Edit
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Star
 import androidx.compose.material.icons.outlined.StarBorder
@@ -32,8 +35,11 @@ import com.example.filmversefe.data.local.UserPreferences
 import com.example.filmversefe.data.model.FilmReview
 import com.example.filmversefe.ui.theme.*
 
-/** Hijau Letterboxd untuk bintang rating */
-val ReviewGreen = Color(0xFF00E054)
+/** Emas/Kuning untuk bintang rating */
+val StarGold = Color(0xFFFFC107)
+
+/** Hijau Letterboxd untuk kompatibilitas */
+val ReviewGreen = StarGold
 
 /**
  * Format rating bintang menjadi string unicode:
@@ -66,6 +72,8 @@ fun ReviewSection(
     isSubmitting: Boolean,
     submitError: String?,
     onClearError: () -> Unit,
+    onDeleteReview: ((onDone: () -> Unit) -> Unit)? = null,
+    isDeleting: Boolean = false,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -84,17 +92,16 @@ fun ReviewSection(
             .fillMaxWidth()
             .padding(horizontal = 24.dp)
     ) {
-        // Section Header: "Popular Reviews" (Title Case, no uppercase transform)
+        // Section Header: "Viewer Review" (Exact style, font, and color of "Where to Watch")
         Text(
-            text = "Popular Reviews",
-            fontSize = 13.sp,
+            text = "Viewer Review",
+            style = MaterialTheme.typography.titleMedium,
             fontWeight = FontWeight.SemiBold,
-            color = FilmverseLightGray.copy(alpha = 0.7f),
-            letterSpacing = 0.5.sp,
+            color = FilmverseOffWhite,
             modifier = Modifier.padding(bottom = 16.dp)
         )
 
-        // Daftar review atau empty state "None Review"
+        // Daftar review atau empty state "No Review"
         if (reviews.isEmpty()) {
             Box(
                 modifier = Modifier
@@ -102,9 +109,8 @@ fun ReviewSection(
                     .padding(vertical = 32.dp),
                 contentAlignment = Alignment.Center
             ) {
-                // Persis style "No movies found" pada SearchScreen
                 Text(
-                    text = "None Review",
+                    text = "No Review",
                     style = MaterialTheme.typography.headlineMedium,
                     color = FilmverseLightGray,
                     fontWeight = FontWeight.Light,
@@ -131,7 +137,7 @@ fun ReviewSection(
 
         Spacer(modifier = Modifier.height(18.dp))
 
-        // Tombol "Show Review" jika review > 3
+        // Tombol "Show Review" jika review > 3 (font, ukuran, weight sama dengan "No Review")
         if (totalReviews > 3 || reviews.size > 3) {
             Box(
                 modifier = Modifier
@@ -142,17 +148,17 @@ fun ReviewSection(
             ) {
                 Text(
                     text = "Show Review",
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = FilmverseOffWhite.copy(alpha = 0.85f),
-                    letterSpacing = 0.5.sp
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.Light,
+                    letterSpacing = 0.2.sp,
+                    color = FilmverseOffWhite.copy(alpha = 0.85f)
                 )
             }
 
             Spacer(modifier = Modifier.height(4.dp))
         }
 
-        // Tombol "Add Review" / "Edit Review" di bawah Show Review (tanpa border, outline, badge)
+        // Tombol "Add Review" / "Edit Review" di bawah Show Review (icon di depan + font, ukuran, weight sama dengan "No Review")
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -166,13 +172,24 @@ fun ReviewSection(
                 .padding(vertical = 12.dp),
             contentAlignment = Alignment.Center
         ) {
-            Text(
-                text = if (userReview != null) "Edit Review" else "Add Review",
-                fontSize = 14.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = FilmverseCrimsonRed,
-                letterSpacing = 0.5.sp
-            )
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(8.dp)
+            ) {
+                Icon(
+                    imageVector = if (userReview != null) Icons.Default.Edit else Icons.Default.Add,
+                    contentDescription = null,
+                    tint = FilmverseCrimsonRed,
+                    modifier = Modifier.size(24.dp)
+                )
+                Text(
+                    text = if (userReview != null) "Edit Review" else "Add Review",
+                    style = MaterialTheme.typography.headlineMedium,
+                    fontWeight = FontWeight.Light,
+                    letterSpacing = 0.2.sp,
+                    color = FilmverseCrimsonRed
+                )
+            }
         }
     }
 
@@ -191,13 +208,22 @@ fun ReviewSection(
             initialText = userReview?.reviewText ?: "",
             isEdit = userReview != null,
             isSubmitting = isSubmitting,
+            isDeleting = isDeleting,
             onDismiss = { showAddReviewSheet = false },
             onSubmit = { rating, text ->
                 onSubmitReview(rating, text) {
                     showAddReviewSheet = false
                     Toast.makeText(context, "Review saved", Toast.LENGTH_SHORT).show()
                 }
-            }
+            },
+            onDelete = if (onDeleteReview != null) {
+                {
+                    onDeleteReview {
+                        showAddReviewSheet = false
+                        Toast.makeText(context, "Review deleted", Toast.LENGTH_SHORT).show()
+                    }
+                }
+            } else null
         )
     }
 }
@@ -342,7 +368,7 @@ fun AllReviewsModal(
                     contentAlignment = Alignment.Center
                 ) {
                     Text(
-                        text = "None Review",
+                        text = "No Review",
                         style = MaterialTheme.typography.headlineMedium,
                         color = FilmverseLightGray,
                         fontWeight = FontWeight.Light,
@@ -373,8 +399,8 @@ fun AllReviewsModal(
  * Aturan flow:
  * 1. User wajib memilih bintang dulu (0.5 - 5.0).
  * 2. Kolom teks review baru aktif setelah bintang dipilih.
- * 3. Tombol "Post" baru aktif setelah bintang dipilih dan teks review tidak kosong.
- * 4. Tombol tidak memakai border, outline, atau badge.
+ * 3. Tombol "Post" polos tanpa border/badge/outline, font & weight sama dengan No Review.
+ * 4. Mode Edit menampilkan icon sampah (Delete) di header.
  */
 @OptIn(ExperimentalMaterial3Api::class)
 @Composable
@@ -383,14 +409,57 @@ fun AddReviewModal(
     initialText: String,
     isEdit: Boolean,
     isSubmitting: Boolean,
+    isDeleting: Boolean = false,
     onDismiss: () -> Unit,
-    onSubmit: (Float, String) -> Unit
+    onSubmit: (Float, String) -> Unit,
+    onDelete: (() -> Unit)? = null
 ) {
     var selectedRating by remember { mutableFloatStateOf(initialRating) }
     var reviewText by remember { mutableStateOf(initialText) }
+    var showDeleteConfirmDialog by remember { mutableStateOf(false) }
+
+    if (showDeleteConfirmDialog) {
+        AlertDialog(
+            onDismissRequest = { if (!isDeleting) showDeleteConfirmDialog = false },
+            title = {
+                Text(
+                    text = "Delete Review",
+                    color = FilmverseOffWhite,
+                    fontWeight = FontWeight.Bold
+                )
+            },
+            text = {
+                Text(
+                    text = "Are you sure you want to delete your review?",
+                    color = FilmverseLightGray
+                )
+            },
+            confirmButton = {
+                TextButton(
+                    onClick = {
+                        showDeleteConfirmDialog = false
+                        onDelete?.invoke()
+                    },
+                    enabled = !isDeleting
+                ) {
+                    Text("Delete", color = FilmverseCrimsonRed, fontWeight = FontWeight.Bold)
+                }
+            },
+            dismissButton = {
+                TextButton(
+                    onClick = { showDeleteConfirmDialog = false },
+                    enabled = !isDeleting
+                ) {
+                    Text("Cancel", color = FilmverseLightGray)
+                }
+            },
+            containerColor = FilmverseDarkSlateGray,
+            shape = RoundedCornerShape(16.dp)
+        )
+    }
 
     ModalBottomSheet(
-        onDismissRequest = { if (!isSubmitting) onDismiss() },
+        onDismissRequest = { if (!isSubmitting && !isDeleting) onDismiss() },
         containerColor = FilmverseMidnightBlack,
         shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
     ) {
@@ -414,43 +483,42 @@ fun AddReviewModal(
                     color = FilmverseOffWhite
                 )
 
-                IconButton(
-                    onClick = onDismiss,
-                    enabled = !isSubmitting
-                ) {
-                    Icon(
-                        imageVector = Icons.Default.Close,
-                        contentDescription = "Close",
-                        tint = FilmverseLightGray
-                    )
+                Row(verticalAlignment = Alignment.CenterVertically) {
+                    if (isEdit && onDelete != null) {
+                        IconButton(
+                            onClick = { showDeleteConfirmDialog = true },
+                            enabled = !isSubmitting && !isDeleting
+                        ) {
+                            Icon(
+                                imageVector = Icons.Default.Delete,
+                                contentDescription = "Delete",
+                                tint = FilmverseCrimsonRed
+                            )
+                        }
+                    }
+
+                    IconButton(
+                        onClick = onDismiss,
+                        enabled = !isSubmitting && !isDeleting
+                    ) {
+                        Icon(
+                            imageVector = Icons.Default.Close,
+                            contentDescription = "Close",
+                            tint = FilmverseLightGray
+                        )
+                    }
                 }
             }
 
-            // 1. Selector Rating Bintang (Kelipatan 0.5: 0.5 sampai 5.0)
-            Column(
-                modifier = Modifier.fillMaxWidth(),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Text(
-                    text = if (selectedRating > 0f) {
-                        "Rating: ${formatStars(selectedRating)} ($selectedRating)"
-                    } else {
-                        "Select Rating to Begin"
-                    },
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Medium,
-                    color = if (selectedRating > 0f) ReviewGreen else FilmverseLightGray
-                )
-
-                StarRatingInteractivePicker(
-                    rating = selectedRating,
-                    onRatingSelected = { selectedRating = it }
-                )
-            }
+            // 1. Selector Rating Bintang (Tanpa teks info di atasnya)
+            StarRatingInteractivePicker(
+                rating = selectedRating,
+                onRatingSelected = { selectedRating = it },
+                modifier = Modifier.fillMaxWidth()
+            )
 
             // 2. Input Teks Review (Hanya aktif jika rating sudah dipilih)
-            val isTextEnabled = selectedRating > 0f && !isSubmitting
+            val isTextEnabled = selectedRating > 0f && !isSubmitting && !isDeleting
             OutlinedTextField(
                 value = reviewText,
                 onValueChange = { reviewText = it },
@@ -482,34 +550,33 @@ fun AddReviewModal(
                 shape = RoundedCornerShape(12.dp)
             )
 
-            // 3. Tombol "Post" (Polos tanpa border/badge/outline, aktif jika rating > 0 dan teks tidak kosong)
-            val canPost = selectedRating > 0f && reviewText.trim().isNotEmpty() && !isSubmitting
+            // 3. Tombol "Post" (Polos tanpa border/badge/outline, font & weight sama dengan No Review)
+            val canPost = selectedRating > 0f && reviewText.trim().isNotEmpty() && !isSubmitting && !isDeleting
 
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clip(RoundedCornerShape(8.dp))
-                    .background(
-                        if (canPost) FilmverseCrimsonRed.copy(alpha = 0.15f) else Color.Transparent
-                    )
                     .clickable(enabled = canPost) {
                         onSubmit(selectedRating, reviewText.trim())
                     }
-                    .padding(vertical = 14.dp),
+                    .padding(vertical = 12.dp),
                 contentAlignment = Alignment.Center
             ) {
                 if (isSubmitting) {
                     ButtonShimmerText(
                         text = "Posting...",
-                        color = FilmverseCrimsonRed
+                        color = FilmverseCrimsonRed,
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.Light,
+                        letterSpacing = 0.2.sp
                     )
                 } else {
                     Text(
                         text = "Post",
-                        fontSize = 16.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = if (canPost) FilmverseCrimsonRed else FilmverseLightGray.copy(alpha = 0.35f),
-                        letterSpacing = 0.5.sp
+                        style = MaterialTheme.typography.headlineMedium,
+                        fontWeight = FontWeight.Light,
+                        letterSpacing = 0.2.sp,
+                        color = if (canPost) FilmverseCrimsonRed else FilmverseLightGray.copy(alpha = 0.35f)
                     )
                 }
             }
@@ -519,8 +586,8 @@ fun AddReviewModal(
 
 /**
  * Interactive star picker supporting half stars (0.5 to 5.0)
- * Menampilkan 5 bintang interaktif yang bisa diklik kiri (setengah) atau kanan (penuh),
- * serta baris chip cepat untuk memudahkan pengguna di layar sentuh.
+ * Warna emas/kuning saja (StarGold) dengan variasi alpha untuk bintang belum dipilih.
+ * Tanpa pilihan cepat (quick selector chips).
  */
 @Composable
 fun StarRatingInteractivePicker(
@@ -528,73 +595,42 @@ fun StarRatingInteractivePicker(
     onRatingSelected: (Float) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Column(
-        horizontalAlignment = Alignment.CenterHorizontally,
-        verticalArrangement = Arrangement.spacedBy(8.dp),
-        modifier = modifier
+    Row(
+        horizontalArrangement = Arrangement.Center,
+        verticalAlignment = Alignment.CenterVertically,
+        modifier = modifier.fillMaxWidth()
     ) {
-        // 5 Star Buttons
-        Row(
-            horizontalArrangement = Arrangement.spacedBy(8.dp),
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            for (i in 1..5) {
-                val fullStarThreshold = i.toFloat()
-                val halfStarThreshold = i - 0.5f
+        for (i in 1..5) {
+            val fullStarThreshold = i.toFloat()
+            val halfStarThreshold = i - 0.5f
 
-                val isFull = rating >= fullStarThreshold
-                val isHalf = rating >= halfStarThreshold && !isFull
+            val isFull = rating >= fullStarThreshold
+            val isHalf = rating >= halfStarThreshold && !isFull
+            val isSelected = isFull || isHalf
 
-                Row(
-                    modifier = Modifier
-                        .size(36.dp)
-                        .clip(CircleShape)
-                        .clickable {
-                            // Toggle: jika diklik saat ini full -> jadi half, jika half -> jadi full
-                            if (rating == fullStarThreshold) {
-                                onRatingSelected(halfStarThreshold)
-                            } else if (rating == halfStarThreshold) {
-                                onRatingSelected(fullStarThreshold)
-                            } else {
-                                onRatingSelected(fullStarThreshold)
-                            }
-                        },
-                    verticalAlignment = Alignment.CenterVertically,
-                    horizontalArrangement = Arrangement.Center
-                ) {
-                    Text(
-                        text = if (isFull) "★" else if (isHalf) "½" else "☆",
-                        fontSize = if (isHalf) 20.sp else 28.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = if (isFull || isHalf) ReviewGreen else FilmverseLightGray.copy(alpha = 0.35f)
-                    )
-                }
-            }
-        }
-
-        // Quick Selector Chips (0.5, 1.0, 1.5, 2.0, 2.5, 3.0, 3.5, 4.0, 4.5, 5.0)
-        Row(
-            modifier = Modifier.fillMaxWidth(),
-            horizontalArrangement = Arrangement.SpaceBetween,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            val ratingOptions = listOf(0.5f, 1.0f, 1.5f, 2.0f, 2.5f, 3.0f, 3.5f, 4.0f, 4.5f, 5.0f)
-            ratingOptions.forEach { opt ->
-                val isSelected = rating == opt
-                Box(
-                    modifier = Modifier
-                        .clip(RoundedCornerShape(4.dp))
-                        .clickable { onRatingSelected(opt) }
-                        .padding(horizontal = 4.dp, vertical = 2.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Text(
-                        text = if (opt % 1f == 0f) "${opt.toInt()}★" else "${opt.toInt()}½",
-                        fontSize = 11.sp,
-                        fontWeight = if (isSelected) FontWeight.Bold else FontWeight.Normal,
-                        color = if (isSelected) ReviewGreen else FilmverseLightGray.copy(alpha = 0.6f)
-                    )
-                }
+            Row(
+                modifier = Modifier
+                    .size(44.dp)
+                    .clip(CircleShape)
+                    .clickable {
+                        // Toggle: jika diklik saat ini full -> jadi half, jika half -> jadi full
+                        if (rating == fullStarThreshold) {
+                            onRatingSelected(halfStarThreshold)
+                        } else if (rating == halfStarThreshold) {
+                            onRatingSelected(fullStarThreshold)
+                        } else {
+                            onRatingSelected(fullStarThreshold)
+                        }
+                    },
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.Center
+            ) {
+                Text(
+                    text = if (isHalf) "½" else "★",
+                    fontSize = if (isHalf) 24.sp else 32.sp,
+                    fontWeight = FontWeight.Bold,
+                    color = if (isSelected) StarGold else StarGold.copy(alpha = 0.22f)
+                )
             }
         }
     }

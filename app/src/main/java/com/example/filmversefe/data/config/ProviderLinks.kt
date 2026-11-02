@@ -46,9 +46,9 @@ object ProviderLinks {
      *  tambahkan entri baru di sini.
      */
     val CINEMAS: List<Cinema> = listOf(
-        Cinema(id = "xxi", name = "XXI", websiteUrl = "https://www.21cinema.id/"),
-        Cinema(id = "cgv", name = "CGV", websiteUrl = "https://www.cgvcinemas.com/"),
-        Cinema(id = "cinepolis", name = "Cinepolis", websiteUrl = "https://www.cinepolis.co.id/")
+        Cinema(id = "xxi", name = "Cinema XXI", websiteUrl = "https://www.21cinema.id/"),
+        Cinema(id = "cgv", name = "CGV Cinemas", websiteUrl = "https://www.cgvcinemas.com/"),
+        Cinema(id = "cinepolis", name = "Cinépolis", websiteUrl = "https://www.cinepolis.co.id/")
     )
 
     /** Template URL pencarian judul streaming berdasarkan ID provider TMDB. */

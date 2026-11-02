@@ -56,20 +56,40 @@ object AvailabilityMapper {
         val providers = film.watchProviders
         val isMovie = film.type.equals("movie", ignoreCase = true) ||
                 film.type.equals("film", ignoreCase = true)
+        val isNowPlayingCinema = film.cinemaStatus.equals("NOW_PLAYING", ignoreCase = true)
 
         val regionName = LocaleNames.countryName(region)
 
-        // --- In Cinemas (hanya movie baru rilis) ---
-        if (isMovie && isNewRelease(resolveReleaseDate(film, region), today)) {
-            val cinemaProviders = ProviderLinks.CINEMAS.map { cinema ->
-                AvailabilityProvider(
-                    key = cinema.id,
-                    name = cinema.name,
-                    logoPath = null,
-                    tmdbProviderId = 0,
-                    isCinema = true,
-                    region = regionName
-                )
+        // --- In Cinemas (NOW_PLAYING atau movie baru rilis) ---
+        if (isNowPlayingCinema || (isMovie && isNewRelease(resolveReleaseDate(film, region), today))) {
+            val dbCinemas = providers?.flatrate.orEmpty()
+            val cinemaProviders = if (dbCinemas.isNotEmpty()) {
+                dbCinemas.map { wp ->
+                    val matchedCinema = ProviderLinks.CINEMAS.find { c ->
+                        wp.providerName.contains(c.name, ignoreCase = true) ||
+                        c.name.contains(wp.providerName, ignoreCase = true) ||
+                        wp.providerName.contains(c.id, ignoreCase = true)
+                    }
+                    AvailabilityProvider(
+                        key = matchedCinema?.id ?: wp.providerId.toString(),
+                        name = wp.providerName,
+                        logoPath = wp.logoPath,
+                        tmdbProviderId = wp.providerId,
+                        isCinema = true,
+                        region = regionName
+                    )
+                }
+            } else {
+                ProviderLinks.CINEMAS.map { cinema ->
+                    AvailabilityProvider(
+                        key = cinema.id,
+                        name = cinema.name,
+                        logoPath = null,
+                        tmdbProviderId = 0,
+                        isCinema = true,
+                        region = regionName
+                    )
+                }
             }
             if (cinemaProviders.isNotEmpty()) {
                 sections += AvailabilitySection(
@@ -80,8 +100,8 @@ object AvailabilityMapper {
             }
         }
 
-        // --- Streaming ---
-        if (providers != null) {
+        // --- Streaming (tidak ditampilkan bila status NOW_PLAYING di bioskop) ---
+        if (!isNowPlayingCinema && providers != null) {
             addSection(sections, AvailabilityType.STREAM, "Stream", providers.flatrate, regionName)
             addSection(sections, AvailabilityType.RENT, "Rent", providers.rent, regionName)
             addSection(sections, AvailabilityType.BUY, "Buy", providers.buy, regionName)

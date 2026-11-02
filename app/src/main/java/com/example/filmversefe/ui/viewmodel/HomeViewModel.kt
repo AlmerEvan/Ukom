@@ -1,5 +1,6 @@
 package com.example.filmversefe.ui.viewmodel
 
+import android.content.Context
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.mutableStateOf
 import androidx.compose.runtime.setValue
@@ -7,6 +8,8 @@ import androidx.lifecycle.ViewModel
 import androidx.lifecycle.viewModelScope
 import com.example.filmversefe.data.model.Film
 import com.example.filmversefe.data.repository.FilmRepository
+import com.example.filmversefe.reminder.ReminderManager
+import com.example.filmversefe.reminder.ReminderPreferences
 import kotlinx.coroutines.delay
 import kotlinx.coroutines.launch
 
@@ -28,6 +31,20 @@ class HomeViewModel(
 
     /** List film yang ditampilkan */
     var films by mutableStateOf<List<Film>>(emptyList())
+        private set
+
+    /** List film In Cinema (NOW_PLAYING) */
+    var inCinemaFilms by mutableStateOf<List<Film>>(emptyList())
+        private set
+
+    var isInCinemaLoading by mutableStateOf(false)
+        private set
+
+    /** List film Coming Soon (COMING_SOON) */
+    var comingSoonFilms by mutableStateOf<List<Film>>(emptyList())
+        private set
+
+    var isComingSoonLoading by mutableStateOf(false)
         private set
 
     /** Loading state */
@@ -70,7 +87,7 @@ class HomeViewModel(
     /**
      * Load semua film dari API
      */
-    fun loadFilms() {
+    fun loadFilms(context: Context? = null) {
         viewModelScope.launch {
             isLoading = true
             errorMessage = null
@@ -83,6 +100,85 @@ class HomeViewModel(
                 films = emptyList()
             } finally {
                 isLoading = false
+            }
+        }
+        loadInCinemaFilms()
+        loadComingSoonFilms(context)
+    }
+
+    /**
+     * Load film In Cinema (NOW_PLAYING)
+     */
+    fun loadInCinemaFilms() {
+        viewModelScope.launch {
+            isInCinemaLoading = true
+            try {
+                inCinemaFilms = repository.fetchInCinemaFilms()
+            } catch (e: Exception) {
+                // Biarkan list sebelumnya jika error
+            } finally {
+                isInCinemaLoading = false
+            }
+        }
+    }
+
+    /**
+     * Load film Coming Soon (COMING_SOON)
+     */
+    fun loadComingSoonFilms(context: Context? = null) {
+        viewModelScope.launch {
+            isComingSoonLoading = true
+            try {
+                val fetched = repository.fetchComingSoonFilms()
+                if (context != null) {
+                    val prefs = ReminderPreferences(context)
+                    comingSoonFilms = fetched.map { film ->
+                        if (prefs.isReminded(film.id)) film.copy(isReminded = true) else film
+                    }
+                } else {
+                    comingSoonFilms = fetched
+                }
+            } catch (e: Exception) {
+                // Biarkan list sebelumnya jika error
+            } finally {
+                isComingSoonLoading = false
+            }
+        }
+    }
+
+    /**
+     * Toggle reminder untuk film Coming Soon
+     */
+    fun toggleReminder(film: Film, context: Context) {
+        val prefs = ReminderPreferences(context)
+        val currentlyReminded = prefs.isReminded(film.id) || film.isReminded
+        val nextState = !currentlyReminded
+
+        if (nextState) {
+            ReminderManager.scheduleReminder(
+                context = context,
+                filmId = film.id,
+                title = film.title,
+                releaseDateStr = film.releaseDate
+            )
+        } else {
+            ReminderManager.cancelReminder(context = context, filmId = film.id)
+        }
+
+        // Update local state segera agar UI responsif seketika
+        comingSoonFilms = comingSoonFilms.map {
+            if (it.id == film.id) it.copy(isReminded = nextState) else it
+        }
+
+        // Sinkronisasi dengan backend API
+        viewModelScope.launch {
+            try {
+                val updated = repository.toggleReminder(film.id)
+                comingSoonFilms = comingSoonFilms.map {
+                    if (it.id == updated.id) updated.copy(isReminded = nextState) else it
+                }
+            } catch (e: Exception) {
+                // Status lokal sudah tersimpan di SharedPreferences
             }
         }
     }

@@ -69,6 +69,39 @@ private val TOP_RATED_POSTER_WIDTH = 115.dp
 private val TOP_RATED_POSTER_HEIGHT = 173.dp
 
 /**
+ * Shared Section Header component for Home Screen sections:
+ * Trending Now, Top 10 Rated, In Cinema, and Coming Soon.
+ * Ensures identical layout, padding, icon sizing, spacing, and typography.
+ */
+@Composable
+fun HomeSectionHeader(
+    title: String,
+    icon: @Composable () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    Row(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        horizontalArrangement = Arrangement.Start,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(8.dp)
+        ) {
+            icon()
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleLarge,
+                fontWeight = FontWeight.Bold,
+                color = FilmverseOffWhite
+            )
+        }
+    }
+}
+
+/**
  * SECTION 1: TOP 10 RATED
  * Layout: Horizontal scrollable list (10 film) dengan card yang sama seperti
  *         section "Trending Now"
@@ -82,32 +115,17 @@ fun TopRatedSection(
     modifier: Modifier = Modifier
 ) {
     Column(modifier = modifier.fillMaxWidth()) {
-        // Section Header (tanpa tombol "See All")
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.Start,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
+        HomeSectionHeader(
+            title = "Top 10 Rated",
+            icon = {
                 Icon(
                     painter = androidx.compose.ui.res.painterResource(id = com.example.filmversefe.R.drawable.icons8_star_50),
                     contentDescription = "Top Rated",
                     tint = FilmverseCrimsonRed,
                     modifier = Modifier.size(24.dp)
                 )
-                Text(
-                    text = "Top 10 Rated",
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = FilmverseOffWhite
-                )
             }
-        }
+        )
 
         Spacer(modifier = Modifier.height(12.dp))
 
@@ -247,32 +265,17 @@ fun TrendingSection(
     }
 
     Column(modifier = modifier.fillMaxWidth()) {
-        // Section Header (without "See All")
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp, vertical = 8.dp),
-            horizontalArrangement = Arrangement.Start,
-            verticalAlignment = Alignment.CenterVertically
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
+        HomeSectionHeader(
+            title = "Trending Now",
+            icon = {
                 Icon(
                     painter = androidx.compose.ui.res.painterResource(id = com.example.filmversefe.R.drawable.icons8_trending_24),
                     contentDescription = "Trending",
                     tint = FilmverseCrimsonRed,
                     modifier = Modifier.size(24.dp)
                 )
-                Text(
-                    text = "Trending Now",
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = FilmverseOffWhite
-                )
             }
-        }
+        )
 
         Spacer(modifier = Modifier.height(12.dp))
 

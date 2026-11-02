@@ -67,6 +67,9 @@ data class Film(
     @SerialName("is_watchlist")
     val isWatchlist: Boolean = false,
 
+    @SerialName("is_reminded")
+    val isReminded: Boolean = false,
+
     @SerialName("type")
     val type: String = "film", // film, series, anime
 
@@ -75,6 +78,12 @@ data class Film(
 
     @SerialName("is_trending")
     val isTrending: Boolean = false,
+
+    @SerialName("cinema_status")
+    val cinemaStatus: String? = null, // "NOW_PLAYING", "COMING_SOON", null
+
+    @SerialName("announced_at")
+    val announcedAt: String? = null,
 
 
     // Series/Anime specific fields

@@ -130,8 +130,8 @@ fun MovieDetailScreen(
         film?.let { AvailabilityMapper.build(it) }
     }
 
-    var isFavorite by remember(film) { mutableStateOf(film?.isFavorite ?: false) }
-    var isWatchlist by remember(film) { mutableStateOf(film?.isWatchlist ?: false) }
+    val isFavorite = film?.isFavorite ?: false
+    val isWatchlist = film?.isWatchlist ?: false
 
     // Load film when screen opens
     LaunchedEffect(filmId) {
@@ -203,6 +203,7 @@ fun MovieDetailScreen(
         }
         // Success State
         else if (film != null) {
+            val isComingSoonFilm = film.cinemaStatus.equals("COMING_SOON", ignoreCase = true)
             Column(
                 modifier = Modifier
                     .fillMaxSize()
@@ -350,39 +351,51 @@ fun MovieDetailScreen(
                         }
                     }
 
-                    // Divider
-                    HorizontalDivider(
-                        modifier = Modifier.padding(vertical = 16.dp),
-                        color = MaterialTheme.colorScheme.outlineVariant
-                    )
-
-                    // ========== ACTION BUTTONS - Separate Favorite and Watchlist ==========
-                    Row(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(vertical = 16.dp),
-                        horizontalArrangement = Arrangement.spacedBy(12.dp)
-                    ) {
-                        // Favorite Button
-                        AnimatedActionButton(
-                            icon = if (isFavorite) Icons.Filled.Favorite else Icons.Default.FavoriteBorder,
-                            label = "Favorite",
-                            isActive = isFavorite,
-                            onClick = {
-                                isFavorite = !isFavorite
-                                viewModel.toggleFavorite()
-                            },
-                            modifier = Modifier.weight(1f)
+                    // Action Buttons (Hidden for COMING_SOON)
+                    if (!isComingSoonFilm) {
+                        // Divider
+                        HorizontalDivider(
+                            modifier = Modifier.padding(vertical = 16.dp),
+                            color = MaterialTheme.colorScheme.outlineVariant
                         )
 
-                        // Watchlist Button - SEPARATE from Favorite
-                        AnimatedActionButton(
-                            icon = if (isWatchlist) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
-                            label = "Watchlist",
-                            isActive = isWatchlist,
-                            onClick = { isWatchlist = !isWatchlist },
-                            modifier = Modifier.weight(1f)
-                        )
+                        // ========== ACTION BUTTONS - Separate Favorite and Watchlist ==========
+                        Row(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .padding(vertical = 16.dp),
+                            horizontalArrangement = Arrangement.spacedBy(12.dp)
+                        ) {
+                            // Favorite Button
+                            AnimatedActionButton(
+                                icon = if (isFavorite) Icons.Filled.Favorite else Icons.Default.FavoriteBorder,
+                                label = "Favorite",
+                                isActive = isFavorite,
+                                onClick = {
+                                    if (!userPreferences.isLoggedIn) {
+                                        onRequireLogin()
+                                    } else {
+                                        viewModel.toggleFavorite()
+                                    }
+                                },
+                                modifier = Modifier.weight(1f)
+                            )
+
+                            // Watchlist Button - SEPARATE from Favorite
+                            AnimatedActionButton(
+                                icon = if (isWatchlist) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
+                                label = "Watchlist",
+                                isActive = isWatchlist,
+                                onClick = {
+                                    if (!userPreferences.isLoggedIn) {
+                                        onRequireLogin()
+                                    } else {
+                                        viewModel.toggleWatchlist()
+                                    }
+                                },
+                                modifier = Modifier.weight(1f)
+                            )
+                        }
                     }
 
                     // ========== SYNOPSIS SECTION ==========
@@ -407,45 +420,51 @@ fun MovieDetailScreen(
                     Spacer(modifier = Modifier.height(24.dp))
                 }
 
-                // ========== WHERE TO WATCH ==========
-                // Section baru pertama di bawah blok info utama
-                WhereToWatchRow(
-                    availability = availability,
-                    isLoading = isLoading,
-                    onClick = { onAvailabilityClick(film.id) }
-                )
+                // ========== WHERE TO WATCH (Hidden for COMING_SOON) ==========
+                if (!isComingSoonFilm) {
+                    WhereToWatchRow(
+                        availability = availability,
+                        isLoading = isLoading,
+                        onClick = { onAvailabilityClick(film.id) }
+                    )
 
-                Spacer(modifier = Modifier.height(24.dp))
+                    Spacer(modifier = Modifier.height(24.dp))
+                }
 
                 // ========== CAST / CREW / DETAILS ==========
-                // Section baru kedua
                 CastCrewDetailsSection(film = film)
 
-                Spacer(modifier = Modifier.height(24.dp))
+                // ========== UNIVERSAL REVIEW SECTION (Hidden for COMING_SOON) ==========
+                if (!isComingSoonFilm) {
+                    Spacer(modifier = Modifier.height(24.dp))
 
-                HorizontalDivider(
-                    color = FilmverseBorder.copy(alpha = 0.35f),
-                    thickness = 0.5.dp,
-                    modifier = Modifier.padding(horizontal = 24.dp)
-                )
+                    HorizontalDivider(
+                        color = FilmverseBorder.copy(alpha = 0.35f),
+                        thickness = 0.5.dp,
+                        modifier = Modifier.padding(horizontal = 24.dp)
+                    )
 
-                Spacer(modifier = Modifier.height(24.dp))
+                    Spacer(modifier = Modifier.height(24.dp))
 
-                // ========== UNIVERSAL REVIEW SECTION ==========
-                ReviewSection(
-                    filmId = film.id,
-                    reviews = viewModel.reviews,
-                    totalReviews = viewModel.totalReviews,
-                    userReview = viewModel.userReview,
-                    isLoggedIn = userPreferences.isLoggedIn,
-                    onRequireLogin = onRequireLogin,
-                    onSubmitReview = { rating, text, onDone ->
-                        viewModel.submitReview(film.id, rating, text, onDone)
-                    },
-                    isSubmitting = viewModel.isSubmittingReview,
-                    submitError = viewModel.reviewSubmitError,
-                    onClearError = { viewModel.clearReviewError() }
-                )
+                    ReviewSection(
+                        filmId = film.id,
+                        reviews = viewModel.reviews,
+                        totalReviews = viewModel.totalReviews,
+                        userReview = viewModel.userReview,
+                        isLoggedIn = userPreferences.isLoggedIn,
+                        onRequireLogin = onRequireLogin,
+                        onSubmitReview = { rating, text, onDone ->
+                            viewModel.submitReview(film.id, rating, text, onDone)
+                        },
+                        isSubmitting = viewModel.isSubmittingReview,
+                        onDeleteReview = { onDone ->
+                            viewModel.deleteReview(film.id, onDone)
+                        },
+                        isDeleting = viewModel.isDeletingReview,
+                        submitError = viewModel.reviewSubmitError,
+                        onClearError = { viewModel.clearReviewError() }
+                    )
+                }
 
                 Spacer(modifier = Modifier.height(36.dp))
             }
@@ -469,19 +488,19 @@ fun AnimatedActionButton(
         label = "scale"
     )
 
+    // Watchlist aktif: kuning cerah (StarGold); Favorite aktif: merah khas Filmverse (FilmverseCrimsonRed)
+    val activeContainerColor = if (label == "Watchlist") Color(0xFFFFC107) else FilmverseCrimsonRed
+    // Kedua tombol pada state aktif maupun tidak aktif menggunakan token putih tema (FilmverseOffWhite)
+    val currentContentColor = FilmverseOffWhite
+
     Button(
         onClick = onClick,
         modifier = modifier
             .height(52.dp)
             .scale(scale),
         colors = ButtonDefaults.buttonColors(
-            containerColor = if (isActive) 
-                if (label == "Watchlist") 
-                    androidx.compose.ui.graphics.Color(0xFFF5C518) // Gold for watchlist
-                else 
-                    FilmverseCrimsonRed // Red for like
-            else 
-                FilmverseDarkSlateGray
+            containerColor = if (isActive) activeContainerColor else FilmverseDarkSlateGray,
+            contentColor = currentContentColor
         ),
         shape = RoundedCornerShape(12.dp),
         interactionSource = interactionSource
@@ -489,10 +508,7 @@ fun AnimatedActionButton(
         Icon(
             imageVector = icon,
             contentDescription = label,
-            tint = if (isActive && label == "Watchlist") 
-                androidx.compose.ui.graphics.Color.Black 
-            else 
-                Color.White,
+            tint = currentContentColor,
             modifier = Modifier.size(22.dp)
         )
         Spacer(modifier = Modifier.width(8.dp))
@@ -500,10 +516,7 @@ fun AnimatedActionButton(
             text = label,
             fontSize = 16.sp,
             fontWeight = FontWeight.SemiBold,
-            color = if (isActive && label == "Watchlist")
-                androidx.compose.ui.graphics.Color.Black
-            else
-                Color.White
+            color = currentContentColor
         )
     }
 }

@@ -85,14 +85,17 @@ fun ShimmerBox(
 fun ButtonShimmerText(
     text: String,
     modifier: Modifier = Modifier,
-    color: Color = FilmverseOffWhite
+    color: Color = FilmverseOffWhite,
+    style: androidx.compose.ui.text.TextStyle = androidx.compose.ui.text.TextStyle.Default,
+    fontWeight: FontWeight = FontWeight.Bold,
+    letterSpacing: androidx.compose.ui.unit.TextUnit = androidx.compose.ui.unit.TextUnit.Unspecified
 ) {
     val transition = rememberInfiniteTransition(label = "button_pulse")
     val alphaAnim by transition.animateFloat(
-        initialValue = 0.4f,
-        targetValue = 0.9f,
+        initialValue = 0.6f,
+        targetValue = 1.0f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 700, easing = LinearEasing),
+            animation = tween(durationMillis = 650, easing = LinearEasing),
             repeatMode = RepeatMode.Reverse
         ),
         label = "alpha"
@@ -100,8 +103,9 @@ fun ButtonShimmerText(
 
     Text(
         text = text,
-        fontSize = 15.sp,
-        fontWeight = FontWeight.Bold,
+        style = style,
+        fontWeight = fontWeight,
+        letterSpacing = letterSpacing,
         color = color.copy(alpha = alphaAnim),
         modifier = modifier
     )

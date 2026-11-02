@@ -35,6 +35,8 @@ import androidx.compose.ui.unit.sp
 import com.example.filmversefe.data.model.Film
 import com.example.filmversefe.ui.components.FilmVerseLogo
 import com.example.filmversefe.ui.components.HomeScreenSkeleton
+import com.example.filmversefe.ui.components.InCinemaSection
+import com.example.filmversefe.ui.components.ComingSoonSection
 import com.example.filmversefe.ui.components.TabIndicator
 import com.example.filmversefe.ui.components.TopRatedSection
 import com.example.filmversefe.ui.components.TrendingSection
@@ -85,10 +87,15 @@ fun HomeScreen(
     val selectedCategory = viewModel.selectedCategory
     val isSwitchingCategory = viewModel.isSwitchingCategory
 
+    val context = LocalContext.current
+
     // Load films on first render
     LaunchedEffect(Unit) {
         if (films.isEmpty() && !isLoading && errorMessage == null) {
-            viewModel.loadFilms()
+            viewModel.loadFilms(context)
+        } else {
+            if (viewModel.inCinemaFilms.isEmpty()) viewModel.loadInCinemaFilms()
+            if (viewModel.comingSoonFilms.isEmpty()) viewModel.loadComingSoonFilms(context)
         }
     }
 
@@ -98,7 +105,6 @@ fun HomeScreen(
     }
 
     // Trailer handler
-    val context = LocalContext.current
     val onTrailerClick: (Film) -> Unit = { film ->
         film.trailerUrl?.let { url ->
             val intent = Intent(Intent.ACTION_VIEW, url.toUri())
@@ -204,6 +210,29 @@ fun HomeScreen(
                                 onFilmClick = onFilmClick,
                                 onFavoriteClick = onFavoriteClick,
                                 onTrailerClick = onTrailerClick,
+                                modifier = Modifier.padding(vertical = 16.dp)
+                            )
+                        }
+
+                        // ========== SECTION 3: IN CINEMA ==========
+                        // 6 film sedang tayang di bioskop, 3 poster per halaman loop
+                        if (selectedCategory == HomeViewModel.CATEGORY_MOVIE) {
+                            InCinemaSection(
+                                films = viewModel.inCinemaFilms,
+                                isLoading = viewModel.isInCinemaLoading,
+                                onFilmClick = onFilmClick,
+                                modifier = Modifier.padding(vertical = 16.dp)
+                            )
+
+                            // ========== SECTION 4: COMING SOON ==========
+                            // 3 film upcoming, pager horizontal dengan progress countdown & remind me
+                            ComingSoonSection(
+                                films = viewModel.comingSoonFilms,
+                                isLoading = viewModel.isComingSoonLoading,
+                                onFilmClick = onFilmClick,
+                                onToggleReminder = { film ->
+                                    viewModel.toggleReminder(film, context)
+                                },
                                 modifier = Modifier.padding(vertical = 16.dp)
                             )
                         }

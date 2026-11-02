@@ -33,7 +33,6 @@ class FilmRepository(
      * Fetch detail film berdasarkan ID
      */
     suspend fun fetchFilmDetail(id: String): Film {
-        detailCache[id]?.let { return it }
         return api.getFilmDetail(id).also { detailCache[id] = it }
     }
 
@@ -77,6 +76,29 @@ class FilmRepository(
         return updated
     }
 
+    /**
+     * Fetch film yang sedang tayang di bioskop
+     */
+    suspend fun fetchInCinemaFilms(): List<Film> {
+        return api.getInCinemaFilms()
+    }
+
+    /**
+     * Fetch film yang akan datang
+     */
+    suspend fun fetchComingSoonFilms(): List<Film> {
+        return api.getComingSoonFilms()
+    }
+
+    /**
+     * Toggle status reminder rilis film
+     */
+    suspend fun toggleReminder(id: String): Film {
+        val updated = api.toggleReminder(id)
+        detailCache[id] = updated
+        return updated
+    }
+
     suspend fun fetchReviews(id: String, page: Int = 1, perPage: Int = 10): ReviewsResponse {
         return api.getFilmReviews(id = id, page = page, perPage = perPage)
     }
@@ -86,6 +108,10 @@ class FilmRepository(
             id = id,
             request = CreateReviewRequest(rating = rating, reviewText = reviewText)
         )
+    }
+
+    suspend fun deleteReview(id: String): CreateReviewResponse {
+        return api.deleteFilmReview(id = id)
     }
 
     companion object {

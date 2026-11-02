@@ -64,11 +64,9 @@ fun FavoriteScreen(
     val isLoading = viewModel.isLoading
     val errorMessage = viewModel.errorMessage
 
-    // Load favorites saat screen pertama kali muncul
+    // Load favorites saat screen muncul
     LaunchedEffect(Unit) {
-        if (favoriteFilms.isEmpty() && !isLoading && errorMessage == null) {
-            viewModel.loadFavorites()
-        }
+        viewModel.loadFavorites()
     }
 
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())

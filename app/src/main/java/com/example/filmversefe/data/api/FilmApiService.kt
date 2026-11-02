@@ -5,6 +5,7 @@ import com.example.filmversefe.data.model.CreateReviewResponse
 import com.example.filmversefe.data.model.Film
 import com.example.filmversefe.data.model.ReviewsResponse
 import retrofit2.http.Body
+import retrofit2.http.DELETE
 import retrofit2.http.GET
 import retrofit2.http.POST
 import retrofit2.http.Path
@@ -114,6 +115,35 @@ interface FilmApiService {
     ): Film
 
     /**
+     * Get film yang sedang tayang di bioskop (NOW_PLAYING)
+     *
+     * Endpoint: GET /api/films/in-cinema
+     * Response: List<Film>
+     */
+    @GET("films/in-cinema")
+    suspend fun getInCinemaFilms(): List<Film>
+
+    /**
+     * Get film yang akan datang (COMING_SOON)
+     *
+     * Endpoint: GET /api/films/coming-soon
+     * Response: List<Film>
+     */
+    @GET("films/coming-soon")
+    suspend fun getComingSoonFilms(): List<Film>
+
+    /**
+     * Toggle reminder rilis film
+     *
+     * Endpoint: POST /api/films/{id}/remind
+     * Response: Film (updated)
+     */
+    @POST("films/{id}/remind")
+    suspend fun toggleReminder(
+        @Path("id") id: String
+    ): Film
+
+    /**
      * Get daftar review film
      *
      * Endpoint: GET /api/films/{id}/reviews
@@ -134,5 +164,15 @@ interface FilmApiService {
     suspend fun postFilmReview(
         @Path("id") id: String,
         @Body request: CreateReviewRequest
+    ): CreateReviewResponse
+
+    /**
+     * Hapus review film pengguna
+     *
+     * Endpoint: DELETE /api/films/{id}/reviews
+     */
+    @DELETE("films/{id}/reviews")
+    suspend fun deleteFilmReview(
+        @Path("id") id: String
     ): CreateReviewResponse
 }

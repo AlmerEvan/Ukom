@@ -1,10 +1,15 @@
+@file:Suppress("DEPRECATION")
+
 package com.example.filmversefe.ui.screens
 
 import android.accounts.AccountManager
+import android.app.Activity
+import java.util.Locale
 import androidx.activity.compose.rememberLauncherForActivityResult
 import androidx.activity.result.contract.ActivityResultContracts
 import androidx.compose.ui.platform.LocalContext
 import com.google.android.gms.auth.api.signin.GoogleSignIn
+import com.google.android.gms.auth.api.signin.GoogleSignInAccount
 import com.google.android.gms.auth.api.signin.GoogleSignInOptions
 import com.google.android.gms.common.api.ApiException
 import androidx.compose.foundation.background
@@ -91,23 +96,69 @@ fun RegisterScreen(
     val googleSignInLauncher = rememberLauncherForActivityResult(
         contract = ActivityResultContracts.StartActivityForResult()
     ) { result ->
-        val task = GoogleSignIn.getSignedInAccountFromIntent(result.data)
+        val data = result.data ?: return@rememberLauncherForActivityResult
+        var selectedEmail: String? = null
+        var selectedName: String? = null
+        var idToken: String? = null
+        var photoUrl: String? = null
+
+        // 1. Coba baca dari Google Identity SDK (jika berhasil)
         try {
-            val account = task.getResult(ApiException::class.java)
-            val accountEmail = account?.email
-            if (!accountEmail.isNullOrBlank()) {
-                viewModel.signInWithGoogleAccount(
-                    email = accountEmail,
-                    name = account.displayName ?: account.givenName,
-                    idToken = account.idToken,
+            val task = GoogleSignIn.getSignedInAccountFromIntent(data)
+            val account = if (task.isSuccessful) task.result else task.getResult(ApiException::class.java)
+            selectedEmail = account?.email
+            selectedName = account?.displayName ?: account?.givenName
+            idToken = account?.idToken
+            photoUrl = account?.photoUrl?.toString()
+        } catch (_: Exception) {}
+
+        // 2. Extra fallback: parcelable GoogleSignInAccount
+        if (selectedEmail.isNullOrBlank()) {
+            try {
+                @Suppress("DEPRECATION")
+                val account = data.getParcelableExtra<GoogleSignInAccount>("googleSignInAccount")
+                if (account != null) {
+                    selectedEmail = account.email
+                    selectedName = account.displayName ?: account.givenName
+                    idToken = account.idToken
                     photoUrl = account.photoUrl?.toString()
-                )
+                }
+            } catch (_: Exception) {}
+        }
+
+        // 3. Fallback scan extras untuk format email
+        if (selectedEmail.isNullOrBlank()) {
+            val extras = data.extras
+            if (extras != null) {
+                for (key in extras.keySet()) {
+                    val value = extras.getString(key)
+                    if (value != null && value.contains("@") && value.contains(".")) {
+                        selectedEmail = value
+                        break
+                    }
+                }
             }
-        } catch (_: Exception) {
-            val fallbackAccount = result.data?.getStringExtra(AccountManager.KEY_ACCOUNT_NAME)
-            if (!fallbackAccount.isNullOrBlank()) {
-                viewModel.signInWithGoogleAccount(fallbackAccount)
+        }
+
+        if (!selectedEmail.isNullOrBlank()) {
+            if (selectedName.isNullOrBlank()) {
+                selectedName = selectedEmail.substringBefore('@')
+                    .replace('.', ' ')
+                    .replace('_', ' ')
+                    .split(" ")
+                    .filter { it.isNotBlank() }
+                    .joinToString(" ") { word ->
+                        word.replaceFirstChar { if (it.isLowerCase()) it.titlecase(Locale.ROOT) else it.toString() }
+                    }
             }
+            viewModel.signInWithGoogleAccount(
+                email = selectedEmail,
+                name = selectedName,
+                idToken = idToken,
+                photoUrl = photoUrl
+            )
+        } else {
+            viewModel.signInWithGoogle()
         }
     }
 
@@ -240,7 +291,7 @@ fun RegisterScreen(
 
             Spacer(modifier = Modifier.height(24.dp))
 
-            // Registrasi dengan Google
+            // Registrasi dengan Google (menampilkan pop up resmi Google dengan foto profil, nama, dan email)
             GoogleSignInButton(
                 text = "Register with Google",
                 isLoading = isLoading,
@@ -252,16 +303,7 @@ fun RegisterScreen(
                         }
                     } catch (_: Exception) {
                         try {
-                            val intent = AccountManager.newChooseAccountIntent(
-                                null,
-                                null,
-                                arrayOf("com.google"),
-                                null,
-                                null,
-                                null,
-                                null
-                            )
-                            googleSignInLauncher.launch(intent)
+                            googleSignInLauncher.launch(googleSignInClient.signInIntent)
                         } catch (_: Exception) {
                             viewModel.signInWithGoogle()
                         }

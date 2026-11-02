@@ -20,6 +20,7 @@ import androidx.compose.material3.Text
 import androidx.compose.material3.TopAppBarDefaults
 import androidx.compose.material3.rememberTopAppBarState
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
 import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
@@ -72,6 +73,11 @@ fun WatchlistScreen(
     val watchlistFilms = viewModel.watchlistFilms
     val isLoading = viewModel.isLoading
     val errorMessage = viewModel.errorMessage
+
+    // Load watchlist saat screen muncul
+    LaunchedEffect(Unit) {
+        viewModel.loadWatchlist()
+    }
 
     val scrollBehavior = TopAppBarDefaults.exitUntilCollapsedScrollBehavior(rememberTopAppBarState())
 

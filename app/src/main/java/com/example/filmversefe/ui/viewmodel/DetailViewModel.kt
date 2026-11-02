@@ -58,6 +58,10 @@ class DetailViewModel(
     var isSubmittingReview by mutableStateOf(false)
         private set
 
+    /** Deleting review loading state */
+    var isDeletingReview by mutableStateOf(false)
+        private set
+
     /** Error when submitting review */
     var reviewSubmitError by mutableStateOf<String?>(null)
         private set
@@ -144,6 +148,29 @@ class DetailViewModel(
     }
 
     /**
+     * Delete user's review
+     */
+    fun deleteReview(filmId: String, onSuccess: () -> Unit) {
+        viewModelScope.launch {
+            isDeletingReview = true
+            reviewSubmitError = null
+            try {
+                val res = repository.deleteReview(filmId)
+                if (res.success) {
+                    loadReviews(filmId)
+                    onSuccess()
+                } else {
+                    reviewSubmitError = res.message.ifBlank { "Failed to delete review" }
+                }
+            } catch (e: Exception) {
+                reviewSubmitError = e.localizedMessage ?: "Failed to connect to server"
+            } finally {
+                isDeletingReview = false
+            }
+        }
+    }
+
+    /**
      * Clear submit review error
      */
     fun clearReviewError() {
@@ -154,14 +181,34 @@ class DetailViewModel(
      * Toggle favorite status
      */
     fun toggleFavorite() {
-        film?.let { currentFilm ->
-            viewModelScope.launch {
-                try {
-                    val updatedFilm = repository.toggleFavorite(currentFilm.id)
-                    film = updatedFilm
-                } catch (e: Exception) {
-                    errorMessage = "Failed to update favorite: ${e.message}"
-                }
+        val currentFilm = film ?: return
+        val optimisticFilm = currentFilm.copy(isFavorite = !currentFilm.isFavorite)
+        film = optimisticFilm
+        viewModelScope.launch {
+            try {
+                val updatedFilm = repository.toggleFavorite(currentFilm.id)
+                film = updatedFilm
+            } catch (e: Exception) {
+                film = currentFilm
+                errorMessage = "Failed to update favorite: ${e.message}"
+            }
+        }
+    }
+
+    /**
+     * Toggle watchlist status
+     */
+    fun toggleWatchlist() {
+        val currentFilm = film ?: return
+        val optimisticFilm = currentFilm.copy(isWatchlist = !currentFilm.isWatchlist)
+        film = optimisticFilm
+        viewModelScope.launch {
+            try {
+                val updatedFilm = repository.toggleWatchlist(currentFilm.id)
+                film = updatedFilm
+            } catch (e: Exception) {
+                film = currentFilm
+                errorMessage = "Failed to update watchlist: ${e.message}"
             }
         }
     }

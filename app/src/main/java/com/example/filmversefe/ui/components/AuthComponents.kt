@@ -183,8 +183,8 @@ fun AuthPrimaryButton(
         colors = ButtonDefaults.buttonColors(
             containerColor = FilmverseCrimsonRed,
             contentColor = Color.White,
-            disabledContainerColor = FilmverseCrimsonRed.copy(alpha = 0.35f),
-            disabledContentColor = Color.White.copy(alpha = 0.7f)
+            disabledContainerColor = FilmverseCrimsonRed,
+            disabledContentColor = Color.White
         )
     ) {
         if (isLoading) {
@@ -224,7 +224,12 @@ fun GoogleSignInButton(
             .fillMaxWidth()
             .height(56.dp),
         shape = RoundedCornerShape(16.dp),
-        colors = ButtonDefaults.outlinedButtonColors(contentColor = FilmverseOffWhite),
+        colors = ButtonDefaults.outlinedButtonColors(
+            containerColor = Color.Transparent,
+            contentColor = FilmverseOffWhite,
+            disabledContainerColor = Color.Transparent,
+            disabledContentColor = FilmverseOffWhite
+        ),
         border = BorderStroke(1.dp, FilmverseOffWhite.copy(alpha = 0.2f))
     ) {
         if (isLoading) {

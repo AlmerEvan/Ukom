@@ -100,15 +100,6 @@ fun AvailabilityScreen(
                         tint = FilmverseOffWhite
                     )
                 }
-
-                Spacer(modifier = Modifier.size(4.dp))
-
-                Text(
-                    text = "Availability",
-                    style = MaterialTheme.typography.titleLarge,
-                    fontWeight = FontWeight.Bold,
-                    color = FilmverseOffWhite
-                )
             }
 
             HorizontalDivider(
@@ -136,9 +127,10 @@ fun AvailabilityScreen(
                             item(key = "label_${section.type}") {
                                 Text(
                                     text = section.title,
-                                    fontSize = 12.sp,
-                                    fontWeight = FontWeight.SemiBold,
-                                    color = FilmverseLightGray.copy(alpha = 0.65f),
+                                    style = MaterialTheme.typography.headlineMedium,
+                                    fontWeight = FontWeight.Light,
+                                    color = FilmverseLightGray,
+                                    letterSpacing = 0.2.sp,
                                     modifier = Modifier.padding(
                                         start = 24.dp,
                                         end = 24.dp,
@@ -218,16 +210,6 @@ private fun AvailabilityProviderRow(
             overflow = TextOverflow.Ellipsis,
             modifier = Modifier.weight(1f)
         )
-
-        if (provider.region.isNotBlank()) {
-            Text(
-                text = provider.region,
-                fontSize = 13.sp,
-                color = FilmverseLightGray.copy(alpha = 0.85f),
-                maxLines = 1,
-                overflow = TextOverflow.Ellipsis
-            )
-        }
 
         Icon(
             imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,

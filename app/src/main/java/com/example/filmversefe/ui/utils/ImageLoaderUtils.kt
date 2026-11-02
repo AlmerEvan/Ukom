@@ -2,13 +2,40 @@ package com.example.filmversefe.ui.utils
 
 import android.content.Context
 import com.example.filmversefe.R
+import com.example.filmversefe.data.api.RetrofitClient
 
 /**
  * Utility untuk custom image loading dengan Coil
- * Support untuk drawable resources dengan "drawable://" prefix
+ * Support untuk drawable resources dengan "drawable://" prefix dan URL lokal/TMDB
  */
 object ImageLoaderUtils {
-    
+
+    /**
+     * Normalisasi URL lokal (127.0.0.1, localhost, path relatif) ke host RetrofitClient aktif
+     */
+    fun normalizeUrl(url: String?): String? {
+        if (url.isNullOrBlank()) return null
+        val trimmed = url.trim()
+
+        val baseHost = RetrofitClient.baseUrl.substringBefore("/api").trimEnd('/')
+
+        return when {
+            trimmed.startsWith("http://127.0.0.1:8000") -> {
+                "$baseHost${trimmed.removePrefix("http://127.0.0.1:8000")}"
+            }
+            trimmed.startsWith("http://localhost:8000") -> {
+                "$baseHost${trimmed.removePrefix("http://localhost:8000")}"
+            }
+            trimmed.startsWith("http://10.0.2.2:8000") && !baseHost.contains("10.0.2.2") -> {
+                "$baseHost${trimmed.removePrefix("http://10.0.2.2:8000")}"
+            }
+            trimmed.startsWith("/") -> {
+                "$baseHost$trimmed"
+            }
+            else -> trimmed
+        }
+    }
+
     /**
      * Konversi posterUrl ke model yang bisa digunakan AsyncImage
      * Format: "drawable://R.drawable.xxx" atau "banner_name" atau URL biasa
@@ -21,21 +48,22 @@ object ImageLoaderUtils {
         context: Context,
         posterUrl: String?
     ): Any? {
-        if (posterUrl == null) return null
-        
+        if (posterUrl.isNullOrBlank()) return null
+        val normalized = normalizeUrl(posterUrl) ?: return null
+
         return when {
-            posterUrl.startsWith("drawable://") -> {
+            normalized.startsWith("drawable://") -> {
                 // Extract resource ID dari drawable path
-                val resourceName = posterUrl.removePrefix("drawable://")
+                val resourceName = normalized.removePrefix("drawable://")
                 resourceUri(context, resourceName)
             }
-            posterUrl.startsWith("http") -> {
-                // URL biasa dari internet
-                posterUrl
+            normalized.startsWith("http://") || normalized.startsWith("https://") -> {
+                // URL biasa dari internet atau LAN
+                normalized
             }
             else -> {
                 // Assume it's a drawable resource name (e.g., "banner_inception")
-                resourceUri(context, posterUrl)
+                resourceUri(context, normalized)
             }
         }
     }
@@ -67,12 +95,16 @@ object ImageLoaderUtils {
         context: Context,
         backdropUrl: String?
     ): Any? {
-        if (backdropUrl == null) return null
+        if (backdropUrl.isNullOrBlank()) return null
+        val normalized = normalizeUrl(backdropUrl) ?: return null
 
-        if (backdropUrl.startsWith("http")) {
-            return TMDB_SIZE_PATTERN.replace(backdropUrl, "/t/p/$TMDB_BACKDROP_SIZE/")
+        if (normalized.startsWith("http://") || normalized.startsWith("https://")) {
+            if (normalized.contains("image.tmdb.org")) {
+                return TMDB_SIZE_PATTERN.replace(normalized, "/t/p/$TMDB_BACKDROP_SIZE/")
+            }
+            return normalized
         }
-        return getImageModel(context, backdropUrl)
+        return getImageModel(context, normalized)
     }
 
     /** Ukuran backdrop TMDB yang dipakai untuk tampilan 16:9. */
