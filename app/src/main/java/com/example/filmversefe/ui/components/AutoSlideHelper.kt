@@ -10,6 +10,9 @@ import androidx.lifecycle.compose.LocalLifecycleOwner
 import androidx.lifecycle.repeatOnLifecycle
 import kotlinx.coroutines.delay
 
+/** Interval geser otomatis section Trending Now (default 7 detik) */
+const val AUTO_SLIDE_INTERVAL_TRENDING_MS = 7_000L
+
 /**
  * Reusable auto-slide effect for Compose HorizontalPager.
  *

@@ -69,7 +69,7 @@ class ComingSoonContrastTest {
     @Test
     fun percentageBadge_clampedOffset_neverOutOfBounds() {
         val totalWidth = 200f
-        val badgeWidth = 34f
+        val badgeWidth = 32f
 
         fun clampOffset(progress: Float): Float {
             val fillWidth = totalWidth * progress
@@ -90,6 +90,25 @@ class ComingSoonContrastTest {
             assertTrue("Offset $offset must be >= 0 for progress $progress", offset >= 0f)
             assertTrue("Offset $offset must be <= ${totalWidth - badgeWidth} for progress $progress", offset <= totalWidth - badgeWidth)
         }
+    }
+
+    @Test
+    fun percentageBadge_highProgress_leavesUnfilledTrackVisible() {
+        val totalWidth = 200f
+        val badgeWidth = 32f
+        val progress = 0.98f
+
+        val fillWidth = totalWidth * progress // 196f
+        val tepiKananKotak = maxOf(fillWidth, badgeWidth) // 196f
+        val tepiKiriKotak = (tepiKananKotak - badgeWidth).coerceIn(0f, totalWidth - badgeWidth) // 164f
+
+        // Right edge of badge must be exactly at fillWidth
+        assertEquals(fillWidth, tepiKananKotak, 0.001f)
+        // Left edge of badge must be at 164f
+        assertEquals(164f, tepiKiriKotak, 0.001f)
+        // Track between tepiKananKotak and totalWidth must remain visible (> 0)
+        assertTrue("Remaining unfilled track must be visible", totalWidth - tepiKananKotak > 0f)
+        assertEquals(4f, totalWidth - tepiKananKotak, 0.001f)
     }
 
     @Test

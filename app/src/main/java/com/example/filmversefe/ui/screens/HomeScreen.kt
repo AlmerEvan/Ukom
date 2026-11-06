@@ -33,6 +33,7 @@ import androidx.compose.ui.unit.dp
 import androidx.core.net.toUri
 import androidx.compose.ui.unit.sp
 import com.example.filmversefe.data.model.Film
+import com.example.filmversefe.ui.components.FilmverseErrorState
 import com.example.filmversefe.ui.components.FilmVerseLogo
 import com.example.filmversefe.ui.components.HomeScreenSkeleton
 import com.example.filmversefe.ui.components.InCinemaSection
@@ -133,24 +134,10 @@ fun HomeScreen(
 
                 // Error State
                 errorMessage != null -> {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(24.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center
-                    ) {
-                        Text(
-                            text = "⚠️",
-                            style = MaterialTheme.typography.displayLarge
-                        )
-                        Text(
-                            text = errorMessage,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = FilmverseLightGray,
-                            modifier = Modifier.padding(top = 16.dp)
-                        )
-                    }
+                    FilmverseErrorState(
+                        message = "Unable to load content. Please try again.",
+                        onRetry = { viewModel.loadFilms(context) }
+                    )
                 }
 
                 // Empty State

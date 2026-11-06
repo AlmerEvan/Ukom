@@ -6,6 +6,7 @@ import androidx.compose.animation.core.animateFloat
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
@@ -13,7 +14,12 @@ import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Movie
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.getValue
@@ -30,22 +36,24 @@ import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.filmversefe.ui.theme.FilmverseBorder
 import com.example.filmversefe.ui.theme.FilmverseDarkSlateGray
+import com.example.filmversefe.ui.theme.FilmverseLightGray
 import com.example.filmversefe.ui.theme.FilmverseMidnightBlack
 import com.example.filmversefe.ui.theme.FilmverseOffWhite
 import com.example.filmversefe.ui.theme.FilmverseSurfaceVariant
 
 /**
- * Brush shimmer reusable untuk animasi skeleton loading.
- * Mengikuti palette warna theme Filmverse (Dark mode).
+ * Brush shimmer sinematik untuk animasi skeleton loading FILMVERSE.
+ * Gradien lembut bergerak diagonal dari kiri-atas ke kanan-bawah,
+ * merefleksikan pencahayaan studio film yang dinamis dan elegan.
  */
 @Composable
 fun rememberShimmerBrush(): Brush {
     val transition = rememberInfiniteTransition(label = "shimmer_transition")
     val translateAnim by transition.animateFloat(
-        initialValue = 0f,
-        targetValue = 1200f,
+        initialValue = -300f,
+        targetValue = 1500f,
         animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 1200, easing = LinearEasing),
+            animation = tween(durationMillis = 1350, easing = LinearEasing),
             repeatMode = RepeatMode.Restart
         ),
         label = "shimmer_offset"
@@ -53,12 +61,16 @@ fun rememberShimmerBrush(): Brush {
 
     return Brush.linearGradient(
         colors = listOf(
-            FilmverseSurfaceVariant,
             FilmverseDarkSlateGray,
-            FilmverseSurfaceVariant
+            FilmverseDarkSlateGray.copy(alpha = 0.95f),
+            FilmverseBorder.copy(alpha = 0.8f),
+            FilmverseOffWhite.copy(alpha = 0.08f),
+            FilmverseBorder.copy(alpha = 0.8f),
+            FilmverseDarkSlateGray.copy(alpha = 0.95f),
+            FilmverseDarkSlateGray
         ),
-        start = Offset(translateAnim - 600f, translateAnim - 600f),
-        end = Offset(translateAnim, translateAnim)
+        start = Offset(translateAnim - 500f, translateAnim - 500f),
+        end = Offset(translateAnim + 200f, translateAnim + 200f)
     )
 }
 
@@ -112,20 +124,60 @@ fun ButtonShimmerText(
 }
 
 /**
- * Skeleton kartu poster berasio 2:3, meniru ukuran PosterGridCard.
+ * Skeleton kartu poster modern, minimalis, dan sinematik.
+ *
+ * Mengikuti identitas visual Filmverse & PosterGridCard:
+ * - Card container dengan sudut membulat 6dp dan border halus FilmverseBorder
+ * - Rasio poster 2:3 yang proporsional
+ * - Shimmer halus dengan pencahayaan sinematik
+ * - Siluet watermark film tipis di tengah sebagai identitas visual
+ * - Placeholder garis judul minimalis di bagian bawah
  */
 @Composable
 fun PosterCardSkeleton(
     modifier: Modifier = Modifier
 ) {
     val brush = rememberShimmerBrush()
-    Box(
+    Card(
         modifier = modifier
             .fillMaxWidth()
-            .aspectRatio(2f / 3f)
-            .clip(RoundedCornerShape(8.dp))
-            .background(brush)
-    )
+            .aspectRatio(2f / 3f),
+        shape = RoundedCornerShape(6.dp),
+        border = BorderStroke(1.dp, FilmverseBorder.copy(alpha = 0.65f)),
+        colors = CardDefaults.cardColors(containerColor = FilmverseDarkSlateGray),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+    ) {
+        Box(
+            modifier = Modifier.fillMaxSize(),
+            contentAlignment = Alignment.Center
+        ) {
+            // Background shimmer sweep
+            Box(
+                modifier = Modifier
+                    .fillMaxSize()
+                    .background(brush)
+            )
+
+            // Siluet watermark icon film di tengah
+            Icon(
+                imageVector = Icons.Default.Movie,
+                contentDescription = null,
+                tint = FilmverseOffWhite.copy(alpha = 0.08f),
+                modifier = Modifier.size(30.dp)
+            )
+
+            // Garis placeholder footer kartu yang halus
+            Box(
+                modifier = Modifier
+                    .align(Alignment.BottomStart)
+                    .padding(horizontal = 8.dp, vertical = 8.dp)
+                    .fillMaxWidth(0.6f)
+                    .height(5.dp)
+                    .clip(RoundedCornerShape(3.dp))
+                    .background(FilmverseBorder.copy(alpha = 0.7f))
+            )
+        }
+    }
 }
 
 /**
@@ -134,7 +186,7 @@ fun PosterCardSkeleton(
 @Composable
 fun PosterGridSkeleton(
     modifier: Modifier = Modifier,
-    count: Int = 9
+    count: Int = 12
 ) {
     LazyVerticalGrid(
         columns = GridCells.Fixed(3),
@@ -213,7 +265,13 @@ fun SearchListSkeleton(
 }
 
 /**
- * Skeleton HomeScreen meniru layout banner hero + baris poster.
+ * Skeleton HomeScreen yang meniru presisi tata letak section Home Screen:
+ * 1. Trending Now: Banner rasio 16:9 bersudut 12dp dengan border sinematik & watermark film
+ * 2. Top 10 Rated: Baris poster kartu berperingkat
+ * 3. In Cinema: 3 kartu poster berjejer
+ * 4. Coming Soon: Poster mandiri di kiri + card info di kanan
+ *
+ * Mengadopsi visual identity yang sama persis dengan skeleton Watchlist & Favorite Screen.
  */
 @Composable
 fun HomeScreenSkeleton(
@@ -225,78 +283,215 @@ fun HomeScreenSkeleton(
             .fillMaxSize()
             .background(FilmverseMidnightBlack)
             .verticalScroll(rememberScrollState(), enabled = false)
+            .padding(vertical = 16.dp),
+        verticalArrangement = Arrangement.spacedBy(24.dp)
     ) {
-        // Hero Banner Skeleton (16:9)
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .aspectRatio(16f / 9f)
-                .background(brush)
-        )
+        // ========== SECTION 1: TRENDING NOW ==========
+        Column(modifier = Modifier.fillMaxWidth()) {
+            HomeScreenSectionHeaderSkeleton(titleWidth = 130.dp, brush = brush)
+            Spacer(modifier = Modifier.height(12.dp))
 
-        Spacer(modifier = Modifier.height(20.dp))
-
-        // Section 1 Header
-        Box(
-            modifier = Modifier
-                .padding(horizontal = 16.dp)
-                .width(140.dp)
-                .height(20.dp)
-                .clip(RoundedCornerShape(4.dp))
-                .background(brush)
-        )
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        // Horizontal Row 1
-        Row(
-            modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            repeat(3) {
+            Card(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp)
+                    .aspectRatio(16f / 9f),
+                shape = RoundedCornerShape(12.dp),
+                border = BorderStroke(1.dp, FilmverseBorder.copy(alpha = 0.65f)),
+                colors = CardDefaults.cardColors(containerColor = FilmverseDarkSlateGray),
+                elevation = CardDefaults.cardElevation(defaultElevation = 2.dp)
+            ) {
                 Box(
-                    modifier = Modifier
-                        .width(110.dp)
-                        .height(160.dp)
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(brush)
-                )
+                    modifier = Modifier.fillMaxSize(),
+                    contentAlignment = Alignment.Center
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .background(brush)
+                    )
+                    Icon(
+                        imageVector = Icons.Default.Movie,
+                        contentDescription = null,
+                        tint = FilmverseOffWhite.copy(alpha = 0.08f),
+                        modifier = Modifier.size(48.dp)
+                    )
+                }
             }
         }
 
-        Spacer(modifier = Modifier.height(24.dp))
+        // ========== SECTION 2: TOP 10 RATED ==========
+        Column(modifier = Modifier.fillMaxWidth()) {
+            HomeScreenSectionHeaderSkeleton(titleWidth = 115.dp, brush = brush)
+            Spacer(modifier = Modifier.height(12.dp))
 
-        // Section 2 Header
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(16.dp)
+            ) {
+                repeat(3) { index ->
+                    Row(verticalAlignment = Alignment.CenterVertically) {
+                        Text(
+                            text = "${index + 1}",
+                            fontSize = 64.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = FilmverseLightGray.copy(alpha = 0.15f),
+                            modifier = Modifier.offset(x = 10.dp)
+                        )
+                        Box(
+                            modifier = Modifier
+                                .width(105.dp)
+                                .height(155.dp)
+                        ) {
+                            PosterCardSkeleton()
+                        }
+                    }
+                }
+            }
+        }
+
+        // ========== SECTION 3: IN CINEMA ==========
+        Column(modifier = Modifier.fillMaxWidth()) {
+            HomeScreenSectionHeaderSkeleton(titleWidth = 95.dp, brush = brush)
+            Spacer(modifier = Modifier.height(12.dp))
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(10.dp)
+            ) {
+                repeat(3) {
+                    Box(modifier = Modifier.weight(1f)) {
+                        PosterCardSkeleton()
+                    }
+                }
+            }
+        }
+
+        // ========== SECTION 4: COMING SOON ==========
+        Column(modifier = Modifier.fillMaxWidth()) {
+            HomeScreenSectionHeaderSkeleton(titleWidth = 120.dp, brush = brush)
+            Spacer(modifier = Modifier.height(12.dp))
+
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 16.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
+                    modifier = Modifier
+                        .width(105.dp)
+                        .height(158.dp)
+                ) {
+                    PosterCardSkeleton()
+                }
+
+                Card(
+                    modifier = Modifier
+                        .weight(1f)
+                        .height(158.dp),
+                    shape = RoundedCornerShape(10.dp),
+                    border = BorderStroke(1.dp, FilmverseBorder.copy(alpha = 0.65f)),
+                    colors = CardDefaults.cardColors(containerColor = FilmverseDarkSlateGray),
+                    elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+                ) {
+                    Column(
+                        modifier = Modifier
+                            .fillMaxSize()
+                            .padding(horizontal = 14.dp, vertical = 11.dp),
+                        verticalArrangement = Arrangement.SpaceBetween
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth(0.85f)
+                                .height(14.dp)
+                                .clip(RoundedCornerShape(4.dp))
+                                .background(brush)
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Box(
+                                modifier = Modifier
+                                    .width(48.dp)
+                                    .height(19.dp)
+                                    .clip(RoundedCornerShape(5.dp))
+                                    .background(brush)
+                            )
+                            Box(
+                                modifier = Modifier
+                                    .width(56.dp)
+                                    .height(19.dp)
+                                    .clip(RoundedCornerShape(5.dp))
+                                    .background(brush)
+                            )
+                        }
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(3.dp)
+                                .clip(RoundedCornerShape(1.5.dp))
+                                .background(brush)
+                        )
+                        Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                            Box(
+                                modifier = Modifier
+                                    .width(72.dp)
+                                    .height(19.dp)
+                                    .clip(RoundedCornerShape(5.dp))
+                                    .background(brush)
+                            )
+                            Box(
+                                modifier = Modifier
+                                    .width(58.dp)
+                                    .height(19.dp)
+                                    .clip(RoundedCornerShape(5.dp))
+                                    .background(brush)
+                            )
+                        }
+                        Box(
+                            modifier = Modifier
+                                .align(Alignment.CenterHorizontally)
+                                .width(90.dp)
+                                .height(18.dp)
+                                .clip(RoundedCornerShape(4.dp))
+                                .background(brush)
+                        )
+                    }
+                }
+            }
+        }
+    }
+}
+
+@Composable
+private fun HomeScreenSectionHeaderSkeleton(
+    titleWidth: androidx.compose.ui.unit.Dp,
+    brush: Brush
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp),
+        horizontalArrangement = Arrangement.spacedBy(8.dp),
+        verticalAlignment = Alignment.CenterVertically
+    ) {
         Box(
             modifier = Modifier
-                .padding(horizontal = 16.dp)
-                .width(160.dp)
-                .height(20.dp)
+                .size(24.dp)
                 .clip(RoundedCornerShape(4.dp))
                 .background(brush)
         )
-
-        Spacer(modifier = Modifier.height(12.dp))
-
-        // Horizontal Row 2
-        Row(
+        Box(
             modifier = Modifier
-                .fillMaxWidth()
-                .padding(horizontal = 16.dp),
-            horizontalArrangement = Arrangement.spacedBy(10.dp)
-        ) {
-            repeat(3) {
-                Box(
-                    modifier = Modifier
-                        .width(110.dp)
-                        .height(160.dp)
-                        .clip(RoundedCornerShape(8.dp))
-                        .background(brush)
-                )
-            }
-        }
+                .width(titleWidth)
+                .height(18.dp)
+                .clip(RoundedCornerShape(4.dp))
+                .background(brush)
+        )
     }
 }
 

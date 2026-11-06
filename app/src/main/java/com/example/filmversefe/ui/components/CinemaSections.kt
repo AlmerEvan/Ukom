@@ -52,7 +52,13 @@ import androidx.compose.ui.draw.clip
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.layout.Layout
 import androidx.compose.ui.platform.LocalContext
+import androidx.compose.ui.semantics.contentDescription
+import androidx.compose.ui.semantics.semantics
+import androidx.compose.ui.text.PlatformTextStyle
+import androidx.compose.ui.text.TextStyle
 import androidx.compose.ui.text.font.FontWeight
+import androidx.compose.ui.text.style.LineHeightStyle
+import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -173,7 +179,7 @@ fun InCinemaSection(
 }
 
 /**
- * Skeleton shimmer loading untuk In Cinema (3 kartu poster)
+ * Skeleton shimmer loading untuk In Cinema (3 kartu poster modern)
  */
 @Composable
 fun InCinemaSkeleton() {
@@ -184,12 +190,9 @@ fun InCinemaSkeleton() {
         horizontalArrangement = Arrangement.spacedBy(10.dp)
     ) {
         repeat(3) {
-            ShimmerBox(
-                modifier = Modifier
-                    .weight(1f)
-                    .aspectRatio(2f / 3f),
-                shape = RoundedCornerShape(6.dp)
-            )
+            Box(modifier = Modifier.weight(1f)) {
+                PosterCardSkeleton()
+            }
         }
     }
 }
@@ -340,11 +343,6 @@ private fun ComingSoonItemRow(
     }
 
     val releaseFormatted = formatDisplayDate(film.releaseDate)
-    val dateInfoText = if (daysLeftText != null) {
-        "Release: $releaseFormatted • $daysLeftText"
-    } else {
-        "Release: $releaseFormatted"
-    }
 
     Row(
         modifier = Modifier.fillMaxWidth(),
@@ -366,11 +364,12 @@ private fun ComingSoonItemRow(
             )
         }
 
-        // 2. Card info mandiri (kanan): tinggi minimal mengikuti poster, boleh tumbuh jika font besar
+        // 2. Card info mandiri (kanan): tinggi disamakan persis dengan poster
         Card(
             modifier = Modifier
                 .weight(1f)
-                .heightIn(min = COMING_SOON_POSTER_HEIGHT),
+                .height(COMING_SOON_POSTER_HEIGHT)
+                .semantics { contentDescription = film.title },
             shape = RoundedCornerShape(10.dp),
             border = BorderStroke(1.dp, FilmverseBorder.copy(alpha = 0.85f)),
             colors = CardDefaults.cardColors(containerColor = FilmverseDarkSlateGray),
@@ -378,65 +377,47 @@ private fun ComingSoonItemRow(
         ) {
             Column(
                 modifier = Modifier
-                    .fillMaxWidth()
-                    .heightIn(min = COMING_SOON_POSTER_HEIGHT)
-                    .padding(horizontal = 12.dp, vertical = 8.dp),
-                verticalArrangement = Arrangement.Bottom
+                    .fillMaxSize()
+                    .padding(horizontal = 14.dp, vertical = 11.dp),
+                verticalArrangement = Arrangement.SpaceBetween
             ) {
-                // Sisa ruang saat judul 1 baris dipindahkan ke ATAS judul (kelompok judul+genre turun mendekati garis)
-                Spacer(modifier = Modifier.weight(1f))
-
-                // Judul
+                // 1. Judul: WAJIB 1 baris untuk semua film, dipotong elipsis bila tidak muat
                 Text(
                     text = film.title,
-                    style = MaterialTheme.typography.titleMedium,
-                    fontWeight = FontWeight.Bold,
+                    style = MaterialTheme.typography.titleSmall.copy(
+                        fontSize = 14.sp,
+                        lineHeight = 18.sp,
+                        fontWeight = FontWeight.Bold,
+                        letterSpacing = 0.1.sp
+                    ),
                     color = FilmverseOffWhite,
-                    maxLines = 2,
-                    overflow = TextOverflow.Ellipsis
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    softWrap = false
                 )
 
-                // Genre
-                if (film.genres.isNotEmpty()) {
-                    Spacer(modifier = Modifier.height(2.dp))
-                    Text(
-                        text = film.genres.take(3).joinToString(" • "),
-                        style = MaterialTheme.typography.bodySmall,
-                        color = FilmverseLightGray,
-                        maxLines = 1,
-                        overflow = TextOverflow.Ellipsis
-                    )
-                }
+                // 2. Baris chip genre (1 baris responsif dengan lebar terukur + chip "+N")
+                ComingSoonGenreChipsRow(genres = film.genres)
 
-                // Jarak TETAP antara genre -> garis progres (selalu identik 8dp pada judul 1 baris maupun 2 baris)
-                Spacer(modifier = Modifier.height(8.dp))
-
-                // Garis progres countdown + kotak persen
+                // 3. Garis progres countdown + kotak persen
                 if (progress != null) {
                     CountdownProgressBar(
                         progress = progress,
                         modifier = Modifier.fillMaxWidth()
                     )
-                    Spacer(modifier = Modifier.height(4.dp))
                 }
 
-                // Baris tanggal rilis + days left
-                Text(
-                    text = dateInfoText,
-                    style = MaterialTheme.typography.labelSmall,
-                    fontSize = 11.sp,
-                    color = FilmverseLightGray,
-                    maxLines = 1,
-                    overflow = TextOverflow.Ellipsis
+                // 4. Baris chip berdampingan: tanggal rilis & days left (1 baris tanpa "•")
+                ComingSoonDateChipsRow(
+                    releaseDateText = releaseFormatted,
+                    daysLeftText = daysLeftText
                 )
 
-                Spacer(modifier = Modifier.height(4.dp))
-
-                // Tombol "Remind Me" di bawah (min 48dp touch target, font style sama persis dengan "No Review")
+                // 5. Tombol "Remind Me" di tengah (proporsional, minimalis, gaya font "No review(s)")
                 Box(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .defaultMinSize(minHeight = 48.dp)
+                        .height(30.dp)
                         .clickable(
                             interactionSource = remember { MutableInteractionSource() },
                             indication = null,
@@ -446,7 +427,7 @@ private fun ComingSoonItemRow(
                 ) {
                     Row(
                         verticalAlignment = Alignment.CenterVertically,
-                        horizontalArrangement = Arrangement.spacedBy(6.dp)
+                        horizontalArrangement = Arrangement.spacedBy(5.dp)
                     ) {
                         val remindColor = if (isRemindedLocally) FilmverseCrimsonRed else Color.White
 
@@ -454,13 +435,13 @@ private fun ComingSoonItemRow(
                             imageVector = if (isRemindedLocally) Icons.Default.NotificationsActive else Icons.Default.Notifications,
                             contentDescription = "Remind Me",
                             tint = remindColor,
-                            modifier = Modifier.size(20.dp)
+                            modifier = Modifier.size(16.dp)
                         )
                         Text(
                             text = if (isRemindedLocally) "Reminded" else "Remind Me",
                             style = MaterialTheme.typography.headlineMedium.copy(
-                                fontSize = 14.sp,
-                                lineHeight = 18.sp,
+                                fontSize = 12.5.sp,
+                                lineHeight = 16.sp,
                                 fontWeight = FontWeight.Light,
                                 letterSpacing = 0.2.sp,
                                 color = remindColor
@@ -507,11 +488,11 @@ private fun CountdownProgressBar(
                     .clip(RoundedCornerShape(1.5.dp))
                     .background(FilmverseCrimsonRed)
             )
-            // Child 2: Percentage badge (fixed 34dp width, 16dp height)
+            // Child 2: Percentage badge (fixed 32dp width, 15dp height)
             Box(
                 modifier = Modifier
-                    .width(34.dp)
-                    .height(16.dp)
+                    .width(32.dp)
+                    .height(15.dp)
                     .background(
                         color = FilmverseOffWhite,
                         shape = RoundedCornerShape(3.dp)
@@ -526,9 +507,20 @@ private fun CountdownProgressBar(
                 CompositionLocalProvider(LocalContentColor provides FilmverseMidnightBlack) {
                     Text(
                         text = "$percentage%",
-                        fontSize = 9.sp,
-                        fontWeight = FontWeight.Bold,
-                        color = FilmverseMidnightBlack,
+                        style = TextStyle(
+                            fontSize = 8.5.sp,
+                            fontWeight = FontWeight.Bold,
+                            color = FilmverseMidnightBlack,
+                            textAlign = TextAlign.Center,
+                            fontFeatureSettings = "tnum",
+                            platformStyle = PlatformTextStyle(
+                                includeFontPadding = false
+                            ),
+                            lineHeightStyle = LineHeightStyle(
+                                alignment = LineHeightStyle.Alignment.Center,
+                                trim = LineHeightStyle.Trim.Both
+                            )
+                        ),
                         maxLines = 1,
                         softWrap = false
                     )
@@ -537,10 +529,10 @@ private fun CountdownProgressBar(
         },
         modifier = modifier
             .fillMaxWidth()
-            .height(18.dp)
+            .height(15.dp)
     ) { measurables, constraints ->
         val width = constraints.maxWidth
-        val height = constraints.maxHeight.coerceAtLeast(18.dp.roundToPx())
+        val height = constraints.maxHeight.coerceAtLeast(15.dp.roundToPx())
 
         // Measure track background
         val trackPlaceable = measurables[0].measure(
@@ -566,10 +558,10 @@ private fun CountdownProgressBar(
         // Measure fixed badge
         val badgePlaceable = measurables[2].measure(
             constraints.copy(
-                minWidth = 34.dp.roundToPx(),
-                maxWidth = 34.dp.roundToPx(),
-                minHeight = 16.dp.roundToPx(),
-                maxHeight = 16.dp.roundToPx()
+                minWidth = 32.dp.roundToPx(),
+                maxWidth = 32.dp.roundToPx(),
+                minHeight = 15.dp.roundToPx(),
+                maxHeight = 15.dp.roundToPx()
             )
         )
 
@@ -602,12 +594,13 @@ fun ComingSoonSkeleton() {
         verticalAlignment = Alignment.CenterVertically
     ) {
         // Blok poster skeleton
-        ShimmerBox(
+        Box(
             modifier = Modifier
                 .width(COMING_SOON_POSTER_WIDTH)
-                .height(COMING_SOON_POSTER_HEIGHT),
-            shape = RoundedCornerShape(6.dp)
-        )
+                .height(COMING_SOON_POSTER_HEIGHT)
+        ) {
+            PosterCardSkeleton()
+        }
 
         // Blok card info skeleton
         Card(
@@ -615,46 +608,71 @@ fun ComingSoonSkeleton() {
                 .weight(1f)
                 .height(COMING_SOON_POSTER_HEIGHT),
             shape = RoundedCornerShape(10.dp),
-            border = BorderStroke(1.dp, FilmverseBorder.copy(alpha = 0.45f)),
-            colors = CardDefaults.cardColors(containerColor = FilmverseDarkSlateGray)
+            border = BorderStroke(1.dp, FilmverseBorder.copy(alpha = 0.65f)),
+            colors = CardDefaults.cardColors(containerColor = FilmverseDarkSlateGray),
+            elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
         ) {
             Column(
                 modifier = Modifier
                     .fillMaxSize()
-                    .padding(horizontal = 12.dp, vertical = 10.dp),
+                    .padding(horizontal = 14.dp, vertical = 11.dp),
                 verticalArrangement = Arrangement.SpaceBetween
             ) {
-                Column {
+                // Judul placeholder
+                ShimmerBox(
+                    modifier = Modifier
+                        .fillMaxWidth(0.85f)
+                        .height(14.dp),
+                    shape = RoundedCornerShape(4.dp)
+                )
+
+                // Chip genre placeholder
+                Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
                     ShimmerBox(
                         modifier = Modifier
-                            .fillMaxWidth(0.85f)
-                            .height(18.dp)
+                            .width(48.dp)
+                            .height(19.dp),
+                        shape = RoundedCornerShape(5.dp)
                     )
-                    Spacer(modifier = Modifier.height(6.dp))
                     ShimmerBox(
                         modifier = Modifier
-                            .fillMaxWidth(0.55f)
-                            .height(12.dp)
+                            .width(56.dp)
+                            .height(19.dp),
+                        shape = RoundedCornerShape(5.dp)
                     )
                 }
 
+                // Garis progress placeholder
                 ShimmerBox(
                     modifier = Modifier
                         .fillMaxWidth()
-                        .height(3.dp)
+                        .height(3.dp),
+                    shape = RoundedCornerShape(1.5.dp)
                 )
 
-                ShimmerBox(
-                    modifier = Modifier
-                        .fillMaxWidth(0.75f)
-                        .height(12.dp)
-                )
+                // Chip tanggal & countdown placeholder
+                Row(horizontalArrangement = Arrangement.spacedBy(5.dp)) {
+                    ShimmerBox(
+                        modifier = Modifier
+                            .width(72.dp)
+                            .height(19.dp),
+                        shape = RoundedCornerShape(5.dp)
+                    )
+                    ShimmerBox(
+                        modifier = Modifier
+                            .width(58.dp)
+                            .height(19.dp),
+                        shape = RoundedCornerShape(5.dp)
+                    )
+                }
 
+                // Tombol remind placeholder
                 ShimmerBox(
                     modifier = Modifier
                         .align(Alignment.CenterHorizontally)
-                        .width(100.dp)
-                        .height(20.dp)
+                        .width(90.dp)
+                        .height(18.dp),
+                    shape = RoundedCornerShape(4.dp)
                 )
             }
         }

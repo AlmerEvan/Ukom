@@ -34,6 +34,7 @@ import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.lazy.grid.items
 import com.example.filmversefe.data.model.Film
+import com.example.filmversefe.ui.components.FilmverseErrorState
 import com.example.filmversefe.ui.components.PosterGridCard
 import com.example.filmversefe.ui.components.PosterGridSkeleton
 import com.example.filmversefe.ui.theme.FilmverseCrimsonRed
@@ -122,33 +123,10 @@ fun WatchlistScreen(
 
                 // Error State
                 errorMessage != null -> {
-                    Column(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .padding(24.dp),
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.Center
-                    ) {
-                        Text(
-                            text = "⚠️",
-                            style = MaterialTheme.typography.displayLarge
-                        )
-                        Text(
-                            text = errorMessage,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = FilmverseLightGray,
-                            textAlign = TextAlign.Center,
-                            modifier = Modifier.padding(vertical = 16.dp)
-                        )
-                        Button(
-                            onClick = { viewModel.retryLoad() },
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = FilmverseCrimsonRed
-                            )
-                        ) {
-                            Text("Try Again")
-                        }
-                    }
+                    FilmverseErrorState(
+                        message = "Unable to load your watchlist. Please try again.",
+                        onRetry = { viewModel.retryLoad() }
+                    )
                 }
 
                 // Empty State

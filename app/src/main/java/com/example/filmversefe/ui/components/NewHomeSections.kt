@@ -248,21 +248,14 @@ fun TrendingSection(
     var autoSlideKey by remember { mutableIntStateOf(0) }
     val coroutineScope = rememberCoroutineScope()
 
-    // Auto-slide effect (5 detik) - geser horizontal ke kanan dengan looping mulus
-    // Timer otomatis reset saat user swipe manual (pagerState.currentPage berubah) atau klik panah
-    LaunchedEffect(films.size, pagerState.currentPage, autoSlideKey) {
-        if (!isLooping) return@LaunchedEffect
-        kotlinx.coroutines.delay(5000)
-        if (!pagerState.isScrollInProgress) {
-            pagerState.animateScrollToPage(
-                page = pagerState.currentPage + 1,
-                animationSpec = tween(
-                    durationMillis = 500,
-                    easing = FastOutSlowInEasing
-                )
-            )
-        }
-    }
+    // Auto-slide effect terpadu (7 detik) - mengikuti siklus hidup & reset saat swipe / klik panah
+    AutoSlidePagerEffect(
+        pagerState = pagerState,
+        pageCount = films.size,
+        intervalMs = AUTO_SLIDE_INTERVAL_TRENDING_MS,
+        enabled = isLooping,
+        resetKey = autoSlideKey
+    )
 
     Column(modifier = modifier.fillMaxWidth()) {
         HomeSectionHeader(

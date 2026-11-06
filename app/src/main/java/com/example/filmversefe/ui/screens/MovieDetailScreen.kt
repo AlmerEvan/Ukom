@@ -76,6 +76,8 @@ import com.example.filmversefe.R
 import com.example.filmversefe.data.config.AvailabilityMapper
 import com.example.filmversefe.data.local.UserPreferences
 import com.example.filmversefe.ui.components.CastCrewDetailsSection
+import com.example.filmversefe.ui.components.FilmverseErrorState
+import com.example.filmversefe.ui.components.InfoChip
 import com.example.filmversefe.ui.components.ReviewSection
 import com.example.filmversefe.ui.components.WhereToWatchRow
 import com.example.filmversefe.ui.theme.FilmverseBorder
@@ -149,57 +151,11 @@ fun MovieDetailScreen(
         }
         // Error State
         else if (errorMessage != null) {
-            Column(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(16.dp),
-                horizontalAlignment = Alignment.CenterHorizontally,
-                verticalArrangement = Arrangement.Center
-            ) {
-                Icon(
-                    imageVector = Icons.Filled.Close,
-                    contentDescription = "Error",
-                    tint = FilmverseCrimsonRed,
-                    modifier = Modifier.size(64.dp)
-                )
-                Spacer(modifier = Modifier.height(16.dp))
-                Text(
-                    text = errorMessage,
-                    style = MaterialTheme.typography.bodyMedium,
-                    color = FilmverseOffWhite,
-                    textAlign = TextAlign.Center,
-                    modifier = Modifier.padding(bottom = 24.dp)
-                )
-                Row(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .padding(horizontal = 32.dp),
-                    horizontalArrangement = Arrangement.spacedBy(8.dp)
-                ) {
-                    Button(
-                        onClick = onBackClick,
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(45.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = FilmverseDarkSlateGray
-                        )
-                    ) {
-                        Text("Back", color = FilmverseOffWhite)
-                    }
-                    Button(
-                        onClick = { viewModel.loadFilm(filmId) },
-                        modifier = Modifier
-                            .weight(1f)
-                            .height(45.dp),
-                        colors = ButtonDefaults.buttonColors(
-                            containerColor = FilmverseCrimsonRed
-                        )
-                    ) {
-                        Text("Try Again", color = Color.White)
-                    }
-                }
-            }
+            FilmverseErrorState(
+                message = "Unable to load movie details. Please try again.",
+                onRetry = { viewModel.loadFilm(filmId) },
+                onBack = onBackClick
+            )
         }
         // Success State
         else if (film != null) {
@@ -519,14 +475,6 @@ fun AnimatedActionButton(
             color = currentContentColor
         )
     }
-}
-
-@Composable
-fun InfoChip(label: String) {
-    AssistChip(
-        onClick = {},
-        label = { Text(label) }
-    )
 }
 
 /**

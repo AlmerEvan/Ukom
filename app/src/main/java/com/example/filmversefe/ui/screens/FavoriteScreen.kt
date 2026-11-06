@@ -34,6 +34,7 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.filmversefe.data.model.Film
+import com.example.filmversefe.ui.components.FilmverseErrorState
 import com.example.filmversefe.ui.components.PosterCardSkeleton
 import com.example.filmversefe.ui.components.PosterGridCard
 import com.example.filmversefe.ui.components.PosterGridSkeleton
@@ -111,38 +112,10 @@ fun FavoriteScreen(
             }
             // Error State
             else if (errorMessage != null) {
-                Box(
-                    modifier = Modifier
-                        .fillMaxSize()
-                        .padding(24.dp),
-                    contentAlignment = Alignment.Center
-                ) {
-                    Column(
-                        horizontalAlignment = Alignment.CenterHorizontally,
-                        verticalArrangement = Arrangement.spacedBy(16.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.Filled.Close,
-                            contentDescription = "Error",
-                            tint = FilmverseCrimsonRed,
-                            modifier = Modifier.size(64.dp)
-                        )
-                        Text(
-                            text = errorMessage,
-                            style = MaterialTheme.typography.bodyMedium,
-                            color = MaterialTheme.colorScheme.onBackground,
-                            textAlign = TextAlign.Center
-                        )
-                        Button(
-                            onClick = { viewModel.retryLoadFavorites() },
-                            colors = ButtonDefaults.buttonColors(
-                                containerColor = FilmverseCrimsonRed
-                            )
-                        ) {
-                            Text("Try Again", color = Color.White)
-                        }
-                    }
-                }
+                FilmverseErrorState(
+                    message = "Unable to load your favorites. Please try again.",
+                    onRetry = { viewModel.retryLoadFavorites() }
+                )
             }
             // Empty State
             else if (favoriteFilms.isEmpty()) {
