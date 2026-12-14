@@ -17,7 +17,7 @@ class FilmReminderReceiver : BroadcastReceiver() {
 
             ReminderManager.ACTION_FILM_REMINDER -> {
                 val filmId = intent.getStringExtra(ReminderManager.EXTRA_FILM_ID) ?: return
-                val title = intent.getStringExtra(ReminderManager.EXTRA_FILM_TITLE) ?: "Film Terbaru"
+                val title = intent.getStringExtra(ReminderManager.EXTRA_FILM_TITLE) ?: "New Film"
                 ReminderManager.showNotification(context, filmId, title)
             }
         }

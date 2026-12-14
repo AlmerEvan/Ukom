@@ -29,17 +29,13 @@ import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.Icon
-import androidx.compose.material3.IconButton
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
 import androidx.compose.runtime.LaunchedEffect
 import androidx.compose.runtime.getValue
-import androidx.compose.runtime.mutableIntStateOf
 import androidx.compose.runtime.remember
-import androidx.compose.runtime.rememberCoroutineScope
 import androidx.compose.runtime.setValue
-import kotlinx.coroutines.launch
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.draw.clip
@@ -212,8 +208,8 @@ private fun TopRatedPosterItem(
                 val imageModel = ImageLoaderUtils.getImageModel(context, film.posterUrl)
 
                 if (imageModel != null) {
-                    AsyncImage(
-                        model = imageModel,
+                    SmartPoster(
+                        posterUrl = film.posterUrl,
                         contentDescription = film.title,
                         contentScale = ContentScale.Crop,
                         modifier = Modifier.fillMaxSize()
@@ -245,16 +241,13 @@ fun TrendingSection(
     val virtualCount = if (isLooping) 10_000 else 1
     val initialPage = if (isLooping) (10_000 / 2) - ((10_000 / 2) % films.size) else 0
     val pagerState = rememberPagerState(initialPage = initialPage, pageCount = { virtualCount })
-    var autoSlideKey by remember { mutableIntStateOf(0) }
-    val coroutineScope = rememberCoroutineScope()
 
-    // Auto-slide effect terpadu (7 detik) - mengikuti siklus hidup & reset saat swipe / klik panah
+    // Auto-slide effect terpadu (5 detik) - otomatis bergeser tanpa tombol geser manual
     AutoSlidePagerEffect(
         pagerState = pagerState,
         pageCount = films.size,
         intervalMs = AUTO_SLIDE_INTERVAL_TRENDING_MS,
-        enabled = isLooping,
-        resetKey = autoSlideKey
+        enabled = isLooping
     )
 
     Column(modifier = modifier.fillMaxWidth()) {
@@ -272,7 +265,7 @@ fun TrendingSection(
 
         Spacer(modifier = Modifier.height(12.dp))
 
-        // Banner with navigation buttons overlay: fillMaxWidth minus ±16dp padding
+        // Banner: fillMaxWidth minus ±16dp padding
         Box(
             modifier = Modifier
                 .fillMaxWidth()
@@ -294,72 +287,6 @@ fun TrendingSection(
                     onTrailerClick = { onTrailerClick(film) },
                     modifier = Modifier.fillMaxWidth()
                 )
-            }
-
-            // Previous Button (Left) - Inside banner overlay
-            if (films.size > 1) {
-                IconButton(
-                    onClick = {
-                        if (pagerState.currentPage > 0) {
-                            autoSlideKey++
-                            coroutineScope.launch {
-                                pagerState.animateScrollToPage(
-                                    page = pagerState.currentPage - 1,
-                                    animationSpec = tween(
-                                        durationMillis = 500,
-                                        easing = FastOutSlowInEasing
-                                    )
-                                )
-                            }
-                        }
-                    },
-                    modifier = Modifier
-                        .align(Alignment.CenterStart)
-                        .padding(start = 8.dp)
-                        .size(36.dp)
-                        .background(
-                            color = Color.Black.copy(alpha = 0.55f),
-                            shape = CircleShape
-                        )
-                ) {
-                    Icon(
-                        painter = androidx.compose.ui.res.painterResource(id = com.example.filmversefe.R.drawable.icons8_previous_50),
-                        contentDescription = "Previous",
-                        tint = FilmverseOffWhite,
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
-
-                // Next Button (Right) - Inside banner overlay
-                IconButton(
-                    onClick = {
-                        autoSlideKey++
-                        coroutineScope.launch {
-                            pagerState.animateScrollToPage(
-                                page = pagerState.currentPage + 1,
-                                animationSpec = tween(
-                                    durationMillis = 500,
-                                    easing = FastOutSlowInEasing
-                                )
-                            )
-                        }
-                    },
-                    modifier = Modifier
-                        .align(Alignment.CenterEnd)
-                        .padding(end = 8.dp)
-                        .size(36.dp)
-                        .background(
-                            color = Color.Black.copy(alpha = 0.55f),
-                            shape = CircleShape
-                        )
-                ) {
-                    Icon(
-                        painter = androidx.compose.ui.res.painterResource(id = com.example.filmversefe.R.drawable.icons8_next_50),
-                        contentDescription = "Next",
-                        tint = FilmverseOffWhite,
-                        modifier = Modifier.size(18.dp)
-                    )
-                }
             }
         }
     }

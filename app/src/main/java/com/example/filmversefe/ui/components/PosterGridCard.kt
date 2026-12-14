@@ -90,8 +90,8 @@ fun PosterGridCard(
                 )
 
                 if (imageModel != null) {
-                    AsyncImage(
-                        model = imageModel,
+                    SmartPoster(
+                        posterUrl = posterUrl,
                         contentDescription = title,
                         contentScale = ContentScale.Crop,
                         modifier = Modifier.fillMaxSize()

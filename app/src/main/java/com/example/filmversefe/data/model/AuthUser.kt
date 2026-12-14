@@ -16,5 +16,15 @@ package com.example.filmversefe.data.model
 data class AuthUser(
     val id: String,
     val name: String,
-    val email: String
+    val email: String,
+    val role: String = "user",
+    val isActive: Boolean = true,
+    val applicationStatus: String? = null,
+    val cinemaId: Int? = null,
+    val cinemaName: String? = null,
+    val rejectionReason: String? = null,
+    val accountStatus: String? = null,
+    /** Akun Google tidak punya password (null) sampai pengguna membuatnya sendiri. */
+    val hasPassword: Boolean = true,
+    val provider: String? = null
 )

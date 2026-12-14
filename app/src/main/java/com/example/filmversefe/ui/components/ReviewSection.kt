@@ -14,8 +14,12 @@ import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Delete
 import androidx.compose.material.icons.filled.Edit
+import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.Person
 import androidx.compose.material.icons.filled.Star
+import androidx.compose.material.icons.outlined.ChatBubbleOutline
+import androidx.compose.material.icons.outlined.FavoriteBorder
+import androidx.compose.material.icons.outlined.Flag
 import androidx.compose.material.icons.outlined.StarBorder
 import androidx.compose.material3.*
 import androidx.compose.runtime.*
@@ -66,6 +70,8 @@ fun ReviewSection(
     reviews: List<FilmReview>,
     totalReviews: Int,
     userReview: FilmReview?,
+    userRating: Float = userReview?.rating ?: 0f,
+    onRatingChanged: ((Float) -> Unit)? = null,
     isLoggedIn: Boolean,
     onRequireLogin: () -> Unit,
     onSubmitReview: (rating: Float, text: String, onDone: () -> Unit) -> Unit,
@@ -74,6 +80,11 @@ fun ReviewSection(
     onClearError: () -> Unit,
     onDeleteReview: ((onDone: () -> Unit) -> Unit)? = null,
     isDeleting: Boolean = false,
+    onLikeReview: ((Long) -> Unit)? = null,
+    onCommentClick: ((Long) -> Unit)? = null,
+    currentUserId: String? = null,
+    onSeeAllReviews: (() -> Unit)? = null,
+    onWriteReview: (() -> Unit)? = null,
     modifier: Modifier = Modifier
 ) {
     val context = LocalContext.current
@@ -92,14 +103,49 @@ fun ReviewSection(
             .fillMaxWidth()
             .padding(horizontal = 24.dp)
     ) {
-        // Section Header: "Viewer Review" (Exact style, font, and color of "Where to Watch")
-        Text(
-            text = "Viewer Review",
-            style = MaterialTheme.typography.titleMedium,
-            fontWeight = FontWeight.SemiBold,
-            color = FilmverseOffWhite,
-            modifier = Modifier.padding(bottom = 16.dp)
-        )
+        // Section Header: "Viewer Review" with the Add / Edit Review action aligned to the heading
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .padding(bottom = 16.dp),
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.SpaceBetween
+        ) {
+            Text(
+                text = "Viewer Review",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = FilmverseOffWhite
+            )
+
+            Row(
+                modifier = Modifier
+                    .clip(RoundedCornerShape(8.dp))
+                    .clickable {
+                        when {
+                            !isLoggedIn -> onRequireLogin()
+                            onWriteReview != null -> onWriteReview()
+                            else -> showAddReviewSheet = true
+                        }
+                    }
+                    .padding(horizontal = 4.dp, vertical = 2.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp)
+            ) {
+                Icon(
+                    imageVector = if (userReview != null) Icons.Default.Edit else Icons.Default.Add,
+                    contentDescription = null,
+                    tint = FilmverseCrimsonRed,
+                    modifier = Modifier.size(18.dp)
+                )
+                Text(
+                    text = if (userReview != null) "Edit Review" else "Add Review",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = FilmverseCrimsonRed
+                )
+            }
+        }
 
         // Daftar review atau empty state "No Review"
         if (reviews.isEmpty()) {
@@ -122,7 +168,25 @@ fun ReviewSection(
             val displayReviews = reviews.take(3)
             Column(modifier = Modifier.fillMaxWidth()) {
                 displayReviews.forEachIndexed { index, review ->
-                    ReviewItemRow(review = review)
+                    ReviewItemRow(
+                        review = review,
+                        onLikeClick = {
+                            if (!isLoggedIn) {
+                                onRequireLogin()
+                            } else {
+                                onLikeReview?.invoke(review.id)
+                            }
+                        },
+                        onCommentClick = {
+                            if (!isLoggedIn) {
+                                onRequireLogin()
+                            } else {
+                                onCommentClick?.invoke(review.id)
+                            }
+                        },
+                        showReport = isLoggedIn &&
+                            (currentUserId.isNullOrBlank() || review.userId != currentUserId)
+                    )
 
                     if (index < displayReviews.lastIndex) {
                         HorizontalDivider(
@@ -142,7 +206,13 @@ fun ReviewSection(
             Box(
                 modifier = Modifier
                     .fillMaxWidth()
-                    .clickable { showAllReviewsSheet = true }
+                    .clickable {
+                        if (onSeeAllReviews != null) {
+                            onSeeAllReviews()
+                        } else {
+                            showAllReviewsSheet = true
+                        }
+                    }
                     .padding(vertical = 12.dp),
                 contentAlignment = Alignment.Center
             ) {
@@ -157,59 +227,43 @@ fun ReviewSection(
 
             Spacer(modifier = Modifier.height(4.dp))
         }
-
-        // Tombol "Add Review" / "Edit Review" di bawah Show Review (icon di depan + font, ukuran, weight sama dengan "No Review")
-        Box(
-            modifier = Modifier
-                .fillMaxWidth()
-                .clickable {
-                    if (!isLoggedIn) {
-                        onRequireLogin()
-                    } else {
-                        showAddReviewSheet = true
-                    }
-                }
-                .padding(vertical = 12.dp),
-            contentAlignment = Alignment.Center
-        ) {
-            Row(
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Icon(
-                    imageVector = if (userReview != null) Icons.Default.Edit else Icons.Default.Add,
-                    contentDescription = null,
-                    tint = FilmverseCrimsonRed,
-                    modifier = Modifier.size(24.dp)
-                )
-                Text(
-                    text = if (userReview != null) "Edit Review" else "Add Review",
-                    style = MaterialTheme.typography.headlineMedium,
-                    fontWeight = FontWeight.Light,
-                    letterSpacing = 0.2.sp,
-                    color = FilmverseCrimsonRed
-                )
-            }
-        }
     }
 
     // Modal Sheet: Semua Review ("Show Review")
     if (showAllReviewsSheet) {
         AllReviewsModal(
             reviews = reviews,
+            onLikeClick = { reviewId ->
+                if (!isLoggedIn) {
+                    onRequireLogin()
+                } else {
+                    onLikeReview?.invoke(reviewId)
+                }
+            },
+            onCommentClick = { reviewId ->
+                if (!isLoggedIn) {
+                    onRequireLogin()
+                } else {
+                    onCommentClick?.invoke(reviewId)
+                }
+            },
+            currentUserId = currentUserId,
+            isLoggedIn = isLoggedIn,
             onDismiss = { showAllReviewsSheet = false }
         )
     }
 
     // Modal Sheet: Form Tambah/Ubah Review
     if (showAddReviewSheet) {
+        val effectiveInitialRating = if (userRating > 0f) userRating else (userReview?.rating ?: 0f)
         AddReviewModal(
-            initialRating = userReview?.rating ?: 0f,
+            initialRating = effectiveInitialRating,
             initialText = userReview?.reviewText ?: "",
             isEdit = userReview != null,
             isSubmitting = isSubmitting,
             isDeleting = isDeleting,
             onDismiss = { showAddReviewSheet = false },
+            onRatingChanged = onRatingChanged,
             onSubmit = { rating, text ->
                 onSubmitReview(rating, text) {
                     showAddReviewSheet = false
@@ -238,8 +292,12 @@ fun ReviewSection(
 @Composable
 fun ReviewItemRow(
     review: FilmReview,
+    onLikeClick: (() -> Unit)? = null,
+    onCommentClick: (() -> Unit)? = null,
+    showReport: Boolean = false,
     modifier: Modifier = Modifier
 ) {
+    var showReportDialog by remember { mutableStateOf(false) }
     Row(
         modifier = modifier.fillMaxWidth(),
         horizontalArrangement = Arrangement.spacedBy(14.dp),
@@ -313,6 +371,89 @@ fun ReviewItemRow(
                 color = FilmverseOffWhite.copy(alpha = 0.85f),
                 lineHeight = 20.sp
             )
+
+            // Baris aksi review: like, komentar, report (semua ikon 16dp, sejajar)
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                modifier = Modifier.padding(top = 6.dp)
+            ) {
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                modifier = Modifier
+                    .clip(RoundedCornerShape(4.dp))
+                    .clickable(enabled = onLikeClick != null) { onLikeClick?.invoke() }
+                    .padding(vertical = 4.dp)
+            ) {
+                Icon(
+                    imageVector = if (review.isLiked) Icons.Filled.Favorite else Icons.Outlined.FavoriteBorder,
+                    contentDescription = "Like",
+                    tint = if (review.isLiked) FilmverseCrimsonRed else Color(0xFF8E8E93),
+                    modifier = Modifier.size(16.dp)
+                )
+
+                if (review.likesCount > 0) {
+                    Text(
+                        text = "${review.likesCount}",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = if (review.isLiked) FilmverseCrimsonRed else Color(0xFF8E8E93)
+                    )
+                }
+            }
+
+            // Komentar review (ikon di baris yang sama dengan like)
+            Row(
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.spacedBy(4.dp),
+                modifier = Modifier
+                    .clip(RoundedCornerShape(4.dp))
+                    .clickable(enabled = onCommentClick != null) { onCommentClick?.invoke() }
+                    .padding(vertical = 4.dp)
+            ) {
+                Icon(
+                    imageVector = Icons.Outlined.ChatBubbleOutline,
+                    contentDescription = "Comments",
+                    tint = Color(0xFF8E8E93),
+                    modifier = Modifier.size(16.dp)
+                )
+                if (review.commentsCount > 0) {
+                    Text(
+                        text = "${review.commentsCount}",
+                        fontSize = 12.sp,
+                        fontWeight = FontWeight.Medium,
+                        color = Color(0xFF8E8E93)
+                    )
+                }
+            }
+
+            // Laporkan review
+            if (showReport) {
+                Row(
+                    verticalAlignment = Alignment.CenterVertically,
+                    modifier = Modifier
+                        .clip(RoundedCornerShape(4.dp))
+                        .clickable { showReportDialog = true }
+                        .padding(vertical = 4.dp)
+                ) {
+                    Icon(
+                        imageVector = Icons.Outlined.Flag,
+                        contentDescription = "Report review",
+                        tint = Color(0xFF8E8E93),
+                        modifier = Modifier.size(16.dp)
+                    )
+                }
+            }
+
+            }
+
+            if (showReportDialog) {
+                ReviewReportDialog(
+                    reviewId = review.id.toInt(),
+                    onDismiss = { showReportDialog = false }
+                )
+            }
         }
     }
 }
@@ -324,18 +465,26 @@ fun ReviewItemRow(
 @Composable
 fun AllReviewsModal(
     reviews: List<FilmReview>,
+    onLikeClick: ((Long) -> Unit)? = null,
+    onCommentClick: ((Long) -> Unit)? = null,
+    currentUserId: String? = null,
+    isLoggedIn: Boolean = true,
     onDismiss: () -> Unit
 ) {
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
+
     ModalBottomSheet(
         onDismissRequest = onDismiss,
-        containerColor = FilmverseMidnightBlack,
-        shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
+        sheetState = sheetState,
+        containerColor = FilmverseDarkSlateGray,
+        tonalElevation = 0.dp
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .navigationBarsPadding()
                 .padding(horizontal = 24.dp)
-                .padding(bottom = 36.dp)
+                .padding(bottom = 24.dp)
         ) {
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -381,7 +530,13 @@ fun AllReviewsModal(
                     verticalArrangement = Arrangement.spacedBy(16.dp)
                 ) {
                     items(reviews, key = { it.id }) { review ->
-                        ReviewItemRow(review = review)
+                        ReviewItemRow(
+                            review = review,
+                            onLikeClick = { onLikeClick?.invoke(review.id) },
+                            onCommentClick = { onCommentClick?.invoke(review.id) },
+                            showReport = isLoggedIn &&
+                                (currentUserId.isNullOrBlank() || review.userId != currentUserId)
+                        )
                         HorizontalDivider(
                             color = FilmverseBorder.copy(alpha = 0.35f),
                             thickness = 0.5.dp,
@@ -411,63 +566,26 @@ fun AddReviewModal(
     isSubmitting: Boolean,
     isDeleting: Boolean = false,
     onDismiss: () -> Unit,
+    onRatingChanged: ((Float) -> Unit)? = null,
     onSubmit: (Float, String) -> Unit,
     onDelete: (() -> Unit)? = null
 ) {
+    val sheetState = rememberModalBottomSheetState(skipPartiallyExpanded = true)
     var selectedRating by remember { mutableFloatStateOf(initialRating) }
     var reviewText by remember { mutableStateOf(initialText) }
-    var showDeleteConfirmDialog by remember { mutableStateOf(false) }
-
-    if (showDeleteConfirmDialog) {
-        AlertDialog(
-            onDismissRequest = { if (!isDeleting) showDeleteConfirmDialog = false },
-            title = {
-                Text(
-                    text = "Delete Review",
-                    color = FilmverseOffWhite,
-                    fontWeight = FontWeight.Bold
-                )
-            },
-            text = {
-                Text(
-                    text = "Are you sure you want to delete your review?",
-                    color = FilmverseLightGray
-                )
-            },
-            confirmButton = {
-                TextButton(
-                    onClick = {
-                        showDeleteConfirmDialog = false
-                        onDelete?.invoke()
-                    },
-                    enabled = !isDeleting
-                ) {
-                    Text("Delete", color = FilmverseCrimsonRed, fontWeight = FontWeight.Bold)
-                }
-            },
-            dismissButton = {
-                TextButton(
-                    onClick = { showDeleteConfirmDialog = false },
-                    enabled = !isDeleting
-                ) {
-                    Text("Cancel", color = FilmverseLightGray)
-                }
-            },
-            containerColor = FilmverseDarkSlateGray,
-            shape = RoundedCornerShape(16.dp)
-        )
-    }
 
     ModalBottomSheet(
         onDismissRequest = { if (!isSubmitting && !isDeleting) onDismiss() },
-        containerColor = FilmverseMidnightBlack,
-        shape = RoundedCornerShape(topStart = 20.dp, topEnd = 20.dp)
+        sheetState = sheetState,
+        containerColor = FilmverseDarkSlateGray,
+        tonalElevation = 0.dp
     ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
+                .navigationBarsPadding()
                 .padding(horizontal = 24.dp)
-                .padding(bottom = 36.dp),
+                .padding(bottom = 24.dp),
             verticalArrangement = Arrangement.spacedBy(18.dp)
         ) {
             // Header Baris
@@ -486,7 +604,7 @@ fun AddReviewModal(
                 Row(verticalAlignment = Alignment.CenterVertically) {
                     if (isEdit && onDelete != null) {
                         IconButton(
-                            onClick = { showDeleteConfirmDialog = true },
+                            onClick = { onDelete.invoke() },
                             enabled = !isSubmitting && !isDeleting
                         ) {
                             Icon(
@@ -510,12 +628,19 @@ fun AddReviewModal(
                 }
             }
 
-            // 1. Selector Rating Bintang (Tanpa teks info di atasnya)
-            StarRatingInteractivePicker(
-                rating = selectedRating,
-                onRatingSelected = { selectedRating = it },
-                modifier = Modifier.fillMaxWidth()
-            )
+            // 1. Selector Rating Bintang (center tengah, komponen shared FilmverseStarRatingPicker)
+            Box(
+                modifier = Modifier.fillMaxWidth(),
+                contentAlignment = Alignment.Center
+            ) {
+                FilmverseStarRatingPicker(
+                    rating = selectedRating,
+                    onRatingChanged = {
+                        selectedRating = it
+                        onRatingChanged?.invoke(it)
+                    }
+                )
+            }
 
             // 2. Input Teks Review (Hanya aktif jika rating sudah dipilih)
             val isTextEnabled = selectedRating > 0f && !isSubmitting && !isDeleting
@@ -537,7 +662,7 @@ fun AddReviewModal(
                     )
                 },
                 colors = OutlinedTextFieldDefaults.colors(
-                    focusedBorderColor = FilmverseCrimsonRed,
+                    focusedBorderColor = FilmverseLightGray.copy(alpha = 0.5f), // Abu netral, TIDAK merah saat fokus/mengetik
                     unfocusedBorderColor = FilmverseBorder,
                     disabledBorderColor = FilmverseBorder.copy(alpha = 0.2f),
                     focusedTextColor = FilmverseOffWhite,
@@ -562,21 +687,20 @@ fun AddReviewModal(
                     .padding(vertical = 12.dp),
                 contentAlignment = Alignment.Center
             ) {
-                if (isSubmitting) {
-                    ButtonShimmerText(
-                        text = "Posting...",
-                        color = FilmverseCrimsonRed,
-                        style = MaterialTheme.typography.headlineMedium,
-                        fontWeight = FontWeight.Light,
-                        letterSpacing = 0.2.sp
-                    )
-                } else {
-                    Text(
+                Row( // DIUBAH
+                    horizontalArrangement = Arrangement.Center, // DIUBAH
+                    verticalAlignment = Alignment.CenterVertically // DIUBAH
+                ) {
+                    if (isSubmitting) { // DIUBAH
+                        ButtonLoadingSpinner() // BARU: spinner putih 16dp berputar di kiri teks
+                        Spacer(modifier = Modifier.width(8.dp)) // BARU: jarak 8dp
+                    }
+                    Text( // DIUBAH: teks statis "Post" tanpa animasi titik dan tanpa perubahan alpha
                         text = "Post",
                         style = MaterialTheme.typography.headlineMedium,
                         fontWeight = FontWeight.Light,
                         letterSpacing = 0.2.sp,
-                        color = if (canPost) FilmverseCrimsonRed else FilmverseLightGray.copy(alpha = 0.35f)
+                        color = if (canPost || isSubmitting) FilmverseCrimsonRed else FilmverseLightGray.copy(alpha = 0.35f)
                     )
                 }
             }
@@ -585,9 +709,8 @@ fun AddReviewModal(
 }
 
 /**
- * Interactive star picker supporting half stars (0.5 to 5.0)
- * Warna emas/kuning saja (StarGold) dengan variasi alpha untuk bintang belum dipilih.
- * Tanpa pilihan cepat (quick selector chips).
+ * Interactive star picker supporting half stars (0.5 to 5.0).
+ * Menggunakan shared component FilmverseStarRatingPicker.
  */
 @Composable
 fun StarRatingInteractivePicker(
@@ -595,43 +718,9 @@ fun StarRatingInteractivePicker(
     onRatingSelected: (Float) -> Unit,
     modifier: Modifier = Modifier
 ) {
-    Row(
-        horizontalArrangement = Arrangement.Center,
-        verticalAlignment = Alignment.CenterVertically,
-        modifier = modifier.fillMaxWidth()
-    ) {
-        for (i in 1..5) {
-            val fullStarThreshold = i.toFloat()
-            val halfStarThreshold = i - 0.5f
-
-            val isFull = rating >= fullStarThreshold
-            val isHalf = rating >= halfStarThreshold && !isFull
-            val isSelected = isFull || isHalf
-
-            Row(
-                modifier = Modifier
-                    .size(44.dp)
-                    .clip(CircleShape)
-                    .clickable {
-                        // Toggle: jika diklik saat ini full -> jadi half, jika half -> jadi full
-                        if (rating == fullStarThreshold) {
-                            onRatingSelected(halfStarThreshold)
-                        } else if (rating == halfStarThreshold) {
-                            onRatingSelected(fullStarThreshold)
-                        } else {
-                            onRatingSelected(fullStarThreshold)
-                        }
-                    },
-                verticalAlignment = Alignment.CenterVertically,
-                horizontalArrangement = Arrangement.Center
-            ) {
-                Text(
-                    text = if (isHalf) "½" else "★",
-                    fontSize = if (isHalf) 24.sp else 32.sp,
-                    fontWeight = FontWeight.Bold,
-                    color = if (isSelected) StarGold else StarGold.copy(alpha = 0.22f)
-                )
-            }
-        }
-    }
+    FilmverseStarRatingPicker(
+        rating = rating,
+        onRatingChanged = onRatingSelected,
+        modifier = modifier
+    )
 }

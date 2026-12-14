@@ -4,9 +4,6 @@ import androidx.compose.foundation.background
 import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.LazyColumn
 import androidx.compose.foundation.shape.RoundedCornerShape
-import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.ArrowBackIos
-import androidx.compose.material.icons.filled.*
 import androidx.compose.material3.*
 import androidx.compose.runtime.Composable
 import androidx.compose.ui.Alignment
@@ -38,20 +35,10 @@ fun PrivacyPolicyScreen(
         LazyColumn(
             modifier = Modifier.fillMaxSize()
         ) {
-            // Back Button Only
+            // Top gap (menggantikan tombol back yang dihapus, tetap diberi jarak
+            // kecil agar konten tidak menempel ke status bar)
             item {
-                IconButton(
-                    onClick = onBack,
-                    modifier = Modifier
-                        .padding(start = 16.dp, top = 56.dp, bottom = 8.dp)
-                ) {
-                    Icon(
-                        imageVector = Icons.AutoMirrored.Filled.ArrowBackIos,
-                        contentDescription = "Back",
-                        tint = FilmverseOffWhite,
-                        modifier = Modifier.size(24.dp)
-                    )
-                }
+                Spacer(modifier = Modifier.height(32.dp))
             }
 
             item {

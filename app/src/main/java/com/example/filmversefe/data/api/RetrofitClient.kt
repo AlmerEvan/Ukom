@@ -19,9 +19,12 @@ import java.util.concurrent.TimeUnit
  */
 object RetrofitClient {
 
-    // IP host PC untuk HP fisik via Wi-Fi/Hotspot (Ganti ke 10.0.2.2 jika kembali ke Emulator)
+    // Base URL memakai tunnel ngrok (meneruskan ke http://localhost:8000 di laptop).
+    // Ganti kembali ke "http://192.168.43.26:8000/api/" bila ingin memakai Wi-Fi LAN.
+    const val BASE_URL = "https://perpetual-squealer-snack.ngrok-free.dev/api/"
+
     @Volatile
-    var baseUrl: String = "http://192.168.43.26:8000/api/"
+    var baseUrl: String = BASE_URL
         set(value) {
             val normalized = if (value.endsWith("/")) value else "$value/"
             if (field != normalized) {
@@ -52,6 +55,8 @@ object RetrofitClient {
             .addInterceptor { chain ->
                 val requestBuilder = chain.request().newBuilder()
                     .addHeader("Accept", "application/json")
+                    // Lewati halaman peringatan ngrok pada domain gratis.
+                    .addHeader("ngrok-skip-browser-warning", "true")
                 tokenProvider?.invoke()?.let { token ->
                     if (token.isNotBlank()) {
                         requestBuilder.addHeader("Authorization", "Bearer $token")
@@ -62,9 +67,9 @@ object RetrofitClient {
             .addInterceptor(HttpLoggingInterceptor().apply {
                 level = HttpLoggingInterceptor.Level.HEADERS
             })
-            .connectTimeout(10, TimeUnit.SECONDS)
-            .readTimeout(10, TimeUnit.SECONDS)
-            .writeTimeout(10, TimeUnit.SECONDS)
+            .connectTimeout(15, TimeUnit.SECONDS)
+            .readTimeout(20, TimeUnit.SECONDS)
+            .writeTimeout(20, TimeUnit.SECONDS)
             .build()
     }
 
@@ -93,5 +98,17 @@ object RetrofitClient {
 
     fun getAuthApiService(): AuthApiService {
         return instance.create(AuthApiService::class.java)
+    }
+
+    fun getTicketingApiService(): TicketingApiService {
+        return instance.create(TicketingApiService::class.java)
+    }
+
+    fun getCinemaOwnerApiService(): CinemaOwnerApiService {
+        return instance.create(CinemaOwnerApiService::class.java)
+    }
+
+    fun getAccountApiService(): AccountApiService {
+        return instance.create(AccountApiService::class.java)
     }
 }

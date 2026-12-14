@@ -34,6 +34,9 @@ data class CreditPerson(
     @SerialName("id")
     val id: Int = 0,
 
+    @SerialName("person_id")
+    val personId: String? = null,
+
     @SerialName("name")
     val name: String = "",
 

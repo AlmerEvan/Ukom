@@ -20,6 +20,10 @@ object ImageLoaderUtils {
         val baseHost = RetrofitClient.baseUrl.substringBefore("/api").trimEnd('/')
 
         return when {
+            trimmed.contains("/storage/") && !trimmed.startsWith("https://") -> {
+                val pathAfterStorage = trimmed.substringAfter("/storage/")
+                "$baseHost/storage/$pathAfterStorage"
+            }
             trimmed.startsWith("http://127.0.0.1:8000") -> {
                 "$baseHost${trimmed.removePrefix("http://127.0.0.1:8000")}"
             }
@@ -28,6 +32,10 @@ object ImageLoaderUtils {
             }
             trimmed.startsWith("http://10.0.2.2:8000") && !baseHost.contains("10.0.2.2") -> {
                 "$baseHost${trimmed.removePrefix("http://10.0.2.2:8000")}"
+            }
+            // Path relatif tanpa garis miring awal (mis. "storage/uploads/posters/x.jpg")
+            trimmed.startsWith("storage/") -> {
+                "$baseHost/$trimmed"
             }
             trimmed.startsWith("/") -> {
                 "$baseHost$trimmed"
@@ -85,6 +93,39 @@ object ImageLoaderUtils {
     }
 
     /**
+     * URL thumbnail poster (WebP 300x450) bila tersedia.
+     *
+     * Hanya berlaku untuk poster lokal yang tersimpan di
+     * \`/storage/uploads/posters/\`. File thumbnail dihasilkan oleh
+     * \`php tools/gen_thumbs.php\` dan tidak mengubah file asli.
+     * Mengembalikan null bila URL tidak punya versi thumbnail,
+     * sehingga pemanggil bisa memakai poster asli sebagai cadangan.
+     */
+    fun thumbUrl(posterUrl: String?): String? {
+        val full = normalizeUrl(posterUrl) ?: return null
+        if (full.contains("/thumbs/")) return full
+        if (!full.contains("/storage/uploads/posters/")) return null
+
+        val base = full.substringBefore('?')
+        val ext = base.substringAfterLast('.', "")
+        if (ext.isEmpty()) return null
+
+        return base.removeSuffix("." + ext).replace(
+            "/storage/uploads/posters/",
+            "/storage/uploads/posters/thumbs/"
+        ) + ".webp"
+    }
+
+    /**
+     * Model gambar poster versi thumbnail (jauh lebih ringan).
+     * Kembalikan [getImageModel] bila thumbnail tidak tersedia.
+     */
+    fun getPosterThumbModel(context: Context, posterUrl: String?): Any? {
+        val thumb = thumbUrl(posterUrl)
+        return thumb ?: getImageModel(context, posterUrl)
+    }
+
+    /**
      * Model gambar untuk backdrop film (rasio 16:9).
      *
      * - URL TMDB (`/t/p/<size>/<file>`) dinormalkan ke ukuran `w1280`:
@@ -125,7 +166,12 @@ object ImageLoaderUtils {
         size: String = "w92"
     ): Any? {
         if (logoPath.isNullOrBlank()) return null
-        if (logoPath.startsWith("http")) return logoPath
+        if (logoPath.startsWith("http://") || logoPath.startsWith("https://")) return logoPath
+        if (logoPath.startsWith("/storage") || logoPath.startsWith("storage/")) {
+            val base = com.example.filmversefe.data.api.RetrofitClient.baseUrl.replace(Regex("/api/?$"), "")
+            val path = if (logoPath.startsWith("/")) logoPath else "/$logoPath"
+            return "$base$path"
+        }
         return "https://image.tmdb.org/t/p/$size$logoPath"
     }
 }

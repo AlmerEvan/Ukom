@@ -62,34 +62,15 @@ object AvailabilityMapper {
 
         // --- In Cinemas (NOW_PLAYING atau movie baru rilis) ---
         if (isNowPlayingCinema || (isMovie && isNewRelease(resolveReleaseDate(film, region), today))) {
-            val dbCinemas = providers?.flatrate.orEmpty()
-            val cinemaProviders = if (dbCinemas.isNotEmpty()) {
-                dbCinemas.map { wp ->
-                    val matchedCinema = ProviderLinks.CINEMAS.find { c ->
-                        wp.providerName.contains(c.name, ignoreCase = true) ||
-                        c.name.contains(wp.providerName, ignoreCase = true) ||
-                        wp.providerName.contains(c.id, ignoreCase = true)
-                    }
-                    AvailabilityProvider(
-                        key = matchedCinema?.id ?: wp.providerId.toString(),
-                        name = wp.providerName,
-                        logoPath = wp.logoPath,
-                        tmdbProviderId = wp.providerId,
-                        isCinema = true,
-                        region = regionName
-                    )
-                }
-            } else {
-                ProviderLinks.CINEMAS.map { cinema ->
-                    AvailabilityProvider(
-                        key = cinema.id,
-                        name = cinema.name,
-                        logoPath = null,
-                        tmdbProviderId = 0,
-                        isCinema = true,
-                        region = regionName
-                    )
-                }
+            val cinemaProviders = ProviderLinks.CINEMAS.map { cinema ->
+                AvailabilityProvider(
+                    key = cinema.id,
+                    name = cinema.name,
+                    logoPath = cinema.logoUrl,
+                    tmdbProviderId = 0,
+                    isCinema = true,
+                    region = regionName
+                )
             }
             if (cinemaProviders.isNotEmpty()) {
                 sections += AvailabilitySection(
@@ -119,7 +100,16 @@ object AvailabilityMapper {
     ) {
         if (providers.isEmpty()) return
 
-        val mapped = providers
+        // Section Stream, Rent, Buy khusus layanan streaming; jaringan bioskop (XXI, CGV, dll) tidak boleh masuk
+        val streamOnlyProviders = if (type == AvailabilityType.STREAM || type == AvailabilityType.RENT || type == AvailabilityType.BUY) {
+            providers.filter { p -> ProviderLinks.findCinema(null, p.providerName) == null }
+        } else {
+            providers
+        }
+
+        if (streamOnlyProviders.isEmpty()) return
+
+        val mapped = streamOnlyProviders
             .sortedBy { it.displayPriority }
             .map { provider ->
                 AvailabilityProvider(

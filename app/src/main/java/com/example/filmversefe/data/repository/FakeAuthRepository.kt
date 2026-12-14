@@ -25,6 +25,8 @@ class FakeAuthRepository(context: Context) : AuthRepository {
 
     private val appContext: Context = context.applicationContext
 
+    override val requiresCaptcha: Boolean = false
+
     /** Penyimpanan status login (sudah dipakai project ini). */
     private val userPreferences = UserPreferences(appContext)
 
@@ -34,7 +36,7 @@ class FakeAuthRepository(context: Context) : AuthRepository {
         Context.MODE_PRIVATE
     )
 
-    override suspend fun loginWithEmail(email: String): AuthResult {
+    override suspend fun loginWithEmail(email: String, password: String?, captchaToken: String): AuthResult {
         delay(SIMULATED_DELAY_MS)
         val normalized = normalizeEmail(email)
 
@@ -48,7 +50,12 @@ class FakeAuthRepository(context: Context) : AuthRepository {
         return AuthResult.Success(user)
     }
 
-    override suspend fun registerWithOtp(name: String, email: String): AuthResult {
+    override suspend fun registerWithOtp(
+        name: String,
+        email: String,
+        password: String?,
+        captchaToken: String
+    ): AuthResult {
         delay(SIMULATED_DELAY_MS)
         val normalized = normalizeEmail(email)
 
@@ -64,7 +71,7 @@ class FakeAuthRepository(context: Context) : AuthRepository {
         )
     }
 
-    override suspend fun verifyOtp(email: String, code: String, name: String?): AuthResult {
+    override suspend fun verifyOtp(email: String, code: String, name: String?, password: String?): AuthResult {
         delay(SIMULATED_DELAY_MS)
         val normalized = normalizeEmail(email)
 
@@ -97,7 +104,7 @@ class FakeAuthRepository(context: Context) : AuthRepository {
         return AuthResult.Success(user)
     }
 
-    override suspend fun resendOtp(email: String): AuthResult {
+    override suspend fun resendOtp(email: String, captchaToken: String): AuthResult {
         delay(SIMULATED_DELAY_MS)
         val normalized = normalizeEmail(email)
 
@@ -106,6 +113,67 @@ class FakeAuthRepository(context: Context) : AuthRepository {
             email = normalized,
             message = "A new OTP code has been sent to $normalized"
         )
+    }
+
+    override suspend fun requestPasswordReset(email: String): PasswordResetResult {
+        delay(SIMULATED_DELAY_MS)
+        val normalized = normalizeEmail(email)
+        return PasswordResetResult.OtpSent(
+            email = normalized,
+            message = "A verification code has been sent to $normalized"
+        )
+    }
+
+    override suspend fun verifyPasswordResetOtp(email: String, code: String): PasswordResetResult {
+        delay(SIMULATED_DELAY_MS)
+        return if (code.trim().length == 6) {
+            PasswordResetResult.Verified(
+                resetToken = "demo_reset_token",
+                message = "Code verified. Create your new password."
+            )
+        } else {
+            PasswordResetResult.Failure("Enter the 6-digit code from your email.")
+        }
+    }
+
+    override suspend fun resetPassword(
+        email: String,
+        resetToken: String,
+        newPassword: String
+    ): PasswordResetResult {
+        delay(SIMULATED_DELAY_MS)
+        return PasswordResetResult.Completed("Password updated. Please sign in with your new password.")
+    }
+
+    override suspend fun registerCinemaOwner(request: com.example.filmversefe.data.api.RegisterCinemaOwnerRequest): AuthResult {
+        delay(SIMULATED_DELAY_MS)
+        val user = AuthUser(
+            id = "user_${request.email.hashCode().toUInt().toString(16)}",
+            name = request.name,
+            email = request.email,
+            role = "cinema_owner",
+            isActive = false,
+            applicationStatus = "pending",
+            cinemaName = request.cinemaName
+        )
+        userPreferences.login(
+            id = user.id,
+            username = user.name,
+            email = user.email,
+            token = "dummy_token_${user.id}",
+            role = "cinema_owner",
+            isActive = false,
+            applicationStatus = "pending",
+            cinemaName = request.cinemaName,
+            accountStatus = "pending_approval"
+        )
+        return AuthResult.Success(user)
+    }
+
+    override suspend fun checkApplicationStatus(): AuthResult {
+        delay(SIMULATED_DELAY_MS)
+        val user = currentUser() ?: return AuthResult.Failure("Session not found")
+        return AuthResult.Success(user)
     }
 
     override fun isEmailRegistered(email: String): Boolean {

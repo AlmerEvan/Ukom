@@ -67,6 +67,12 @@ data class Film(
     @SerialName("is_watchlist")
     val isWatchlist: Boolean = false,
 
+    @SerialName("is_watched")
+    val isWatched: Boolean = false,
+
+    @SerialName("user_rating")
+    val userRating: Float = 0f,
+
     @SerialName("is_reminded")
     val isReminded: Boolean = false,
 
@@ -98,6 +104,12 @@ data class Film(
 
     @SerialName("studio")
     val studio: String? = null,
+
+    @SerialName("country")
+    val country: String? = null,
+
+    @SerialName("added_at")
+    val addedAt: String? = null,
     
     // Director & Cast
     @SerialName("director")
@@ -142,5 +154,11 @@ data class Film(
 
     /** Jaringan -{@code streaming} untuk film series */
     @SerialName("networks")
-    val networks: List<Network> = emptyList()
+    val networks: List<Network> = emptyList(),
+
+    @SerialName("related_films")
+    val relatedFilms: List<Film> = emptyList(),
+
+    @SerialName("similar_films")
+    val similarFilms: List<Film> = emptyList()
 )

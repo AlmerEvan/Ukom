@@ -220,3 +220,25 @@ val FilmverseTypography = Typography(
 
 // Alias untuk memudahkan penggunaan
 val Typography = FilmverseTypography
+
+val AppGoogleFontProvider = androidx.compose.ui.text.googlefonts.GoogleFont.Provider(
+    providerAuthority = "com.google.android.gms.fonts",
+    providerPackage   = "com.google.android.gms",
+    certificates      = com.example.filmversefe.R.array.com_google_android_gms_fonts_certs
+)
+
+val PlusJakartaSans = FontFamily(
+    androidx.compose.ui.text.googlefonts.Font(googleFont = androidx.compose.ui.text.googlefonts.GoogleFont("Plus Jakarta Sans"), fontProvider = AppGoogleFontProvider, weight = FontWeight.Light),
+    androidx.compose.ui.text.googlefonts.Font(googleFont = androidx.compose.ui.text.googlefonts.GoogleFont("Plus Jakarta Sans"), fontProvider = AppGoogleFontProvider, weight = FontWeight.Normal),
+    androidx.compose.ui.text.googlefonts.Font(googleFont = androidx.compose.ui.text.googlefonts.GoogleFont("Plus Jakarta Sans"), fontProvider = AppGoogleFontProvider, weight = FontWeight.Medium),
+    androidx.compose.ui.text.googlefonts.Font(googleFont = androidx.compose.ui.text.googlefonts.GoogleFont("Plus Jakarta Sans"), fontProvider = AppGoogleFontProvider, weight = FontWeight.SemiBold),
+    androidx.compose.ui.text.googlefonts.Font(googleFont = androidx.compose.ui.text.googlefonts.GoogleFont("Plus Jakarta Sans"), fontProvider = AppGoogleFontProvider, weight = FontWeight.Bold),
+    androidx.compose.ui.text.googlefonts.Font(googleFont = androidx.compose.ui.text.googlefonts.GoogleFont("Plus Jakarta Sans"), fontProvider = AppGoogleFontProvider, weight = FontWeight.ExtraBold)
+)
+
+val InterFontFamily = FontFamily(
+    androidx.compose.ui.text.googlefonts.Font(googleFont = androidx.compose.ui.text.googlefonts.GoogleFont("Inter"), fontProvider = AppGoogleFontProvider, weight = FontWeight.Normal),
+    androidx.compose.ui.text.googlefonts.Font(googleFont = androidx.compose.ui.text.googlefonts.GoogleFont("Inter"), fontProvider = AppGoogleFontProvider, weight = FontWeight.Medium),
+    androidx.compose.ui.text.googlefonts.Font(googleFont = androidx.compose.ui.text.googlefonts.GoogleFont("Inter"), fontProvider = AppGoogleFontProvider, weight = FontWeight.SemiBold),
+    androidx.compose.ui.text.googlefonts.Font(googleFont = androidx.compose.ui.text.googlefonts.GoogleFont("Inter"), fontProvider = AppGoogleFontProvider, weight = FontWeight.Bold)
+)

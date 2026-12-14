@@ -31,7 +31,8 @@ import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
 import com.example.filmversefe.data.api.RetrofitClient
 import com.example.filmversefe.data.local.UserPreferences
-import com.example.filmversefe.ui.components.ButtonShimmerText
+import com.example.filmversefe.ui.utils.Validators
+import com.example.filmversefe.ui.components.ButtonLoadingSpinner // BARU
 import com.example.filmversefe.ui.theme.*
 import kotlinx.coroutines.Dispatchers
 import kotlinx.coroutines.launch
@@ -54,7 +55,7 @@ fun EditProfileScreen(
         userPrefs.bio.let { if (it == "None") "" else it }
     ) }
     var selectedTheme by remember { mutableStateOf("English") }
-    var isPublicProfile by remember { mutableStateOf(true) }
+    var isPublicProfile by remember { mutableStateOf(userPrefs.isProfilePublic) }
     var profileImageUri by remember { mutableStateOf<Uri?>(null) }
     // Existing remote avatar URL (from prefs), cleared if user picks new photo
     var existingAvatarUrl by remember { mutableStateOf(userPrefs.avatarUrl) }
@@ -202,10 +203,11 @@ fun EditProfileScreen(
             ) {
                 Text(
                     text = "Full Name",
+                    fontFamily = PlusJakartaSans,
                     fontSize = 11.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = FilmverseOffWhite.copy(alpha = 0.4f),
-                    letterSpacing = 0.5.sp
+                    fontWeight = FontWeight.Bold,
+                    color = FilmverseLightGray,
+                    letterSpacing = 1.1.sp
                 )
                 TextField(
                     value = username,
@@ -235,47 +237,6 @@ fun EditProfileScreen(
                 )
             }
             
-            // Bio
-            Column(
-                verticalArrangement = Arrangement.spacedBy(8.dp)
-            ) {
-                Text(
-                    text = "Bio",
-                    fontSize = 11.sp,
-                    fontWeight = FontWeight.SemiBold,
-                    color = FilmverseOffWhite.copy(alpha = 0.4f),
-                    letterSpacing = 0.5.sp
-                )
-                TextField(
-                    value = bio,
-                    onValueChange = { bio = it },
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .height(100.dp),
-                    textStyle = LocalTextStyle.current.copy(
-                        fontSize = 14.sp,
-                        fontWeight = FontWeight.Light,
-                        color = FilmverseOffWhite.copy(alpha = 0.7f),
-                        lineHeight = 22.sp
-                    ),
-                    colors = TextFieldDefaults.colors(
-                        focusedContainerColor = Color.Transparent,
-                        unfocusedContainerColor = Color.Transparent,
-                        disabledContainerColor = Color.Transparent,
-                        focusedIndicatorColor = FilmverseOffWhite.copy(alpha = 0.3f),
-                        unfocusedIndicatorColor = FilmverseOffWhite.copy(alpha = 0.1f),
-                        cursorColor = FilmverseOffWhite
-                    ),
-                    placeholder = {
-                        Text(
-                            text = "Tell us about your cinematic taste...",
-                            color = FilmverseOffWhite.copy(alpha = 0.3f)
-                        )
-                    },
-                    maxLines = 4
-                )
-            }
-            
             // Language and Profile Visibility Row
             Row(
                 modifier = Modifier.fillMaxWidth(),
@@ -288,10 +249,11 @@ fun EditProfileScreen(
                 ) {
                     Text(
                         text = "Language",
+                        fontFamily = PlusJakartaSans,
                         fontSize = 11.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = FilmverseOffWhite.copy(alpha = 0.4f),
-                        letterSpacing = 0.5.sp
+                        fontWeight = FontWeight.Bold,
+                        color = FilmverseLightGray,
+                        letterSpacing = 1.1.sp
                     )
                     Box(
                         modifier = Modifier.fillMaxWidth()
@@ -334,10 +296,11 @@ fun EditProfileScreen(
                 ) {
                     Text(
                         text = "Visibility",
+                        fontFamily = PlusJakartaSans,
                         fontSize = 11.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = FilmverseOffWhite.copy(alpha = 0.4f),
-                        letterSpacing = 0.5.sp
+                        fontWeight = FontWeight.Bold,
+                        color = FilmverseLightGray,
+                        letterSpacing = 1.1.sp
                     )
                     Row(
                         modifier = Modifier
@@ -347,7 +310,7 @@ fun EditProfileScreen(
                         verticalAlignment = Alignment.CenterVertically
                     ) {
                         Text(
-                            text = "Public",
+                            text = if (isPublicProfile) "Public" else "Private",
                             fontSize = 14.sp,
                             fontWeight = FontWeight.Light,
                             color = FilmverseOffWhite
@@ -369,11 +332,23 @@ fun EditProfileScreen(
         
         Spacer(modifier = Modifier.height(32.dp))
 
-        // Save Button (desain minimalis tanpa border, sama seperti tombol logout di Profile)
+        // Save Button
         Row(
             modifier = Modifier
                 .fillMaxWidth()
                 .clickable(enabled = !isSaving) {
+                    // Nama hanya boleh huruf dan spasi; bila tidak, simpan dibatalkan
+                    // dan alasannya dijelaskan lewat toast.
+                    val nameProblem = Validators.nameProblem(username)
+                    if (nameProblem != null) {
+                        Toast.makeText(
+                            context,
+                            "Cannot continue: $nameProblem",
+                            Toast.LENGTH_SHORT
+                        ).show()
+                        return@clickable
+                    }
+
                     isSaving = true
                     val trimmedName = username.trim().ifBlank { userPrefs.username ?: "FilmVerse User" }
                     val trimmedBio = bio.trim().ifBlank { "None" }
@@ -381,11 +356,14 @@ fun EditProfileScreen(
                     // Immediate local update so UI transitions with latest state
                     userPrefs.username = trimmedName
                     userPrefs.bio = trimmedBio
+                    userPrefs.profileVisibility = if (isPublicProfile) "public" else "private"
 
                     scope.launch {
                         try {
                             val nameBody = trimmedName.toRequestBody("text/plain".toMediaTypeOrNull())
                             val bioBody = trimmedBio.toRequestBody("text/plain".toMediaTypeOrNull())
+                            val visibilityBody = (if (isPublicProfile) "public" else "private")
+                                .toRequestBody("text/plain".toMediaTypeOrNull())
 
                             val avatarPart = profileImageUri?.let { uri ->
                                 withContext(Dispatchers.IO) {
@@ -403,7 +381,8 @@ fun EditProfileScreen(
                                 RetrofitClient.getAuthApiService().updateProfile(
                                     name = nameBody,
                                     bio = bioBody,
-                                    avatar = avatarPart
+                                    avatar = avatarPart,
+                                    visibility = visibilityBody
                                 )
                             }
 
@@ -414,9 +393,9 @@ fun EditProfileScreen(
                                 if (!userDto.avatarUrl.isNullOrBlank()) {
                                     userPrefs.avatarUrl = userDto.avatarUrl
                                 }
-                                Toast.makeText(context, "Profil berhasil disimpan", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, "Profile saved", Toast.LENGTH_SHORT).show()
                             } else {
-                                Toast.makeText(context, response.message ?: "Profil disimpan secara lokal", Toast.LENGTH_SHORT).show()
+                                Toast.makeText(context, response.message ?: "Profile saved locally", Toast.LENGTH_SHORT).show()
                             }
                         } catch (e: Exception) {
                             // On network error, local prefs are already kept
@@ -428,31 +407,22 @@ fun EditProfileScreen(
                         }
                     }
                 }
-                .padding(horizontal = 24.dp, vertical = 16.dp),
+                .clip(RoundedCornerShape(8.dp))
+                .padding(vertical = 12.dp),
             horizontalArrangement = Arrangement.Center,
             verticalAlignment = Alignment.CenterVertically
         ) {
             if (isSaving) {
-                ButtonShimmerText(
-                    text = "Saving Changes...",
-                    color = FilmverseOffWhite
-                )
-            } else {
-                Icon(
-                    imageVector = Icons.Default.Check,
-                    contentDescription = "Save Changes",
-                    tint = FilmverseOffWhite.copy(alpha = 0.4f),
-                    modifier = Modifier.size(18.dp)
-                )
+                ButtonLoadingSpinner()
                 Spacer(modifier = Modifier.width(8.dp))
-                Text(
-                    text = "Save Changes",
-                    fontSize = 14.sp,
-                    fontWeight = FontWeight.Light,
-                    color = FilmverseOffWhite,
-                    letterSpacing = 0.5.sp
-                )
             }
+            Text(
+                text = "Save Changes",
+                fontSize = 22.sp,
+                fontWeight = FontWeight.Light,
+                color = FilmverseCrimsonRed,
+                letterSpacing = 0.2.sp
+            )
         }
 
         Spacer(modifier = Modifier.height(60.dp))

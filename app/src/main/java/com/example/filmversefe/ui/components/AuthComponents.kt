@@ -18,13 +18,23 @@ import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.text.BasicTextField
 import androidx.compose.foundation.text.KeyboardActions
 import androidx.compose.foundation.text.KeyboardOptions
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.filled.Cancel
+import androidx.compose.material.icons.filled.CheckCircle
+import androidx.compose.material.icons.filled.Visibility
+import androidx.compose.material.icons.filled.VisibilityOff
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
 import androidx.compose.material3.Icon
+import androidx.compose.material3.IconButton
 import androidx.compose.material3.LocalTextStyle
 import androidx.compose.material3.OutlinedButton
 import androidx.compose.material3.Text
 import androidx.compose.runtime.Composable
+import androidx.compose.runtime.getValue
+import androidx.compose.runtime.mutableStateOf
+import androidx.compose.runtime.remember
+import androidx.compose.runtime.setValue
 import androidx.compose.ui.Alignment
 import androidx.compose.ui.Modifier
 import androidx.compose.ui.graphics.Color
@@ -33,6 +43,8 @@ import androidx.compose.ui.res.painterResource
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.text.input.ImeAction
 import androidx.compose.ui.text.input.KeyboardType
+import androidx.compose.ui.text.input.PasswordVisualTransformation
+import androidx.compose.ui.text.input.VisualTransformation
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import com.example.filmversefe.R
@@ -50,6 +62,44 @@ import com.example.filmversefe.ui.theme.FilmverseOffWhite
 /**
  * Input teks dengan label, ikon, dan placeholder.
  */
+/**
+ * Status validasi sebuah field form.
+ *
+ * - [None] : field masih kosong, belum ada tanda apa pun.
+ * - [Valid] : isi field sudah sesuai aturan (tanda centang hijau).
+ * - [Invalid] : isi field belum sesuai aturan (tanda silang merah).
+ */
+enum class FieldStatus { None, Valid, Invalid }
+
+/**
+ * Menentukan status field dari isinya dan hasil validasi.
+ */
+fun statusOf(value: String, isValid: Boolean): FieldStatus = when {
+    value.isBlank() -> FieldStatus.None
+    isValid -> FieldStatus.Valid
+    else -> FieldStatus.Invalid
+}
+
+/** Ikon tanda di dalam kotak form: centang hijau atau silang merah. */
+@Composable
+fun FieldStatusIcon(status: FieldStatus, modifier: Modifier = Modifier) {
+    when (status) {
+        FieldStatus.None -> Unit
+        FieldStatus.Valid -> Icon(
+            imageVector = Icons.Filled.CheckCircle,
+            contentDescription = "Valid",
+            tint = Color(0xFF4ADE80),
+            modifier = modifier.size(18.dp)
+        )
+        FieldStatus.Invalid -> Icon(
+            imageVector = Icons.Filled.Cancel,
+            contentDescription = "Not valid yet",
+            tint = Color(0xFFFF6B6B),
+            modifier = modifier.size(18.dp)
+        )
+    }
+}
+
 @Composable
 fun AuthTextField(
     value: String,
@@ -61,8 +111,12 @@ fun AuthTextField(
     keyboardType: KeyboardType = KeyboardType.Text,
     imeAction: ImeAction = ImeAction.Next,
     onImeAction: () -> Unit = {},
-    isError: Boolean = false
+    isError: Boolean = false,
+    status: FieldStatus = FieldStatus.None
 ) {
+    var passwordVisible by remember { mutableStateOf(false) }
+    val isPassword = keyboardType == KeyboardType.Password
+
     Column(modifier = modifier.fillMaxWidth()) {
         Text(
             text = label,
@@ -86,7 +140,10 @@ fun AuthTextField(
                 .padding(horizontal = 16.dp),
             contentAlignment = Alignment.CenterStart
         ) {
-            Row(verticalAlignment = Alignment.CenterVertically) {
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
                 Icon(
                     imageVector = icon,
                     contentDescription = label,
@@ -111,8 +168,13 @@ fun AuthTextField(
                         onNext = { onImeAction() },
                         onDone = { onImeAction() }
                     ),
+                    visualTransformation = if (isPassword && !passwordVisible) {
+                        PasswordVisualTransformation()
+                    } else {
+                        VisualTransformation.None
+                    },
                     singleLine = true,
-                    modifier = Modifier.fillMaxWidth(),
+                    modifier = Modifier.weight(1f),
                     decorationBox = { innerTextField ->
                         if (value.isEmpty()) {
                             Text(
@@ -124,6 +186,25 @@ fun AuthTextField(
                         innerTextField()
                     }
                 )
+
+                if (status != FieldStatus.None) {
+                    Spacer(modifier = Modifier.width(8.dp))
+                    FieldStatusIcon(status = status)
+                }
+
+                if (isPassword) {
+                    IconButton(
+                        onClick = { passwordVisible = !passwordVisible },
+                        modifier = Modifier.size(24.dp)
+                    ) {
+                        Icon(
+                            imageVector = if (passwordVisible) Icons.Default.Visibility else Icons.Default.VisibilityOff,
+                            contentDescription = if (passwordVisible) "Hide password" else "Show password",
+                            tint = Color(0x66FFFFFF),
+                            modifier = Modifier.size(20.dp)
+                        )
+                    }
+                }
             }
         }
     }
@@ -135,7 +216,7 @@ fun AuthTextField(
 @Composable
 fun AuthDivider(
     modifier: Modifier = Modifier,
-    text: String = "atau"
+    text: String = "or"
 ) {
     Row(
         modifier = modifier.fillMaxWidth(),
@@ -178,24 +259,26 @@ fun AuthPrimaryButton(
         enabled = enabled && !isLoading,
         modifier = modifier
             .fillMaxWidth()
-            .height(56.dp),
+            .height(48.dp),
         shape = RoundedCornerShape(16.dp),
         colors = ButtonDefaults.buttonColors(
-            containerColor = FilmverseCrimsonRed,
+            containerColor = Color(0xFFE50914),
             contentColor = Color.White,
-            disabledContainerColor = FilmverseCrimsonRed,
+            disabledContainerColor = Color(0xFFE50914),
             disabledContentColor = Color.White
         )
     ) {
-        if (isLoading) {
-            ButtonShimmerText(
-                text = "Please wait...",
-                color = Color.White
-            )
-        } else {
-            Text(
+        Row( // DIUBAH
+            horizontalArrangement = Arrangement.Center, // DIUBAH
+            verticalAlignment = Alignment.CenterVertically // DIUBAH
+        ) {
+            if (isLoading) { // DIUBAH
+                ButtonLoadingSpinner() // BARU: spinner putih 16dp berputar di kiri teks
+                Spacer(modifier = Modifier.width(8.dp)) // BARU: jarak 8dp antara spinner dan teks
+            }
+            Text( // DIUBAH: teks statis tanpa animasi titik-titik dan warna tidak berubah
                 text = text,
-                fontSize = 15.sp,
+                fontSize = 15.5.sp,
                 fontWeight = FontWeight.Bold,
                 color = Color.White
             )
@@ -232,21 +315,24 @@ fun GoogleSignInButton(
         ),
         border = BorderStroke(1.dp, FilmverseOffWhite.copy(alpha = 0.2f))
     ) {
-        if (isLoading) {
-            ButtonShimmerText(
-                text = "Connecting...",
-                color = FilmverseOffWhite
-            )
-        } else {
-            Icon(
-                painter = painterResource(id = R.drawable.ic_google),
-                contentDescription = "Google",
-                // Color.Unspecified = jangan tint, biarkan warna asli ikon
-                tint = Color.Unspecified,
-                modifier = Modifier.size(20.dp)
-            )
-            Spacer(modifier = Modifier.width(10.dp))
-            Text(
+        Row( // DIUBAH
+            horizontalArrangement = Arrangement.Center, // DIUBAH
+            verticalAlignment = Alignment.CenterVertically // DIUBAH
+        ) {
+            if (isLoading) { // DIUBAH
+                ButtonLoadingSpinner() // BARU: spinner putih 16dp berputar di kiri teks
+                Spacer(modifier = Modifier.width(8.dp)) // BARU: jarak 8dp antara spinner dan teks
+            } else {
+                Icon(
+                    painter = painterResource(id = R.drawable.ic_google),
+                    contentDescription = "Google",
+                    // Color.Unspecified = jangan tint, biarkan warna asli ikon
+                    tint = Color.Unspecified,
+                    modifier = Modifier.size(20.dp)
+                )
+                Spacer(modifier = Modifier.width(10.dp))
+            }
+            Text( // DIUBAH: teks statis label normal tanpa animasi "Connecting..."
                 text = text,
                 fontSize = 14.sp,
                 fontWeight = FontWeight.SemiBold,

@@ -42,13 +42,13 @@ class FavoriteViewModel(
     /**
      * Load film favorit
      */
-    fun loadFavorites() {
+    fun loadFavorites(userId: String? = null) {
         viewModelScope.launch {
             isLoading = true
             errorMessage = null
 
             try {
-                favoriteFilms = repository.fetchFavoriteFilms()
+                favoriteFilms = repository.fetchFavoriteFilms(userId)
             } catch (e: Exception) {
                 errorMessage = "Failed to load favorites: ${e.message}"
                 favoriteFilms = emptyList()
@@ -61,7 +61,7 @@ class FavoriteViewModel(
     /**
      * Retry loading favorites
      */
-    fun retryLoadFavorites() {
-        loadFavorites()
+    fun retryLoadFavorites(userId: String? = null) {
+        loadFavorites(userId)
     }
 }

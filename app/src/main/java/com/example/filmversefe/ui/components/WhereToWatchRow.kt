@@ -38,6 +38,7 @@ import androidx.compose.ui.unit.Dp
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
 import coil.compose.AsyncImage
+import com.example.filmversefe.data.config.ProviderLinks
 import com.example.filmversefe.data.model.AvailabilityProvider
 import com.example.filmversefe.data.model.FilmAvailability
 import com.example.filmversefe.ui.theme.FilmverseBorder
@@ -121,31 +122,54 @@ fun ProviderLogo(
     size: Dp,
     modifier: Modifier = Modifier
 ) {
-    val shape = RoundedCornerShape(size / 3)
-    val logoModel = ImageLoaderUtils.getProviderLogoModel(provider.logoPath)
-    var isError by remember(provider.logoPath) { mutableStateOf(false) }
+    ProviderLogo(
+        name = provider.name,
+        logoPath = provider.logoPath,
+        size = size,
+        modifier = modifier,
+        providerId = if (provider.tmdbProviderId > 0) provider.tmdbProviderId else null
+    )
+}
 
+@Composable
+fun ProviderLogo(
+    name: String,
+    logoPath: String?,
+    size: Dp,
+    modifier: Modifier = Modifier,
+    providerId: Int? = null
+) {
+    // 1. Prioritaskan kecocokan nama (termasuk bioskop XXI, CGV, Cinépolis, atau layanan streaming)
+    val localUrl = ProviderLinks.localLogoForName(name)
+        ?: (if (providerId != null) ProviderLinks.localLogoForId(providerId) else null)
+
+    val resolvedUrl: String? = localUrl ?: logoPath
+    val logoModel = ImageLoaderUtils.getProviderLogoModel(resolvedUrl)
+    val fallbackModel = if (resolvedUrl != logoPath && !logoPath.isNullOrBlank()) {
+        ImageLoaderUtils.getProviderLogoModel(logoPath)
+    } else null
+
+    var isError by remember(resolvedUrl) { mutableStateOf(false) }
+
+    // Tanpa border atau chip background sesuai instruksi desain
     Box(
-        modifier = modifier
-            .size(size)
-            .clip(shape)
-            .background(FilmverseDarkSlateGray)
-            .border(1.dp, FilmverseBorder.copy(alpha = 0.6f), shape),
+        modifier = modifier.size(size),
         contentAlignment = Alignment.Center
     ) {
-        if (logoModel != null && !isError) {
+        val displayModel = if (isError) fallbackModel else logoModel
+        if (displayModel != null) {
             AsyncImage(
-                model = logoModel,
-                contentDescription = provider.name,
+                model = displayModel,
+                contentDescription = name,
                 contentScale = ContentScale.Fit,
-                onError = { isError = true },
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(2.dp)
+                onError = {
+                    if (!isError) isError = true
+                },
+                modifier = Modifier.fillMaxSize()
             )
         } else {
             Text(
-                text = provider.name.take(1).uppercase(),
+                text = name.take(1).uppercase(),
                 fontSize = (size.value / 2.2f).sp,
                 fontWeight = FontWeight.Bold,
                 color = FilmverseOffWhite.copy(alpha = 0.8f)
@@ -180,4 +204,79 @@ fun ProviderLogoSkeleton(
             .clip(RoundedCornerShape(size / 3))
             .background(Color.White.copy(alpha = alpha * 0.2f))
     )
+}
+
+/**
+ * Baris "Buy Tickets" pada detail screen untuk film NOW_PLAYING.
+ *
+ * Desain identik [WhereToWatchRow] dengan 3 logo jaringan bioskop di dekat ikon >.
+ * Menggunakan BottomSheet untuk memilih jaringan bioskop.
+ */
+@Composable
+fun BuyTicketsRow(
+    providers: List<AvailabilityProvider> = emptyList(),
+    isLoading: Boolean = false,
+    onClick: () -> Unit,
+    modifier: Modifier = Modifier
+) {
+    val displayProviders = if (providers.any { it.isCinema }) {
+        providers.filter { it.isCinema }.take(3)
+    } else {
+        ProviderLinks.CINEMAS.take(3).map { cinema ->
+            AvailabilityProvider(
+                key = cinema.id,
+                name = cinema.name,
+                logoPath = cinema.logoUrl,
+                isCinema = true
+            )
+        }
+    }
+
+    Column(modifier = modifier.fillMaxWidth()) {
+        HorizontalDivider(
+            color = FilmverseBorder.copy(alpha = 0.5f),
+            thickness = 0.5.dp
+        )
+
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(onClick = onClick)
+                .heightIn(min = 56.dp)
+                .padding(horizontal = 24.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = "Buy Tickets",
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = FilmverseOffWhite,
+                modifier = Modifier.weight(1f)
+            )
+
+            if (isLoading) {
+                ProviderLogoSkeleton()
+            } else {
+                displayProviders.forEach { provider ->
+                    ProviderLogo(
+                        provider = provider,
+                        size = 28.dp,
+                        modifier = Modifier.padding(start = 6.dp)
+                    )
+                }
+            }
+
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                contentDescription = "Buy tickets",
+                tint = FilmverseLightGray,
+                modifier = Modifier.size(22.dp)
+            )
+        }
+
+        HorizontalDivider(
+            color = FilmverseBorder.copy(alpha = 0.5f),
+            thickness = 0.5.dp
+        )
+    }
 }

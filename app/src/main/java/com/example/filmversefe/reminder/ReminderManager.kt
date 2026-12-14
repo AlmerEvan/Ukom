@@ -158,7 +158,7 @@ object ReminderManager {
         )
 
         val notification = NotificationCompat.Builder(context, CHANNEL_ID)
-            .setSmallIcon(R.drawable.logo_filmverse)
+            .setSmallIcon(R.mipmap.ic_launcher)
             .setContentTitle("Film Released Today: $title")
             .setContentText("$title is now in cinemas. Check showtimes and watch now!")
             .setStyle(

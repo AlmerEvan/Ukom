@@ -37,6 +37,9 @@ class AuthViewModel(
     private val repository: AuthRepository
 ) : ViewModel() {
 
+    val requiresCaptcha: Boolean
+        get() = repository.requiresCaptcha
+
     // ========== STATE ==========
 
     /** Loading state saat memanggil repository. */
@@ -53,6 +56,10 @@ class AuthViewModel(
 
     /** Nama pengguna bila alur yang aktif adalah registrasi. */
     var pendingName by mutableStateOf<String?>(null)
+        private set
+
+    /** Password sementara untuk alur registrasi OTP. */
+    var pendingPassword by mutableStateOf<String?>(null)
         private set
 
     /**
@@ -79,15 +86,24 @@ class AuthViewModel(
     // ========== ACTIONS ==========
 
     /**
-     * Login memakai email (tanpa OTP).
+     * Login memakai email dan password.
      *
-     * Sesi langsung dibuat setelah email tervalidasi.
+     * Bila password benar tetapi perangkat belum dikenal (atau sudah lama
+     * tidak dipakai), server meminta kode OTP dan aplikasi membuka halaman
+     * verifikasi ([otpRequested]).
      */
-    fun loginWithEmail(email: String) {
+    fun loginWithEmail(email: String, password: String? = null, captchaToken: String) {
         launchRequest {
-            when (val result = repository.loginWithEmail(email)) {
+            when (val result = repository.loginWithEmail(email, password, captchaToken)) {
                 is AuthResult.Success -> {
                     signedIn = true
+                }
+                is AuthResult.OtpRequired -> {
+                    pendingEmail = result.email
+                    pendingName = null
+                    pendingPassword = null
+                    successMessage = result.message
+                    otpRequested = true
                 }
                 is AuthResult.OtpSent -> {
                     successMessage = result.message
@@ -100,11 +116,17 @@ class AuthViewModel(
     }
 
     /**
-     * Minta OTP untuk proses registrasi (nama + email).
+     * Minta OTP untuk proses registrasi (nama + email + password).
      */
-    fun requestRegisterOtp(name: String, email: String) {
+    fun requestRegisterOtp(name: String, email: String, password: String? = null, captchaToken: String) {
+        pendingPassword = password?.trim()?.takeIf { it.isNotEmpty() }
         launchRequest {
-            when (val result = repository.registerWithOtp(name, email)) {
+            when (val result = repository.registerWithOtp(name, email, password, captchaToken)) {
+                is AuthResult.OtpRequired -> {
+                    pendingEmail = result.email
+                    successMessage = result.message
+                    otpRequested = true
+                }
                 is AuthResult.OtpSent -> {
                     pendingEmail = result.email
                     pendingName = name.trim().takeIf { it.isNotEmpty() }
@@ -127,11 +149,16 @@ class AuthViewModel(
      * @param code Kode OTP 6 digit yang dimasukkan user
      * @param email Email tujuan OTP
      * @param name Nama pengguna (hanya untuk alur registrasi)
+     * @param password Password akun baru
      */
-    fun verifyOtp(code: String, email: String, name: String?) {
+    fun verifyOtp(code: String, email: String, name: String?, password: String? = pendingPassword) {
         launchRequest {
-            when (val result = repository.verifyOtp(email, code, name)) {
+            when (val result = repository.verifyOtp(email, code, name, password ?: pendingPassword)) {
+                is AuthResult.OtpRequired -> {
+                    errorMessage = result.message
+                }
                 is AuthResult.Success -> {
+                    pendingPassword = null
                     signedIn = true
                 }
                 is AuthResult.OtpSent -> {
@@ -147,9 +174,14 @@ class AuthViewModel(
     /**
      * Kirim ulang kode OTP.
      */
-    fun resendOtp(email: String) {
+    fun resendOtp(email: String, captchaToken: String) {
         launchRequest {
-            when (val result = repository.resendOtp(email)) {
+            when (val result = repository.resendOtp(email, captchaToken)) {
+                is AuthResult.OtpRequired -> {
+                    pendingEmail = result.email
+                    successMessage = result.message
+                    otpRequested = true
+                }
                 is AuthResult.OtpSent -> {
                     successMessage = result.message
                 }
@@ -169,6 +201,11 @@ class AuthViewModel(
     fun signInWithGoogle() {
         launchRequest {
             when (val result = repository.signInWithGoogle()) {
+                is AuthResult.OtpRequired -> {
+                    pendingEmail = result.email
+                    successMessage = result.message
+                    otpRequested = true
+                }
                 is AuthResult.Success -> {
                     signedIn = true
                 }
@@ -185,9 +222,20 @@ class AuthViewModel(
     /**
      * Login dengan akun Google dari account chooser.
      */
-    fun signInWithGoogleAccount(email: String, name: String? = null, idToken: String? = null, photoUrl: String? = null) {
+    fun signInWithGoogleAccount(
+        email: String,
+        name: String? = null,
+        idToken: String? = null,
+        photoUrl: String? = null,
+        captchaToken: String
+    ) {
         launchRequest {
-            when (val result = repository.signInWithGoogleAccount(email, name, idToken, photoUrl)) {
+            when (val result = repository.signInWithGoogleAccount(email, name, idToken, photoUrl, captchaToken)) {
+                is AuthResult.OtpRequired -> {
+                    pendingEmail = result.email
+                    successMessage = result.message
+                    otpRequested = true
+                }
                 is AuthResult.Success -> {
                     signedIn = true
                 }
@@ -225,6 +273,16 @@ class AuthViewModel(
         errorMessage = null
     }
 
+    /**
+     * Menandai pesan sukses sudah ditampilkan.
+     *
+     * Pada mode debug pesan ini juga memuat kode OTP, sehingga halaman
+     * verifikasi bisa menampilkannya saat email tidak bisa dikirim.
+     */
+    fun consumeSuccessMessage() {
+        successMessage = null
+    }
+
     // ========== HELPER ==========
 
     /**
@@ -237,7 +295,7 @@ class AuthViewModel(
             try {
                 block()
             } catch (e: Exception) {
-                errorMessage = e.message ?: "Terjadi kesalahan. Silakan coba lagi."
+                errorMessage = e.message ?: "Something went wrong. Please try again."
             } finally {
                 isLoading = false
             }

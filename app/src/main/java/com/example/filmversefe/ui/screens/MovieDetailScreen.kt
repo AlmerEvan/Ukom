@@ -1,5 +1,8 @@
 package com.example.filmversefe.ui.screens
 
+import android.content.Intent
+import android.widget.Toast
+
 import androidx.compose.animation.core.LinearEasing
 import androidx.compose.animation.core.RepeatMode
 import androidx.compose.animation.core.animateFloat
@@ -7,6 +10,7 @@ import androidx.compose.animation.core.animateFloatAsState
 import androidx.compose.animation.core.infiniteRepeatable
 import androidx.compose.animation.core.rememberInfiniteTransition
 import androidx.compose.animation.core.tween
+import androidx.compose.foundation.BorderStroke
 import androidx.compose.foundation.background
 import androidx.compose.foundation.border
 import androidx.compose.foundation.clickable
@@ -17,16 +21,20 @@ import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
 import androidx.compose.foundation.layout.ExperimentalLayoutApi
 import androidx.compose.foundation.layout.FlowRow
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.aspectRatio
 import androidx.compose.foundation.layout.fillMaxSize
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
+import androidx.compose.foundation.layout.heightIn
 import androidx.compose.foundation.layout.padding
 import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.statusBarsPadding
 import androidx.compose.foundation.layout.width
+import androidx.compose.foundation.lazy.LazyRow
+import androidx.compose.foundation.lazy.items
 import androidx.compose.foundation.rememberScrollState
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
@@ -34,15 +42,19 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Add
 import androidx.compose.material.icons.automirrored.filled.ArrowBack
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material.icons.filled.Bookmark
 import androidx.compose.material.icons.filled.Close
 import androidx.compose.material.icons.filled.Favorite
 import androidx.compose.material.icons.filled.FavoriteBorder
+import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material.icons.filled.PlayArrow
 import androidx.compose.material.icons.outlined.BookmarkBorder
 import androidx.compose.material3.AssistChip
 import androidx.compose.material3.Button
 import androidx.compose.material3.ButtonDefaults
+import androidx.compose.material3.Card
+import androidx.compose.material3.CardDefaults
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.IconButton
@@ -75,11 +87,21 @@ import coil.compose.AsyncImage
 import com.example.filmversefe.R
 import com.example.filmversefe.data.config.AvailabilityMapper
 import com.example.filmversefe.data.local.UserPreferences
+import com.example.filmversefe.data.model.AvailabilityType
+import com.example.filmversefe.data.model.Film
 import com.example.filmversefe.ui.components.CastCrewDetailsSection
 import com.example.filmversefe.ui.components.FilmverseErrorState
 import com.example.filmversefe.ui.components.InfoChip
 import com.example.filmversefe.ui.components.ReviewSection
+import com.example.filmversefe.ui.components.BuyTicketsBottomSheet
+import com.example.filmversefe.ui.components.MovieOptionsSheet
+import com.example.filmversefe.ui.components.BuyTicketsRow
 import com.example.filmversefe.ui.components.WhereToWatchRow
+import androidx.lifecycle.viewmodel.compose.viewModel
+import com.example.filmversefe.data.repository.TicketingRepositoryProvider
+import com.example.filmversefe.ui.navigation.TicketingViewModelFactory
+import com.example.filmversefe.ui.viewmodel.ticketing.CinemaPickerViewModel
+
 import com.example.filmversefe.ui.theme.FilmverseBorder
 import com.example.filmversefe.ui.theme.FilmverseCrimsonRed
 import com.example.filmversefe.ui.theme.FilmverseDarkSlateGray
@@ -115,7 +137,17 @@ fun MovieDetailScreen(
     onBackClick: () -> Unit = {},
     onTrailerClick: () -> Unit = {},
     onAvailabilityClick: (filmId: String) -> Unit = {},
-    onRequireLogin: () -> Unit = {}
+    onBuyTicketsClick: (filmId: String, providerId: Int) -> Unit = { _, _ -> },
+    onRequireLogin: () -> Unit = {},
+    onFilmClick: (filmId: String) -> Unit = {},
+    onRelatedClick: (filmId: String) -> Unit = {},
+    onSimilarClick: (filmId: String) -> Unit = {},
+    onGenreClick: (genre: String) -> Unit = {},
+    onPersonClick: (personId: String, name: String, role: String) -> Unit = { _, _, _ -> },
+    onSeeAllReviews: (() -> Unit)? = null,
+    onWriteReview: (() -> Unit)? = null,
+    onCastHeaderClick: (() -> Unit)? = null,
+    onOpenComments: ((Long) -> Unit)? = null
 ) {
     val film = viewModel.film
     val isLoading = viewModel.isLoading
@@ -135,9 +167,30 @@ fun MovieDetailScreen(
     val isFavorite = film?.isFavorite ?: false
     val isWatchlist = film?.isWatchlist ?: false
 
+    // State untuk BottomSheet pemilih jaringan bioskop (Buy Tickets)
+    var showBuyTicketsSheet by remember { mutableStateOf(false) }
+
+    // State untuk BottomSheet options (⋮)
+    var showOptionsSheet by remember { mutableStateOf(false) }
+
+    // State dialog tambah ke custom list
+    var showAddToList by remember { mutableStateOf(false) }
+
     // Load film when screen opens
     LaunchedEffect(filmId) {
         viewModel.loadFilm(filmId)
+    }
+
+    // Refresh review list setiap kali layar ini aktif lagi (mis. balik dari Add Review)
+    val lifecycleOwner = androidx.lifecycle.compose.LocalLifecycleOwner.current
+    androidx.compose.runtime.DisposableEffect(lifecycleOwner, filmId) {
+        val observer = object : androidx.lifecycle.DefaultLifecycleObserver {
+            override fun onResume(owner: androidx.lifecycle.LifecycleOwner) {
+                viewModel.loadReviews(filmId)
+            }
+        }
+        lifecycleOwner.lifecycle.addObserver(observer)
+        onDispose { lifecycleOwner.lifecycle.removeObserver(observer) }
     }
 
     Box(
@@ -165,230 +218,53 @@ fun MovieDetailScreen(
                     .fillMaxSize()
                     .verticalScroll(rememberScrollState())
             ) {
-                // ========== HERO BACKDROP SECTION - 16:9 ==========
-                Box(
-                    modifier = Modifier
-                        .fillMaxWidth()
-                        .aspectRatio(16f / 9f)
-                ) {
-                    // Backdrop Image (BoxFit.cover + placeholder + error fallback)
-                    // CATATAN: placeholder memakai ColorPainter, bukan painterResource(),
-                    // karena drawable <shape> tidak bisa dipakai oleh painterResource()
-                    // (hanya vector & bitmap) - sebelumnya menyebabkan force close.
-                    AsyncImage(
-                        model = backdropImageModel,
-                        contentDescription = "Backdrop",
-                        contentScale = ContentScale.Crop,
-                        placeholder = ColorPainter(FilmverseSurfaceVariant),
-                        error = painterResource(R.drawable.ic_image_error),
-                        modifier = Modifier.fillMaxSize()
-                    )
+                // ========== MOVIE DETAIL HEADER (desain baru) ========== // BARU
+                MovieDetailHeader( // BARU
+                    title        = film.title, // BARU
+                    year         = film.releaseDate, // DIUBAH: kirim tanggal penuh agar header bisa format "2026 • Nov 22"
+                    director     = film.director?.name.orEmpty(), // BARU
+                    durationText = if (film.duration > 0) "${film.duration} mins" else "", // BARU
+                    tagline      = "", // tidak digunakan; field tagline belum ada di model Film
+                    synopsis     = film.synopsis, // BARU
+                    backdropUrl  = film.backdropUrl, // BARU
+                    posterUrl    = film.posterUrl, // BARU
+                    onBackClick  = onBackClick, // BARU
+                    onMoreClick  = { showOptionsSheet = true }, // BARU: buka options sheet
+                    onTrailerClick = onTrailerClick // BARU
+                ) // BARU
 
-                    // ========== GRADIENT OVERLAY - tipis di bagian bawah ==========
-                    // Menyatukan backdrop dengan background halaman
-                    Box(
-                        modifier = Modifier
-                            .fillMaxSize()
-                            .background(
-                                brush = Brush.verticalGradient(
-                                    colors = listOf(
-                                        Color.Transparent,
-                                        Color.Transparent,
-                                        FilmverseMidnightBlack.copy(alpha = 0.35f),
-                                        FilmverseMidnightBlack.copy(alpha = 0.92f)
-                                    )
-                                )
-                            )
-                    )
-
-                    // ========== TOP GRADIENT SCRIM - for back button readability ==========
-                    Box(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .height(120.dp)
-                            .background(
-                                brush = Brush.verticalGradient(
-                                    colors = listOf(
-                                        Color.Black.copy(alpha = 0.55f),
-                                        Color.Transparent
-                                    )
-                                )
-                            )
-                    )
-
-                    // ========== BACK BUTTON - Top Left Floating ==========
-                    // SafeArea (status bar) + padding tambahan, touch area min 48x48dp
-                    IconButton(
-                        onClick = onBackClick,
-                        modifier = Modifier
-                            .align(Alignment.TopStart)
-                            .statusBarsPadding()
-                            .padding(start = 12.dp, top = 8.dp)
-                            .size(48.dp)
-                    ) {
-                        Icon(
-                            imageVector = Icons.AutoMirrored.Filled.ArrowBack,
-                            contentDescription = "Back",
-                            tint = Color.White,
-                            modifier = Modifier.size(22.dp)
-                        )
-                    }
-
-                    // ========== PLAY BUTTON - Circular icon-only button at center ==========
-                    Box(
-                        modifier = Modifier
-                            .size(68.dp)
-                            .align(Alignment.Center)
-                            .background(
-                                color = Color.Black.copy(alpha = 0.55f),
-                                shape = CircleShape
-                            )
-                            .clickable { onTrailerClick() },
-                        contentAlignment = Alignment.Center
-                    ) {
-                        Icon(
-                            imageVector = Icons.Default.PlayArrow,
-                            contentDescription = "Play Trailer",
-                            tint = Color.White,
-                            modifier = Modifier.size(32.dp)
-                        )
-                    }
-                }
-
-                // ========== FILM INFO SECTION - Clean & Readable ==========
-                Column(modifier = Modifier.padding(24.dp)) {
-                    // Title - Large & Bold
-                    Text(
-                        text = film.title,
-                        style = MaterialTheme.typography.headlineSmall.copy(
-                            fontWeight = androidx.compose.ui.text.font.FontWeight.Bold
-                        ),
-                        color = MaterialTheme.colorScheme.onBackground
-                    )
-
-                    val isSeriesOrAnime = film.type.equals("series", ignoreCase = true) ||
-                            film.type.equals("anime", ignoreCase = true) ||
-                            film.category.equals("SERIES", ignoreCase = true) ||
-                            film.category.equals("ANIME", ignoreCase = true)
-
-                    // Year, Duration, Rating Row (plus Studio for series/anime) - Prominent Meta
-                    FlowRow(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 14.dp),
-                        horizontalArrangement = Arrangement.spacedBy(10.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        if (film.releaseDate.isNotBlank()) {
-                            InfoChip(label = film.releaseDate.take(4))
-                        }
-                        if (film.duration > 0) {
-                            InfoChip(label = "${film.duration} min")
-                        }
-                        InfoChip(label = "★ ${film.rating}")
-                        if (isSeriesOrAnime && !film.studio.isNullOrBlank()) {
-                            InfoChip(label = film.studio.trim())
-                        }
-                    }
-
-                    // Genres - Wrap (jarak antar baris tetap rapat)
-                    FlowRow(
-                        modifier = Modifier
-                            .fillMaxWidth()
-                            .padding(top = 10.dp),
-                        horizontalArrangement = Arrangement.spacedBy(8.dp),
-                        verticalArrangement = Arrangement.spacedBy(8.dp)
-                    ) {
-                        film.genres.forEach { genre ->
-                            AssistChip(
-                                onClick = {},
-                                label = { Text(genre) }
-                            )
-                        }
-                    }
-
-                    // Action Buttons (Hidden for COMING_SOON)
-                    if (!isComingSoonFilm) {
-                        // Divider
-                        HorizontalDivider(
-                            modifier = Modifier.padding(vertical = 16.dp),
-                            color = MaterialTheme.colorScheme.outlineVariant
-                        )
-
-                        // ========== ACTION BUTTONS - Separate Favorite and Watchlist ==========
-                        Row(
-                            modifier = Modifier
-                                .fillMaxWidth()
-                                .padding(vertical = 16.dp),
-                            horizontalArrangement = Arrangement.spacedBy(12.dp)
-                        ) {
-                            // Favorite Button
-                            AnimatedActionButton(
-                                icon = if (isFavorite) Icons.Filled.Favorite else Icons.Default.FavoriteBorder,
-                                label = "Favorite",
-                                isActive = isFavorite,
-                                onClick = {
-                                    if (!userPreferences.isLoggedIn) {
-                                        onRequireLogin()
-                                    } else {
-                                        viewModel.toggleFavorite()
-                                    }
-                                },
-                                modifier = Modifier.weight(1f)
-                            )
-
-                            // Watchlist Button - SEPARATE from Favorite
-                            AnimatedActionButton(
-                                icon = if (isWatchlist) Icons.Filled.Bookmark else Icons.Outlined.BookmarkBorder,
-                                label = "Watchlist",
-                                isActive = isWatchlist,
-                                onClick = {
-                                    if (!userPreferences.isLoggedIn) {
-                                        onRequireLogin()
-                                    } else {
-                                        viewModel.toggleWatchlist()
-                                    }
-                                },
-                                modifier = Modifier.weight(1f)
-                            )
-                        }
-                    }
-
-                    // ========== SYNOPSIS SECTION ==========
-                    Spacer(modifier = Modifier.height(16.dp))
-                    Text(
-                        text = "Synopsis",
-                        style = MaterialTheme.typography.titleMedium.copy(
-                            fontWeight = FontWeight.Bold
-                        ),
-                        color = FilmverseOffWhite,
-                        modifier = Modifier.padding(bottom = 12.dp)
-                    )
-
-                    Text(
-                        text = film.synopsis,
-                        style = MaterialTheme.typography.bodyMedium.copy(
-                            lineHeight = 20.sp
-                        ),
-                        color = FilmverseOffWhite.copy(alpha = 0.8f)
-                    )
-
-                    Spacer(modifier = Modifier.height(24.dp))
-                }
-
-                // ========== WHERE TO WATCH (Hidden for COMING_SOON) ==========
+                // ========== WHERE TO WATCH / BUY TICKETS (Hidden for COMING_SOON) ==========
                 if (!isComingSoonFilm) {
-                    WhereToWatchRow(
-                        availability = availability,
-                        isLoading = isLoading,
-                        onClick = { onAvailabilityClick(film.id) }
-                    )
+                    val isNowPlayingFilm = film.cinemaStatus.equals("NOW_PLAYING", ignoreCase = true)
+                    if (isNowPlayingFilm) {
+                        val cinemaProviders = availability?.sections
+                            ?.find { it.type == AvailabilityType.CINEMAS }
+                            ?.providers
+                            ?: emptyList()
+
+                        BuyTicketsRow(
+                            providers = cinemaProviders,
+                            isLoading = isLoading,
+                            onClick = { showBuyTicketsSheet = true }
+                        )
+                    } else {
+                        WhereToWatchRow(
+                            availability = availability,
+                            isLoading = isLoading,
+                            onClick = { onAvailabilityClick(film.id) }
+                        )
+                    }
 
                     Spacer(modifier = Modifier.height(24.dp))
                 }
 
-                // ========== CAST / CREW / DETAILS ==========
-                CastCrewDetailsSection(film = film)
+                // ========== CAST / CREW / DETAILS / GENRE ==========
+                CastCrewDetailsSection(
+                    film = film,
+                    onGenreClick = onGenreClick,
+                    onPersonClick = onPersonClick,
+                    onCastHeaderClick = onCastHeaderClick
+                )
 
                 // ========== UNIVERSAL REVIEW SECTION (Hidden for COMING_SOON) ==========
                 if (!isComingSoonFilm) {
@@ -407,6 +283,8 @@ fun MovieDetailScreen(
                         reviews = viewModel.reviews,
                         totalReviews = viewModel.totalReviews,
                         userReview = viewModel.userReview,
+                        userRating = viewModel.userRating,
+                        onRatingChanged = { viewModel.updateUserRating(it) },
                         isLoggedIn = userPreferences.isLoggedIn,
                         onRequireLogin = onRequireLogin,
                         onSubmitReview = { rating, text, onDone ->
@@ -418,14 +296,121 @@ fun MovieDetailScreen(
                         },
                         isDeleting = viewModel.isDeletingReview,
                         submitError = viewModel.reviewSubmitError,
-                        onClearError = { viewModel.clearReviewError() }
+                        onClearError = { viewModel.clearReviewError() },
+                        onLikeReview = { viewModel.toggleReviewLike(it) },
+                        onCommentClick = { reviewId -> onOpenComments?.invoke(reviewId) },
+                        currentUserId = userPreferences.userId,
+                        onSeeAllReviews = onSeeAllReviews,
+                        onWriteReview = onWriteReview
+                    )
+                }
+
+                // ========== RELATED FILMS SECTION ==========
+                if (film.relatedFilms.isNotEmpty()) {
+                    Spacer(modifier = Modifier.height(24.dp))
+
+                    HorizontalDivider(
+                        color = FilmverseBorder.copy(alpha = 0.5f),
+                        thickness = 0.5.dp
+                    )
+
+                    MovieHorizontalPosterSection(
+                        title = "Related Films",
+                        films = film.relatedFilms,
+                        onHeaderClick = { onRelatedClick(film.id) },
+                        onFilmClick = onFilmClick
+                    )
+                }
+
+                // ========== SIMILAR FILMS SECTION ==========
+                if (film.similarFilms.isNotEmpty()) {
+                    Spacer(modifier = Modifier.height(24.dp))
+
+                    HorizontalDivider(
+                        color = FilmverseBorder.copy(alpha = 0.5f),
+                        thickness = 0.5.dp
+                    )
+
+                    MovieHorizontalPosterSection(
+                        title = "Similar Films",
+                        films = film.similarFilms,
+                        onHeaderClick = { onSimilarClick(film.id) },
+                        onFilmClick = onFilmClick
                     )
                 }
 
                 Spacer(modifier = Modifier.height(36.dp))
             }
+
+            // BottomSheet pemilih jaringan bioskop (hanya muncul untuk film NOW_PLAYING)
+            if (film != null && showBuyTicketsSheet) {
+                BuyTicketsBottomSheetWithViewModel(
+                    filmId = film.id,
+                    onDismiss = { showBuyTicketsSheet = false },
+                    onProviderSelected = { providerId ->
+                        showBuyTicketsSheet = false
+                        onBuyTicketsClick(film.id, providerId)
+                    }
+                )
+            }
+
+            // BottomSheet options ⋮ (Watched / Like / Watchlist / Rating / Share)
+            if (film != null && showOptionsSheet) {
+                MovieOptionsSheet(
+                    filmTitle         = film.title,
+                    filmYear          = film.releaseDate.take(4),
+                    isFavorite        = film.isFavorite,
+                    isWatchlist       = film.isWatchlist,
+                    isWatched         = film.isWatched,
+                    userRating        = viewModel.userRating,
+                    onRatingChanged   = { viewModel.updateWatchedRating(it) },
+                    onToggleWatched   = { viewModel.toggleWatched() },
+                    onToggleLike      = { viewModel.toggleFavorite() },
+                    onToggleWatchlist = { viewModel.toggleWatchlist() },
+                    onShare = {
+                        val shareText = "Check out ${film.title} (${film.releaseDate.take(4)}) on FilmVerse\n" +
+                            "filmverse://film/${film.id}"
+                        val shareIntent = Intent(Intent.ACTION_SEND).apply {
+                            type = "text/plain"
+                            putExtra(Intent.EXTRA_TEXT, shareText)
+                        }
+                        context.startActivity(Intent.createChooser(shareIntent, "Share film"))
+                    },
+                    onAddToList = { showAddToList = true },
+                    onDismiss         = { showOptionsSheet = false }
+                )
+            }
+
+            if (film != null && showAddToList) {
+                AddToListDialog(
+                    titleId = film.id,
+                    filmTitle = film.title,
+                    onDismiss = { showAddToList = false },
+                    onAdded = { listName ->
+                        Toast.makeText(context, "Added to $listName", Toast.LENGTH_SHORT).show()
+                    }
+                )
+            }
         }
     }
+}
+
+@Composable
+private fun BuyTicketsBottomSheetWithViewModel(
+    filmId: String,
+    onDismiss: () -> Unit,
+    onProviderSelected: (providerId: Int) -> Unit
+) {
+    val repo = remember { TicketingRepositoryProvider.get() }
+    val factory = remember(repo) { TicketingViewModelFactory(repo) }
+    val cinemaPickerViewModel: CinemaPickerViewModel = viewModel(factory = factory)
+
+    BuyTicketsBottomSheet(
+        filmId = filmId,
+        viewModel = cinemaPickerViewModel,
+        onDismiss = onDismiss,
+        onProviderSelected = onProviderSelected
+    )
 }
 
 @Composable
@@ -651,6 +636,116 @@ private fun MovieDetailSkeleton(
         }
     }
 }
+
+/**
+ * Section horizontal scrollable baris poster untuk Related Films / Similar Films
+ */
+@Composable
+private fun MovieHorizontalPosterSection(
+    title: String,
+    films: List<Film>,
+    onHeaderClick: () -> Unit,
+    onFilmClick: (String) -> Unit
+) {
+    if (films.isEmpty()) return
+
+    Column(
+        modifier = Modifier.fillMaxWidth()
+    ) {
+        // Section Header: Sama persis dengan Where to Watch, Buy Tickets, dan Viewer Review
+        Row(
+            modifier = Modifier
+                .fillMaxWidth()
+                .clickable(onClick = onHeaderClick)
+                .heightIn(min = 56.dp)
+                .padding(horizontal = 24.dp, vertical = 12.dp),
+            verticalAlignment = Alignment.CenterVertically
+        ) {
+            Text(
+                text = title,
+                style = MaterialTheme.typography.titleMedium,
+                fontWeight = FontWeight.SemiBold,
+                color = FilmverseOffWhite,
+                modifier = Modifier.weight(1f)
+            )
+
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                contentDescription = "View all $title",
+                tint = FilmverseLightGray,
+                modifier = Modifier.size(22.dp)
+            )
+        }
+
+        Spacer(modifier = Modifier.height(8.dp))
+
+        // Baris poster yang bisa di-scroll horizontal
+        LazyRow(
+            modifier = Modifier.fillMaxWidth(),
+            horizontalArrangement = Arrangement.spacedBy(10.dp),
+            contentPadding = PaddingValues(horizontal = 24.dp)
+        ) {
+            items(
+                items = films,
+                key = { it.id }
+            ) { itemFilm ->
+                DetailPosterItem(
+                    film = itemFilm,
+                    onClick = { onFilmClick(itemFilm.id) }
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Poster card rasio 2:3 untuk baris horizontal detail
+ */
+@Composable
+private fun DetailPosterItem(
+    film: Film,
+    onClick: () -> Unit
+) {
+    val context = LocalContext.current
+    val imageModel = remember(film.posterUrl) {
+        ImageLoaderUtils.getImageModel(context, film.posterUrl)
+    }
+
+    Card(
+        modifier = Modifier
+            .width(90.dp)
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(6.dp),
+        border = BorderStroke(0.5.dp, FilmverseBorder.copy(alpha = 0.7f)),
+        colors = CardDefaults.cardColors(containerColor = FilmverseDarkSlateGray),
+        elevation = CardDefaults.cardElevation(defaultElevation = 1.dp)
+    ) {
+        Box(
+            modifier = Modifier
+                .fillMaxWidth()
+                .aspectRatio(2f / 3f)
+                .background(FilmverseDarkSlateGray),
+            contentAlignment = Alignment.Center
+        ) {
+            Icon(
+                imageVector = Icons.Filled.Movie,
+                contentDescription = null,
+                tint = FilmverseOffWhite.copy(alpha = 0.2f),
+                modifier = Modifier.size(22.dp)
+            )
+
+            if (imageModel != null) {
+                AsyncImage(
+                    model = imageModel,
+                    contentDescription = film.title,
+                    contentScale = ContentScale.Crop,
+                    modifier = Modifier.fillMaxSize()
+                )
+            }
+        }
+    }
+}
+
 
 
 

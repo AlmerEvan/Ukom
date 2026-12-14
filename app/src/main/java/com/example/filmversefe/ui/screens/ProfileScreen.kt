@@ -7,6 +7,7 @@ import androidx.compose.foundation.clickable
 import androidx.compose.foundation.layout.Arrangement
 import androidx.compose.foundation.layout.Box
 import androidx.compose.foundation.layout.Column
+import androidx.compose.foundation.layout.PaddingValues
 import androidx.compose.foundation.layout.Row
 import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxSize
@@ -22,7 +23,6 @@ import androidx.compose.foundation.verticalScroll
 import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.material.icons.Icons
-import androidx.compose.material.icons.automirrored.filled.Logout
 import androidx.compose.material.icons.filled.*
 import androidx.compose.material.icons.outlined.*
 import androidx.compose.material3.*
@@ -45,6 +45,9 @@ import androidx.compose.ui.text.style.TextAlign
 import androidx.compose.ui.text.style.TextOverflow
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
+import androidx.lifecycle.Lifecycle
+import androidx.lifecycle.compose.LocalLifecycleOwner
+import androidx.lifecycle.repeatOnLifecycle
 import coil.compose.AsyncImage
 import com.example.filmversefe.data.api.RetrofitClient
 import com.example.filmversefe.data.local.UserPreferences
@@ -62,12 +65,24 @@ import com.example.filmversefe.ui.theme.*
 fun ProfileScreen(
     favoriteCount: Int = 0,
     watchlistCount: Int = 0,
+    reviewCount: Int? = null,
+    followingCount: Int? = null,
+    followerCount: Int? = null,
     onLoginClick: () -> Unit = {},
     onRegisterClick: () -> Unit = {},
     onEditProfileClick: () -> Unit = {},
     onSettingsClick: () -> Unit = {},
     onFavoriteClick: () -> Unit = {},
     onWatchlistClick: () -> Unit = {},
+    onMyTicketsClick: () -> Unit = {},
+    onWatchedClick: () -> Unit = {},
+    onMyListsClick: () -> Unit = {},
+    onBlockedAccountsClick: () -> Unit = {},
+    onReviewClick: () -> Unit = {},
+    onFollowingClick: () -> Unit = {},
+    onFollowerClick: () -> Unit = {},
+    followRequestsCount: Int? = null,
+    onFollowRequestsClick: () -> Unit = {},
     onSearchHistoryClick: () -> Unit = {},
     onAboutClick: () -> Unit = {},
     onPrivacyClick: () -> Unit = {},
@@ -76,43 +91,84 @@ fun ProfileScreen(
     onLogout: () -> Unit = {}
 ) {
     val context = LocalContext.current
+    val lifecycleOwner = LocalLifecycleOwner.current
     val userPrefs = remember { UserPreferences(context) }
     var isLoggedIn by remember { mutableStateOf(userPrefs.isLoggedIn) }
     var username by remember { mutableStateOf(userPrefs.username) }
     var email by remember { mutableStateOf(userPrefs.email) }
     var avatarUrl by remember { mutableStateOf(userPrefs.avatarUrl) }
-    var bio by remember { mutableStateOf(userPrefs.bio) }
     var isLoggingOut by remember { mutableStateOf(false) }
 
-    LaunchedEffect(Unit) {
-        // Sync local preferences immediately
-        isLoggedIn = userPrefs.isLoggedIn
-        username = userPrefs.username
-        email = userPrefs.email
-        avatarUrl = userPrefs.avatarUrl
-        bio = userPrefs.bio
+    // Menu Follow Requests hanya untuk akun dengan profil private.
+    // Dibaca langsung dari prefs agar ikut berubah begitu kembali dari Edit Profile.
+    val isPrivateProfile = userPrefs.profileVisibility == "private"
 
-        // Also fetch fresh profile from backend if logged in
-        if (userPrefs.isLoggedIn && !userPrefs.authToken.isNullOrBlank()) {
-            try {
-                val response = RetrofitClient.getAuthApiService().getMe()
-                val user = response.user
-                if (response.success && user != null) {
-                    user.name.let {
-                        userPrefs.username = it
-                        username = it
+    var currentFavoriteCount by remember { mutableStateOf(if (favoriteCount > 0) favoriteCount else userPrefs.favoriteCount) }
+    var currentWatchlistCount by remember { mutableStateOf(if (watchlistCount > 0) watchlistCount else userPrefs.watchlistCount) }
+    var currentReviewCount by remember { mutableStateOf(reviewCount ?: userPrefs.reviewCount) }
+    var currentFollowingCount by remember { mutableStateOf(followingCount ?: userPrefs.followingCount) }
+    var currentFollowerCount by remember { mutableStateOf(followerCount ?: userPrefs.followerCount) }
+
+    LaunchedEffect(favoriteCount) {
+        if (favoriteCount > 0) currentFavoriteCount = favoriteCount
+    }
+
+    LaunchedEffect(watchlistCount) {
+        if (watchlistCount > 0) currentWatchlistCount = watchlistCount
+    }
+
+    var currentBlockedCount by remember { mutableStateOf(userPrefs.blockedCount) }
+
+    LaunchedEffect(lifecycleOwner) {
+        lifecycleOwner.repeatOnLifecycle(Lifecycle.State.RESUMED) {
+            // Sync local preferences immediately
+            isLoggedIn = userPrefs.isLoggedIn
+            username = userPrefs.username
+            email = userPrefs.email
+            avatarUrl = userPrefs.avatarUrl
+            if (favoriteCount <= 0) currentFavoriteCount = userPrefs.favoriteCount
+            if (watchlistCount <= 0) currentWatchlistCount = userPrefs.watchlistCount
+            if (reviewCount == null) currentReviewCount = userPrefs.reviewCount
+            if (followingCount == null) currentFollowingCount = userPrefs.followingCount
+            if (followerCount == null) currentFollowerCount = userPrefs.followerCount
+            currentBlockedCount = userPrefs.blockedCount
+
+            // Also fetch fresh profile from backend if logged in
+            if (userPrefs.isLoggedIn && !userPrefs.authToken.isNullOrBlank()) {
+                try {
+                    val response = RetrofitClient.getAuthApiService().getMe()
+                    val user = response.user
+                    if (response.success && user != null) {
+                        user.name.let {
+                            userPrefs.username = it
+                            username = it
+                        }
+                        user.avatarUrl?.let {
+                            userPrefs.avatarUrl = it
+                            avatarUrl = it
+                        }
+                        (user.bio ?: "None").let {
+                            userPrefs.bio = it
+                        }
+                        userPrefs.favoriteCount = user.favoriteCount
+                        userPrefs.watchlistCount = user.watchlistCount
+                        userPrefs.watchedCount = user.watchedCount
+                        userPrefs.reviewCount = user.reviewCount
+                        userPrefs.followingCount = user.followingCount
+                        userPrefs.followerCount = user.followerCount
+                        userPrefs.blockedCount = user.blockedCount
+                        user.profileVisibility?.let { userPrefs.profileVisibility = it }
+
+                        if (favoriteCount <= 0) currentFavoriteCount = user.favoriteCount
+                        if (watchlistCount <= 0) currentWatchlistCount = user.watchlistCount
+                        currentReviewCount = user.reviewCount
+                        currentFollowingCount = user.followingCount
+                        currentFollowerCount = user.followerCount
+                        currentBlockedCount = user.blockedCount
                     }
-                    user.avatarUrl?.let {
-                        userPrefs.avatarUrl = it
-                        avatarUrl = it
-                    }
-                    (user.bio ?: "None").let {
-                        userPrefs.bio = it
-                        bio = it
-                    }
+                } catch (_: Exception) {
+                    // Silently keep cached local state on network error
                 }
-            } catch (_: Exception) {
-                // Silently keep cached local state on network error
             }
         }
     }
@@ -131,14 +187,26 @@ fun ProfileScreen(
                 username = username ?: "Filmverse User",
                 email = email ?: "user@filmverse.com",
                 avatarUrl = avatarUrl,
-                bio = bio,
-                favoriteCount = favoriteCount,
-                watchlistCount = watchlistCount,
+                favoriteCount = currentFavoriteCount,
+                watchlistCount = currentWatchlistCount,
+                reviewCount = currentReviewCount,
+                followingCount = currentFollowingCount,
+                followerCount = currentFollowerCount,
+                blockedCount = currentBlockedCount,
                 onEditProfileClick = onEditProfileClick,
                 onSettingsClick = onSettingsClick,
                 onFavoriteClick = onFavoriteClick,
                 onWatchlistClick = onWatchlistClick,
-                onSearchHistoryClick = onSearchHistoryClick,
+                onMyTicketsClick = onMyTicketsClick,
+                onWatchedClick = onWatchedClick,
+                onMyListsClick = onMyListsClick,
+                onBlockedAccountsClick = onBlockedAccountsClick,
+                onReviewClick = onReviewClick,
+                onFollowingClick = onFollowingClick,
+                onFollowerClick = onFollowerClick,
+                followRequestsCount = followRequestsCount,
+                onFollowRequestsClick = onFollowRequestsClick,
+                showFollowRequests = isPrivateProfile,
                 onLogout = {
                     isLoggingOut = true
                     userPrefs.logout()
@@ -430,76 +498,202 @@ fun LoggedInProfileContent(
     username: String,
     email: String,
     avatarUrl: String? = null,
-    bio: String = "None",
     favoriteCount: Int,
     watchlistCount: Int,
+    reviewCount: Int? = null,
+    followingCount: Int? = null,
+    followerCount: Int? = null,
+    blockedCount: Int? = null,
     onEditProfileClick: () -> Unit,
-    onSettingsClick: () -> Unit,
+    onSettingsClick: () -> Unit = {},
     onFavoriteClick: () -> Unit,
     onWatchlistClick: () -> Unit,
-    onSearchHistoryClick: () -> Unit,
+    onMyTicketsClick: () -> Unit,
+    onWatchedClick: () -> Unit = {},
+    onMyListsClick: () -> Unit = {},
+    onBlockedAccountsClick: () -> Unit = {},
+    onReviewClick: () -> Unit = {},
+    onFollowingClick: () -> Unit = {},
+    onFollowerClick: () -> Unit = {},
+    followRequestsCount: Int? = null,
+    onFollowRequestsClick: () -> Unit = {},
+    showFollowRequests: Boolean = false,
     onLogout: () -> Unit
 ) {
     LazyColumn(
         modifier = Modifier
             .fillMaxSize()
-            .background(FilmverseMidnightBlack)
+            .background(FilmverseMidnightBlack),
+        contentPadding = PaddingValues(bottom = 60.dp)
     ) {
         // Header with cinema background
         item {
             ProfileHeader(
                 username = username,
                 avatarUrl = avatarUrl,
-                bio = bio,
                 onEditProfileClick = onEditProfileClick
             )
         }
-        
-        // Stats Section
+
+        // 1 & 2. Card Buttons: Favorites & Watchlist (sebaris, 50% masing-masing)
         item {
-            ProfileStatsSection(
-                favoriteCount = favoriteCount,
-                watchlistCount = watchlistCount
-            )
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp),
+                horizontalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                ProfileStatCard(
+                    modifier = Modifier.weight(1f),
+                    icon = Icons.Filled.Favorite,
+                    title = "Favorites",
+                    count = favoriteCount,
+                    onClick = onFavoriteClick
+                )
+                ProfileStatCard(
+                    modifier = Modifier.weight(1f),
+                    icon = Icons.Filled.Bookmark,
+                    title = "Watchlist",
+                    count = watchlistCount,
+                    onClick = onWatchlistClick
+                )
+            }
         }
-        
-        // My Collections Section
+
+        // 3 & 4. Card Buttons: My Tickets & Watched (total card hanya 4 tombol)
         item {
-            CollectionsSection(
-                favoriteCount = favoriteCount,
-                watchlistCount = watchlistCount,
-                onFavoriteClick = onFavoriteClick,
-                onWatchlistClick = onWatchlistClick,
-                onSearchHistoryClick = onSearchHistoryClick,
-                onSettingsClick = onSettingsClick
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp)
+                    .padding(top = 12.dp),
+                verticalArrangement = Arrangement.spacedBy(12.dp)
+            ) {
+                // My Tickets
+                MinimalCollectionItem(
+                    icon = Icons.Filled.ConfirmationNumber,
+                    title = "My Tickets",
+                    subtitle = "History and e-tickets",
+                    onClick = onMyTicketsClick
+                )
+
+                // Watched
+                MinimalCollectionItem(
+                    icon = Icons.Filled.RemoveRedEye,
+                    title = "Watched",
+                    subtitle = "Films you've seen and rated",
+                    onClick = onWatchedClick
+                )
+
+                // My Lists
+                MinimalCollectionItem(
+                    icon = Icons.Filled.FormatListBulleted,
+                    title = "My Lists",
+                    subtitle = "Your custom collections",
+                    onClick = onMyListsClick
+                )
+            }
+        }
+
+        // Garis horizontal tipis pemisah antara desain card dan desain list teks
+        item {
+            Spacer(modifier = Modifier.height(20.dp))
+            HorizontalDivider(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp),
+                color = FilmverseBorder.copy(alpha = 0.5f),
+                thickness = 0.5.dp
             )
+            Spacer(modifier = Modifier.height(8.dp))
+        }
+
+        // Menu Review sampai Follower dengan desain list teks minimalis (Letterboxd style)
+        item {
+            Column(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 4.dp)
+            ) {
+                // Judul section: gaya sama seperti judul section di Movie Detail
+                Text(
+                    text = "Social Interaction",
+                    style = MaterialTheme.typography.titleMedium,
+                    fontWeight = FontWeight.SemiBold,
+                    color = FilmverseOffWhite,
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp, vertical = 10.dp)
+                )
+
+                // Garis pemisah antara judul Social Interaction dan menu Review
+                HorizontalDivider(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .padding(horizontal = 20.dp, vertical = 6.dp),
+                    color = FilmverseBorder.copy(alpha = 0.5f),
+                    thickness = 0.5.dp
+                )
+
+                ProfileTextMenuItem(
+                    title = "Review",
+                    count = reviewCount,
+                    onClick = onReviewClick
+                )
+                if (showFollowRequests) {
+                    ProfileTextMenuItem(
+                        title = "Follow Requests",
+                        count = followRequestsCount,
+                        onClick = onFollowRequestsClick
+                    )
+                }
+                ProfileTextMenuItem(
+                    title = "Following",
+                    count = followingCount,
+                    onClick = onFollowingClick
+                )
+                ProfileTextMenuItem(
+                    title = "Follower",
+                    count = followerCount,
+                    onClick = onFollowerClick
+                )
+                ProfileTextMenuItem(
+                    title = "Blocked Accounts",
+                    count = blockedCount,
+                    onClick = onBlockedAccountsClick
+                )
+            }
+        }
+
+        // Garis horizontal tipis pemisah antara bagian menu di atas tombol logout dan tombol logout
+        item {
+            Spacer(modifier = Modifier.height(16.dp))
+            HorizontalDivider(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(horizontal = 20.dp),
+                color = FilmverseBorder.copy(alpha = 0.5f),
+                thickness = 0.5.dp
+            )
+            Spacer(modifier = Modifier.height(8.dp))
         }
         
         // Logout Button
         item {
-            Spacer(modifier = Modifier.height(24.dp))
-            
-            Row(
+            Box(
                 modifier = Modifier
                     .fillMaxWidth()
+                    .clip(RoundedCornerShape(8.dp))
                     .clickable { onLogout() }
-                    .padding(horizontal = 24.dp, vertical = 16.dp),
-                horizontalArrangement = Arrangement.Center,
-                verticalAlignment = Alignment.CenterVertically
+                    .padding(vertical = 12.dp),
+                contentAlignment = Alignment.Center
             ) {
-                Icon(
-                    imageVector = Icons.AutoMirrored.Filled.Logout,
-                    contentDescription = "Log Out",
-                    tint = FilmverseOffWhite.copy(alpha = 0.4f),
-                    modifier = Modifier.size(18.dp)
-                )
-                Spacer(modifier = Modifier.width(8.dp))
                 Text(
                     text = "Log Out",
-                    fontSize = 14.sp,
+                    fontSize = 22.sp,
                     fontWeight = FontWeight.Light,
-                    color = FilmverseOffWhite,
-                    letterSpacing = 0.5.sp
+                    color = FilmverseCrimsonRed,
+                    letterSpacing = 0.2.sp
                 )
             }
             
@@ -516,7 +710,6 @@ fun LoggedInProfileContent(
 fun ProfileHeader(
     username: String,
     avatarUrl: String? = null,
-    bio: String = "None",
     onEditProfileClick: () -> Unit
 ) {
     Column(
@@ -598,242 +791,90 @@ fun ProfileHeader(
                 ) {
                     Text(
                         text = "Edit Profile",
-                        fontSize = 13.sp,
-                        fontWeight = FontWeight.SemiBold,
-                        color = FilmverseOffWhite.copy(alpha = 0.75f)
+                        fontSize = 22.sp,
+                        fontWeight = FontWeight.Light,
+                        color = FilmverseLightGray,
+                        letterSpacing = 0.2.sp
                     )
                 }
             }
         }
 
-        // Bio Section
-        Spacer(modifier = Modifier.height(24.dp))
+    }
+}
 
+/**
+ * 2-Card Button Stat Item: Favorites & Watchlist
+ * Desain mengikuti card tombol di bawahnya: background gelap, rounded 16dp,
+ * ikon dalam lingkaran di atas, judul & subjudul di bawah, dan panah chevron.
+ */
+@Composable
+fun ProfileStatCard(
+    modifier: Modifier = Modifier,
+    icon: ImageVector,
+    title: String,
+    count: Int,
+    onClick: () -> Unit
+) {
+    Card(
+        modifier = modifier
+            .clip(RoundedCornerShape(16.dp))
+            .clickable(onClick = onClick),
+        shape = RoundedCornerShape(16.dp),
+        colors = CardDefaults.cardColors(
+            containerColor = FilmverseOffWhite.copy(alpha = 0.03f)
+        )
+    ) {
         Column(
             modifier = Modifier
                 .fillMaxWidth()
-                .border(
-                    width = 1.dp,
-                    color = FilmverseOffWhite.copy(alpha = 0.05f),
-                    shape = RoundedCornerShape(12.dp)
-                )
                 .padding(16.dp),
-            verticalArrangement = Arrangement.spacedBy(8.dp)
+            verticalArrangement = Arrangement.spacedBy(14.dp)
         ) {
-            Text(
-                text = "Bio",
-                fontSize = 9.sp,
-                fontWeight = FontWeight.SemiBold,
-                color = FilmverseOffWhite.copy(alpha = 0.4f),
-                letterSpacing = 0.5.sp
-            )
-            val isNone = bio.isBlank() || bio.equals("None", ignoreCase = true)
-            if (isNone) {
-                Text(
-                    text = "None",
-                    style = MaterialTheme.typography.headlineMedium,
-                    color = FilmverseLightGray,
-                    fontWeight = FontWeight.Light,
-                    letterSpacing = 0.2.sp
-                )
-            } else {
-                Text(
-                    text = bio,
-                    fontSize = 13.sp,
-                    fontWeight = FontWeight.Light,
-                    color = FilmverseOffWhite.copy(alpha = 0.7f),
-                    lineHeight = 20.sp,
-                    letterSpacing = 0.3.sp
-                )
-            }
-        }
-
-    }
-}
-
-/**
- * Profile Stats Section
- */
-@Composable
-fun ProfileStatsSection(
-    favoriteCount: Int,
-    watchlistCount: Int
-) {
-    Row(
-        modifier = Modifier
-            .fillMaxWidth()
-            .padding(horizontal = 20.dp)
-            .padding(top = 8.dp, bottom = 20.dp)
-            .border(
-                width = 1.dp,
-                color = FilmverseOffWhite.copy(alpha = 0.05f),
-                shape = RoundedCornerShape(0.dp)
-            ),
-        horizontalArrangement = Arrangement.SpaceEvenly
-    ) {
-        // Favorites
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .padding(vertical = 20.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            Text(
-                text = favoriteCount.toString(),
-                fontSize = 36.sp,
-                fontWeight = FontWeight.ExtraLight,
-                color = FilmverseOffWhite
-            )
-            Text(
-                text = "Favorites",
-                fontSize = 9.sp,
-                fontWeight = FontWeight.Medium,
-                color = FilmverseOffWhite.copy(alpha = 0.4f),
-                letterSpacing = 0.5.sp
-            )
-        }
-        
-        // Vertical gradient divider
-        Box(
-            modifier = Modifier
-                .width(1.dp)
-                .height(40.dp)
-                .align(Alignment.CenterVertically)
-                .background(
-                    Brush.verticalGradient(
-                        colors = listOf(
-                            Color.Transparent,
-                            FilmverseOffWhite.copy(alpha = 0.1f),
-                            Color.Transparent
-                        )
-                    )
-                )
-        )
-        
-        // Watchlist
-        Column(
-            modifier = Modifier
-                .weight(1f)
-                .padding(vertical = 20.dp),
-            horizontalAlignment = Alignment.CenterHorizontally,
-            verticalArrangement = Arrangement.spacedBy(4.dp)
-        ) {
-            Text(
-                text = watchlistCount.toString(),
-                fontSize = 36.sp,
-                fontWeight = FontWeight.ExtraLight,
-                color = FilmverseOffWhite
-            )
-            Text(
-                text = "Watchlist",
-                fontSize = 9.sp,
-                fontWeight = FontWeight.Medium,
-                color = FilmverseOffWhite.copy(alpha = 0.4f),
-                letterSpacing = 0.5.sp
-            )
-        }
-    }
-}
-
-/**
- * Collections Section
- */
-@Composable
-fun CollectionsSection(
-    favoriteCount: Int,
-    watchlistCount: Int,
-    onFavoriteClick: () -> Unit,
-    onWatchlistClick: () -> Unit,
-    onSearchHistoryClick: () -> Unit,
-    onSettingsClick: () -> Unit
-) {
-    Column(
-        modifier = Modifier.padding(horizontal = 20.dp, vertical = 16.dp)
-    ) {
-        // Section Header
-        Text(
-            text = "Collections",
-            fontSize = 12.sp,
-            fontWeight = FontWeight.SemiBold,
-            color = FilmverseOffWhite.copy(alpha = 0.4f),
-            letterSpacing = 0.5.sp
-        )
-        
-        Spacer(modifier = Modifier.height(16.dp))
-        
-        // Favorites - Large Card
-        Card(
-            modifier = Modifier
-                .fillMaxWidth()
-                .height(160.dp)
-                .clickable { onFavoriteClick() },
-            shape = RoundedCornerShape(16.dp),
-            colors = CardDefaults.cardColors(
-                containerColor = FilmverseOffWhite.copy(alpha = 0.03f)
-            )
-        ) {
-            Box(
-                modifier = Modifier
-                    .fillMaxSize()
-                    .padding(24.dp)
+            Row(
+                modifier = Modifier.fillMaxWidth(),
+                horizontalArrangement = Arrangement.SpaceBetween,
+                verticalAlignment = Alignment.CenterVertically
             ) {
-                Column(
-                    modifier = Modifier.align(Alignment.TopStart),
-                    verticalArrangement = Arrangement.spacedBy(16.dp)
+                Box(
+                    modifier = Modifier
+                        .size(40.dp)
+                        .clip(CircleShape)
+                        .background(FilmverseOffWhite.copy(alpha = 0.05f)),
+                    contentAlignment = Alignment.Center
                 ) {
                     Icon(
-                        imageVector = Icons.Filled.Favorite,
-                        contentDescription = "Favorites",
-                        tint = FilmverseOffWhite.copy(alpha = 0.4f),
-                        modifier = Modifier.size(32.dp)
+                        imageVector = icon,
+                        contentDescription = title,
+                        tint = FilmverseOffWhite.copy(alpha = 0.6f),
+                        modifier = Modifier.size(18.dp)
                     )
-                    Column {
-                        Text(
-                            text = "Favorites",
-                            fontSize = 20.sp,
-                            fontWeight = FontWeight.Light,
-                            color = FilmverseOffWhite
-                        )
-                        Text(
-                            text = "$favoriteCount Titles saved",
-                            fontSize = 11.sp,
-                            color = FilmverseOffWhite.copy(alpha = 0.4f)
-                        )
-                    }
                 }
+
+                Icon(
+                    imageVector = Icons.Filled.ChevronRight,
+                    contentDescription = "Navigate",
+                    tint = FilmverseOffWhite.copy(alpha = 0.3f),
+                    modifier = Modifier.size(14.dp)
+                )
+            }
+
+            Column(
+                verticalArrangement = Arrangement.spacedBy(2.dp)
+            ) {
+                Text(
+                    text = title,
+                    fontSize = 14.sp,
+                    fontWeight = FontWeight.Medium,
+                    color = FilmverseOffWhite
+                )
+                Text(
+                    text = "$count film",
+                    fontSize = 10.sp,
+                    color = FilmverseOffWhite.copy(alpha = 0.4f)
+                )
             }
         }
-        
-        Spacer(modifier = Modifier.height(12.dp))
-        
-        // Watchlist - Compact Card
-        MinimalCollectionItem(
-            icon = Icons.Filled.BookmarkBorder,
-            title = "Watchlist",
-            subtitle = "$watchlistCount Titles",
-            onClick = onWatchlistClick
-        )
-        
-        Spacer(modifier = Modifier.height(12.dp))
-        
-        // Search History - Compact Card
-        MinimalCollectionItem(
-            icon = Icons.Filled.History,
-            title = "Search History",
-            subtitle = "View recent activity",
-            onClick = onSearchHistoryClick
-        )
-        
-        Spacer(modifier = Modifier.height(12.dp))
-        
-        // Setting - Compact Card (item paling bawah di section Collections)
-        MinimalCollectionItem(
-            icon = Icons.Filled.Settings,
-            title = "Setting",
-            subtitle = "App preferences",
-            onClick = onSettingsClick
-        )
     }
 }
 
@@ -900,6 +941,56 @@ fun MinimalCollectionItem(
                 contentDescription = "Navigate",
                 tint = FilmverseOffWhite.copy(alpha = 0.3f),
                 modifier = Modifier.size(12.dp)
+            )
+        }
+    }
+}
+
+/**
+ * Text Menu Item minimalis (Letterboxd-style sesuai spesifikasi image):
+ * - Judul menu di kiri
+ * - Angka (count) dan ikon chevron > di kanan
+ * - Ukuran font, warna, dan icon seragam
+ */
+@Composable
+fun ProfileTextMenuItem(
+    title: String,
+    count: Int? = null,
+    onClick: () -> Unit
+) {
+    Row(
+        modifier = Modifier
+            .fillMaxWidth()
+            .clickable(onClick = onClick)
+            .padding(horizontal = 20.dp, vertical = 15.dp),
+        horizontalArrangement = Arrangement.SpaceBetween,
+        verticalAlignment = Alignment.CenterVertically
+    ) {
+        Text(
+            text = title,
+            fontSize = 16.sp,
+            fontWeight = FontWeight.Normal,
+            color = FilmverseOffWhite.copy(alpha = 0.85f),
+            letterSpacing = 0.2.sp
+        )
+
+        Row(
+            verticalAlignment = Alignment.CenterVertically,
+            horizontalArrangement = Arrangement.spacedBy(10.dp)
+        ) {
+            if (count != null) {
+                Text(
+                    text = count.toString(),
+                    fontSize = 15.sp,
+                    fontWeight = FontWeight.Normal,
+                    color = FilmverseOffWhite.copy(alpha = 0.45f)
+                )
+            }
+            Icon(
+                imageVector = Icons.Filled.ChevronRight,
+                contentDescription = null,
+                tint = FilmverseOffWhite.copy(alpha = 0.35f),
+                modifier = Modifier.size(16.dp)
             )
         }
     }

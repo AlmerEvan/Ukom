@@ -52,7 +52,7 @@ class AvailabilityMapperTest {
             availability.sections.any { it.type == AvailabilityType.CINEMAS }
         )
         assertEquals(
-            listOf("XXI", "CGV", "Cinepolis"),
+            listOf("Cinema XXI", "CGV Cinemas", "Cinépolis"),
             availability.sections.first { it.type == AvailabilityType.CINEMAS }.providers.map { it.name }
         )
     }

@@ -30,7 +30,28 @@ data class FilmReview(
     val createdAt: String = "",
 
     @SerialName("date")
-    val date: String = ""
+    val date: String = "",
+
+    @SerialName("likes_count")
+    val likesCount: Int = 0,
+
+    @SerialName("is_liked")
+    val isLiked: Boolean = false,
+
+    @SerialName("comments_count")
+    val commentsCount: Int = 0
+)
+
+@Serializable
+data class ToggleReviewLikeResponse(
+    @SerialName("success")
+    val success: Boolean = true,
+
+    @SerialName("is_liked")
+    val isLiked: Boolean = false,
+
+    @SerialName("likes_count")
+    val likesCount: Int = 0
 )
 
 @Serializable

@@ -10,8 +10,12 @@ import androidx.compose.foundation.layout.Spacer
 import androidx.compose.foundation.layout.fillMaxWidth
 import androidx.compose.foundation.layout.height
 import androidx.compose.foundation.layout.padding
+import androidx.compose.foundation.layout.size
 import androidx.compose.foundation.layout.width
+import androidx.compose.material.icons.Icons
+import androidx.compose.material.icons.automirrored.filled.KeyboardArrowRight
 import androidx.compose.material3.HorizontalDivider
+import androidx.compose.material3.Icon
 import androidx.compose.material3.MaterialTheme
 import androidx.compose.material3.Text
 import androidx.compose.material3.TextButton
@@ -35,15 +39,18 @@ import com.example.filmversefe.ui.theme.FilmverseOffWhite
 import com.example.filmversefe.ui.utils.LocaleNames
 
 /**
- * Section "Cast, Crew & Details" pada detail screen.
+ * Section "Cast, Crew, Details & Genre" pada detail screen.
  *
- * Berisi 3 tab: Cast, Crew, dan Details. Perpindahan tab langsung tanpa
+ * Berisi 4 tab: Cast, Crew, Details, dan Genre. Perpindahan tab langsung tanpa
  * reload data (semua data sudah diambil dalam satu request detail).
  */
 @Composable
 fun CastCrewDetailsSection(
     film: Film,
-    modifier: Modifier = Modifier
+    modifier: Modifier = Modifier,
+    onGenreClick: (String) -> Unit = {},
+    onPersonClick: (personId: String, name: String, role: String) -> Unit = { _, _, _ -> },
+    onCastHeaderClick: (() -> Unit)? = null
 ) {
     var selectedTab by remember { mutableIntStateOf(0) }
     var showAllCast by remember { mutableStateOf(false) }
@@ -81,16 +88,24 @@ fun CastCrewDetailsSection(
             0 -> CastTabContent(
                 cast = cast,
                 showAll = showAllCast,
-                onShowMore = { showAllCast = true }
+                onShowMore = { showAllCast = true },
+                onPersonClick = onPersonClick,
+                onHeaderClick = onCastHeaderClick ?: { showAllCast = true }
             )
 
             1 -> CrewTabContent(
                 crewEntries = crewEntries,
                 showAll = showAllCrew,
-                onShowMore = { showAllCrew = true }
+                onShowMore = { showAllCrew = true },
+                onPersonClick = onPersonClick
             )
 
-            else -> DetailsTabContent(film = film)
+            2 -> DetailsTabContent(film = film)
+
+            else -> GenreTabContent(
+                genres = film.genres,
+                onGenreClick = onGenreClick
+            )
         }
     }
 }
@@ -102,13 +117,28 @@ fun CastCrewDetailsSection(
 @Composable
 private fun rememberCastEntries(film: Film): List<CastEntry> {
     return remember(film) {
-        val fromCredits = film.credits?.cast.orEmpty().map {
-            CastEntry(name = it.name, character = it.character)
+        val fromCredits = film.credits?.cast.orEmpty().mapNotNull { credit ->
+            if (credit.name.isBlank()) return@mapNotNull null
+            val resolvedId = credit.personId
+                ?: film.cast.find { it.name.equals(credit.name, ignoreCase = true) }?.personId
+                ?: (if (credit.id != 0) credit.id.toString() else null)
+                ?: credit.name
+            CastEntry(
+                personId = resolvedId,
+                name = credit.name,
+                character = credit.character
+            )
         }
         if (fromCredits.isNotEmpty()) {
             fromCredits
         } else {
-            film.cast.map { CastEntry(name = it.name, character = it.characterName) }
+            film.cast.map {
+                CastEntry(
+                    personId = it.personId.ifBlank { it.name },
+                    name = it.name,
+                    character = it.characterName
+                )
+            }
         }
     }
 }
@@ -117,6 +147,7 @@ private fun rememberCastEntries(film: Film): List<CastEntry> {
  * Data crew satu orang: nama + jabatan.
  */
 private data class CrewEntry(
+    val personId: String,
     val name: String,
     val job: String
 )
@@ -129,14 +160,32 @@ private data class CrewEntry(
 @Composable
 private fun rememberCrewEntries(film: Film): List<CrewEntry> {
     return remember(film) {
-        val directorEntries = film.director?.let {
-            listOf(CrewEntry(name = it.name.trim(), job = "Director"))
+        val directorEntries = film.director?.let { dir ->
+            listOf(
+                CrewEntry(
+                    personId = dir.personId.ifBlank { dir.name },
+                    name = dir.name.trim(),
+                    job = "Director"
+                )
+            )
         } ?: emptyList()
 
         val fromCredits = film.credits?.crew.orEmpty()
             .filter { it.job.isNotBlank() && it.job.trim() in RELEVANT_CREW_JOBS }
-            .map { CrewEntry(name = it.name.trim(), job = it.job.trim()) }
-            .filter { it.name.isNotBlank() }
+            .mapNotNull { credit ->
+                if (credit.name.isBlank()) return@mapNotNull null
+                val isDirectorJob = credit.job.equals("Director", ignoreCase = true)
+                val resolvedId = credit.personId
+                    ?: (if (isDirectorJob && film.director?.name.equals(credit.name, ignoreCase = true)) film.director?.personId else null)
+                    ?: (if (credit.id != 0) credit.id.toString() else null)
+                    ?: credit.name
+
+                CrewEntry(
+                    personId = resolvedId,
+                    name = credit.name.trim(),
+                    job = credit.job.trim()
+                )
+            }
 
         (directorEntries + fromCredits)
             .distinctBy { "${it.name.lowercase()}|${it.job.lowercase()}" }
@@ -159,7 +208,7 @@ private fun rememberCrewEntries(film: Film): List<CrewEntry> {
 }
 
 /** Label tab yang tersedia. */
-private val DetailTabs = listOf("Cast", "Crew", "Details")
+private val DetailTabs = listOf("Cast", "Crew", "Details", "Genre")
 
 /** Jumlah baris cast yang ditampilkan sebelum diperluas. */
 private const val CAST_INITIAL_COUNT = 9
@@ -221,17 +270,17 @@ private fun DetailTab(
 
 /**
  * Tab Cast: nama aktor + karakter/peran.
- *
- * Tanpa foto & tanpa chevron karena belum ada halaman detail aktor.
  */
 @Composable
 private fun CastTabContent(
     cast: List<CastEntry>,
     showAll: Boolean,
-    onShowMore: () -> Unit
+    onShowMore: () -> Unit,
+    onPersonClick: (personId: String, name: String, role: String) -> Unit = { _, _, _ -> },
+    onHeaderClick: () -> Unit = {}
 ) {
     if (cast.isEmpty()) {
-        DetailEmptyState("Belum ada data cast")
+        DetailEmptyState("No cast data yet")
         return
     }
 
@@ -242,7 +291,9 @@ private fun CastTabContent(
         visible.forEachIndexed { index, person ->
             DetailListRow(
                 title = person.name,
-                subtitle = person.character.takeIf { it.isNotBlank() }
+                subtitle = person.character.takeIf { it.isNotBlank() },
+                showArrow = true,
+                onClick = { onPersonClick(person.personId, person.name, "cast") }
             )
 
             if (index < visible.lastIndex) {
@@ -278,7 +329,8 @@ private fun CastTabContent(
 private fun CrewTabContent(
     crewEntries: List<CrewEntry>,
     showAll: Boolean,
-    onShowMore: () -> Unit
+    onShowMore: () -> Unit,
+    onPersonClick: (personId: String, name: String, role: String) -> Unit = { _, _, _ -> }
 ) {
     if (crewEntries.isEmpty()) {
         DetailEmptyState("None")
@@ -290,9 +342,14 @@ private fun CrewTabContent(
 
     Column(modifier = Modifier.fillMaxWidth()) {
         visible.forEachIndexed { index, person ->
+            val isDirector = person.job.equals("Director", ignoreCase = true)
             DetailListRow(
                 title = person.name,
-                subtitle = person.job.ifBlank { "None" }
+                subtitle = person.job.ifBlank { "None" },
+                showArrow = isDirector,
+                onClick = if (isDirector) {
+                    { onPersonClick(person.personId, person.name, "director") }
+                } else null
             )
 
             if (index < visible.lastIndex) {
@@ -453,36 +510,105 @@ private fun DetailsTabContent(film: Film) {
 }
 
 /**
- * Baris nama + peran (dipakai pada tab Cast).
+ * Tab Genre: daftar genre film yang dipilih dengan tombol chevron (>) untuk navigasi ke daftar film genre tersebut.
+ */
+@Composable
+private fun GenreTabContent(
+    genres: List<String>,
+    onGenreClick: (String) -> Unit
+) {
+    if (genres.isEmpty()) {
+        DetailEmptyState("None")
+        return
+    }
+
+    Column(modifier = Modifier.fillMaxWidth()) {
+        genres.forEachIndexed { index, genre ->
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .clickable { onGenreClick(genre) }
+                    .padding(horizontal = 24.dp, vertical = 14.dp),
+                verticalAlignment = Alignment.CenterVertically,
+                horizontalArrangement = Arrangement.SpaceBetween
+            ) {
+                Text(
+                    text = genre,
+                    style = MaterialTheme.typography.bodyLarge,
+                    color = FilmverseOffWhite,
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis,
+                    modifier = Modifier.weight(1f)
+                )
+
+                Icon(
+                    imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                    contentDescription = "View $genre films",
+                    tint = FilmverseLightGray.copy(alpha = 0.6f),
+                    modifier = Modifier.size(20.dp)
+                )
+            }
+
+            if (index < genres.lastIndex) {
+                HorizontalDivider(
+                    color = FilmverseBorder.copy(alpha = 0.35f),
+                    thickness = 0.5.dp
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Baris nama + peran (dipakai pada tab Cast dan Crew).
+ * Menampilkan panah chevron (>) jika showArrow = true (hanya untuk Cast dan Director).
  */
 @Composable
 private fun DetailListRow(
     title: String,
-    subtitle: String?
+    subtitle: String?,
+    showArrow: Boolean = false,
+    onClick: (() -> Unit)? = null
 ) {
-    Column(
+    Row(
         modifier = Modifier
             .fillMaxWidth()
-            .padding(horizontal = 24.dp, vertical = 14.dp)
+            .then(if (onClick != null) Modifier.clickable(onClick = onClick) else Modifier)
+            .padding(horizontal = 24.dp, vertical = 14.dp),
+        verticalAlignment = Alignment.CenterVertically,
+        horizontalArrangement = Arrangement.SpaceBetween
     ) {
-        Text(
-            text = title,
-            fontSize = 16.sp,
-            fontWeight = FontWeight.Medium,
-            color = FilmverseOffWhite,
-            maxLines = 1,
-            overflow = TextOverflow.Ellipsis
-        )
-
-        if (!subtitle.isNullOrBlank()) {
-            Spacer(modifier = Modifier.height(2.dp))
+        Column(
+            modifier = Modifier.weight(1f)
+        ) {
             Text(
-                text = subtitle,
-                fontSize = 13.sp,
-                fontWeight = FontWeight.Light,
-                color = FilmverseLightGray.copy(alpha = 0.8f),
+                text = title,
+                fontSize = 16.sp,
+                fontWeight = FontWeight.Medium,
+                color = FilmverseOffWhite,
                 maxLines = 1,
                 overflow = TextOverflow.Ellipsis
+            )
+
+            if (!subtitle.isNullOrBlank()) {
+                Spacer(modifier = Modifier.height(2.dp))
+                Text(
+                    text = subtitle,
+                    fontSize = 13.sp,
+                    fontWeight = FontWeight.Light,
+                    color = FilmverseLightGray.copy(alpha = 0.8f),
+                    maxLines = 1,
+                    overflow = TextOverflow.Ellipsis
+                )
+            }
+        }
+
+        if (showArrow) {
+            Icon(
+                imageVector = Icons.AutoMirrored.Filled.KeyboardArrowRight,
+                contentDescription = "View $title filmography",
+                tint = FilmverseLightGray.copy(alpha = 0.6f),
+                modifier = Modifier.size(20.dp)
             )
         }
     }
@@ -523,8 +649,9 @@ private data class DetailGroup(
     val values: List<String>
 )
 
-/** Satu baris cast (nama + karakter/peran). */
+/** Satu baris cast (id + nama + karakter/peran). */
 private data class CastEntry(
+    val personId: String,
     val name: String,
     val character: String
 )

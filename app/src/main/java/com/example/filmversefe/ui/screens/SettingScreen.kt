@@ -28,6 +28,9 @@ fun SettingScreen(
     onAboutClick: () -> Unit = {},
     onPrivacyClick: () -> Unit = {},
     onTermsClick: () -> Unit = {},
+    onChangePasswordClick: () -> Unit = {},
+    onNotificationsClick: () -> Unit = {},
+    onDeleteAccountClick: () -> Unit = {},
     modifier: Modifier = Modifier
 ) {
     Column(
@@ -59,30 +62,6 @@ fun SettingScreen(
                 .padding(horizontal = 32.dp),
             verticalArrangement = Arrangement.Top
         ) {
-            // Profile
-            item {
-                MinimalSettingItemWithSubtitle(
-                    icon = Icons.Default.Person,
-                    title = "Profile",
-                    subtitle = "View and edit your profile",
-                    onClick = onProfileClick
-                )
-            }
-            
-            item {
-                HorizontalDivider(
-                    color = FilmverseOffWhite.copy(alpha = 0.08f),
-                    thickness = 0.5.dp
-                )
-            }
-            
-            item {
-                HorizontalDivider(
-                    color = FilmverseOffWhite.copy(alpha = 0.08f),
-                    thickness = 0.5.dp
-                )
-            }
-            
             // About
             item {
                 MinimalSettingItem(
@@ -92,13 +71,8 @@ fun SettingScreen(
                     onClick = onAboutClick
                 )
             }
-            
-            item {
-                HorizontalDivider(
-                    color = FilmverseOffWhite.copy(alpha = 0.08f),
-                    thickness = 0.5.dp
-                )
-            }
+
+            item { SettingDivider() }
             
             // Privacy Policy
             item {
@@ -126,10 +100,58 @@ fun SettingScreen(
                     onClick = onTermsClick
                 )
             }
+
+            item { SettingDivider() }
+
+            // Change Password
+            item {
+                MinimalSettingItemWithSubtitle(
+                    icon = Icons.Default.Lock,
+                    title = "Change Password",
+                    subtitle = "Update your account password",
+                    onClick = onChangePasswordClick
+                )
+            }
+
+            item { SettingDivider() }
+
+            // Delete account
+            item {
+                Row(
+                    modifier = Modifier
+                        .fillMaxWidth()
+                        .clickable(onClick = onDeleteAccountClick)
+                        .padding(vertical = 24.dp),
+                    horizontalArrangement = Arrangement.spacedBy(20.dp),
+                    verticalAlignment = Alignment.CenterVertically
+                ) {
+                    Icon(
+                        imageVector = Icons.Default.DeleteForever,
+                        contentDescription = "Delete account",
+                        tint = FilmverseCrimsonRed,
+                        modifier = Modifier.size(24.dp)
+                    )
+                    Text(
+                        text = "Delete Account",
+                        style = MaterialTheme.typography.titleMedium,
+                        fontWeight = FontWeight.Medium,
+                        fontSize = 18.sp,
+                        color = FilmverseCrimsonRed
+                    )
+                }
+            }
         }
         
 
     }
+}
+
+@Composable
+private fun SettingDivider() {
+    HorizontalDivider(
+        color = FilmverseOffWhite.copy(alpha = 0.08f),
+        thickness = 0.5.dp
+    )
 }
 
 

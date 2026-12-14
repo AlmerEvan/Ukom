@@ -41,12 +41,12 @@ class WatchlistViewModel(
     /**
      * Load watchlist films from repository
      */
-    fun loadWatchlist() {
+    fun loadWatchlist(userId: String? = null) {
         viewModelScope.launch {
             isLoading = true
             errorMessage = null
             try {
-                watchlistFilms = repository.fetchWatchlistFilms()
+                watchlistFilms = repository.fetchWatchlistFilms(userId)
             } catch (e: Exception) {
                 errorMessage = "Failed to load watchlist: ${e.message}"
             } finally {

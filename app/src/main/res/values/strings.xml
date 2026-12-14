@@ -1,3 +1,18 @@
 <resources>
     <string name="app_name">FilmVerseFe</string>
+    <string name="sales_report_title">Sales Report</string>
+    <string name="sales_report_from">From</string>
+    <string name="sales_report_to">To</string>
+    <string name="sales_report_view_report">View Report</string>
+    <string name="sales_report_revenue">Revenue</string>
+    <string name="sales_report_tickets_sold">Tickets Sold</string>
+    <string name="sales_report_transactions">Transactions</string>
+    <string name="sales_report_top_films">Top Films</string>
+    <string name="sales_report_daily_trend">Daily Trend</string>
+    <string name="sales_report_empty">No sales data available for this period.</string>
+    <string name="no_internet_connection">No internet connection</string>
+    <string name="error_occurred">An error occurred</string>
+    <string name="retry">Retry</string>
+    <string name="empty_studios">No studios available. Tap + to add.</string>
+    <string name="empty_showtimes">No showtimes scheduled. Tap + to add.</string>
 </resources>

@@ -12,12 +12,14 @@ import androidx.compose.foundation.layout.*
 import androidx.compose.foundation.lazy.grid.GridCells
 import androidx.compose.foundation.lazy.grid.LazyVerticalGrid
 import androidx.compose.foundation.rememberScrollState
+import androidx.compose.foundation.shape.CircleShape
 import androidx.compose.foundation.shape.RoundedCornerShape
 import androidx.compose.foundation.verticalScroll
 import androidx.compose.material.icons.Icons
 import androidx.compose.material.icons.filled.Movie
 import androidx.compose.material3.Card
 import androidx.compose.material3.CardDefaults
+import androidx.compose.material3.CircularProgressIndicator // BARU
 import androidx.compose.material3.HorizontalDivider
 import androidx.compose.material3.Icon
 import androidx.compose.material3.Text
@@ -31,6 +33,7 @@ import androidx.compose.ui.geometry.Offset
 import androidx.compose.ui.graphics.Brush
 import androidx.compose.ui.graphics.Color
 import androidx.compose.ui.graphics.Shape
+import androidx.compose.ui.graphics.StrokeCap // BARU
 import androidx.compose.ui.text.font.FontWeight
 import androidx.compose.ui.unit.dp
 import androidx.compose.ui.unit.sp
@@ -91,7 +94,24 @@ fun ShimmerBox(
 }
 
 /**
- * Teks loading dinonaktifkan dengan animasi pulsa untuk tombol auth / submit.
+ * Spinner loading indeterminate untuk tombol aplikasi. // BARU
+ * CircularProgressIndicator Material3 16dp, strokeWidth 2dp, putih, strokeCap Round.
+ */
+@Composable
+fun ButtonLoadingSpinner( // BARU
+    modifier: Modifier = Modifier // BARU
+) { // BARU
+    CircularProgressIndicator( // BARU
+        modifier = modifier.size(16.dp), // BARU
+        color = Color.White, // BARU
+        strokeWidth = 2.dp, // BARU
+        trackColor = Color.Transparent, // BARU
+        strokeCap = StrokeCap.Round // BARU
+    ) // BARU
+} // BARU
+
+/**
+ * Teks loading statis untuk tombol auth / submit. // DIUBAH
  */
 @Composable
 fun ButtonShimmerText(
@@ -102,23 +122,13 @@ fun ButtonShimmerText(
     fontWeight: FontWeight = FontWeight.Bold,
     letterSpacing: androidx.compose.ui.unit.TextUnit = androidx.compose.ui.unit.TextUnit.Unspecified
 ) {
-    val transition = rememberInfiniteTransition(label = "button_pulse")
-    val alphaAnim by transition.animateFloat(
-        initialValue = 0.6f,
-        targetValue = 1.0f,
-        animationSpec = infiniteRepeatable(
-            animation = tween(durationMillis = 650, easing = LinearEasing),
-            repeatMode = RepeatMode.Reverse
-        ),
-        label = "alpha"
-    )
-
+    // DIHAPUS: rememberInfiniteTransition dan alphaAnim untuk animasi alpha/warna teks tombol dihapus
     Text(
         text = text,
         style = style,
         fontWeight = fontWeight,
         letterSpacing = letterSpacing,
-        color = color.copy(alpha = alphaAnim),
+        color = color, // DIUBAH: warna teks tetap dan tidak dianimasikan
         modifier = modifier
     )
 }
@@ -203,6 +213,28 @@ fun PosterGridSkeleton(
 }
 
 /**
+ * Skeleton grid 4 kolom untuk WatchedScreen dan RelatedSimilarFilmsScreen.
+ */
+@Composable
+fun PosterGridSkeleton4Col(
+    modifier: Modifier = Modifier,
+    count: Int = 16
+) {
+    LazyVerticalGrid(
+        columns = GridCells.Fixed(4),
+        contentPadding = PaddingValues(horizontal = 12.dp, vertical = 10.dp),
+        horizontalArrangement = Arrangement.spacedBy(6.dp),
+        verticalArrangement = Arrangement.spacedBy(8.dp),
+        modifier = modifier.fillMaxSize(),
+        userScrollEnabled = false
+    ) {
+        items(count) {
+            PosterCardSkeleton()
+        }
+    }
+}
+
+/**
  * Skeleton daftar hasil pencarian SearchScreen.
  * Meniru poster di kiri (72x108dp) dan teks judul + tahun di kanan.
  */
@@ -258,6 +290,143 @@ fun SearchListSkeleton(
 
             HorizontalDivider(
                 color = FilmverseBorder.copy(alpha = 0.4f),
+                thickness = 0.5.dp
+            )
+        }
+    }
+}
+
+/**
+ * Skeleton untuk Cast / Director dan User.
+ * Meniru avatar bulat 56dp di kiri dan dua baris teks skeleton di kanan.
+ */
+@Composable
+fun PeopleListSkeleton(
+    modifier: Modifier = Modifier,
+    count: Int = 5
+) {
+    val brush = rememberShimmerBrush()
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        repeat(count) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                Box(
+                    modifier = Modifier
+                        .size(56.dp)
+                        .clip(CircleShape)
+                        .background(brush)
+                )
+
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(8.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth(0.5f)
+                            .height(18.dp)
+                            .clip(RoundedCornerShape(4.dp))
+                            .background(brush)
+                    )
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth(0.3f)
+                            .height(14.dp)
+                            .clip(RoundedCornerShape(4.dp))
+                            .background(brush)
+                    )
+                }
+            }
+
+            HorizontalDivider(
+                color = FilmverseBorder.copy(alpha = 0.4f),
+                thickness = 0.5.dp
+            )
+        }
+    }
+}
+
+/**
+ * Skeleton untuk NotificationScreen.
+ * Meniru avatar/ikon bulat di kiri (48dp), dua baris teks + waktu di tengah, dan opsional poster di kanan.
+ */
+@Composable
+fun NotificationListSkeleton(
+    modifier: Modifier = Modifier,
+    count: Int = 6
+) {
+    val brush = rememberShimmerBrush()
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 24.dp, vertical = 8.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        repeat(count) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(16.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                // Circle Icon / Avatar
+                Box(
+                    modifier = Modifier
+                        .size(48.dp)
+                        .clip(CircleShape)
+                        .background(brush)
+                )
+
+                // Text lines
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth(0.6f)
+                            .height(16.dp)
+                            .clip(RoundedCornerShape(4.dp))
+                            .background(brush)
+                    )
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth(0.85f)
+                            .height(13.dp)
+                            .clip(RoundedCornerShape(4.dp))
+                            .background(brush)
+                    )
+                    Box(
+                        modifier = Modifier
+                            .width(60.dp)
+                            .height(11.dp)
+                            .clip(RoundedCornerShape(4.dp))
+                            .background(brush)
+                    )
+                }
+
+                // Poster thumbnail
+                Box(
+                    modifier = Modifier
+                        .size(width = 40.dp, height = 58.dp)
+                        .clip(RoundedCornerShape(4.dp))
+                        .background(brush)
+                )
+            }
+
+            HorizontalDivider(
+                color = FilmverseBorder.copy(alpha = 0.35f),
                 thickness = 0.5.dp
             )
         }
@@ -530,6 +699,208 @@ fun AvailabilitySkeleton(
                             .background(brush)
                     )
                 }
+            }
+        }
+    }
+}
+
+/**
+ * Reusable horizontal shimmer brush (bergerak dari kiri ke kanan) untuk dark theme
+ */
+@Composable
+fun rememberHorizontalShimmerBrush(): Brush {
+    val transition = rememberInfiniteTransition(label = "horizontal_shimmer")
+    val translateAnim by transition.animateFloat(
+        initialValue = -400f,
+        targetValue = 1400f,
+        animationSpec = infiniteRepeatable(
+            animation = tween(durationMillis = 1200, easing = LinearEasing),
+            repeatMode = RepeatMode.Restart
+        ),
+        label = "shimmer_x"
+    )
+
+    return Brush.linearGradient(
+        colors = listOf(
+            FilmverseDarkSlateGray,
+            FilmverseDarkSlateGray.copy(alpha = 0.95f),
+            FilmverseBorder.copy(alpha = 0.8f),
+            FilmverseOffWhite.copy(alpha = 0.08f),
+            FilmverseBorder.copy(alpha = 0.8f),
+            FilmverseDarkSlateGray.copy(alpha = 0.95f),
+            FilmverseDarkSlateGray
+        ),
+        start = Offset(translateAnim - 400f, 0f),
+        end = Offset(translateAnim + 400f, 0f)
+    )
+}
+
+/**
+ * Shimmer skeleton list untuk ReviewScreen
+ * Menyerupai baris judul, baris bintang, kotak poster di kiri (33% lebar), dan beberapa baris teks di kanan.
+ */
+@Composable
+fun ReviewListSkeleton(
+    modifier: Modifier = Modifier,
+    count: Int = 4
+) {
+    val brush = rememberHorizontalShimmerBrush()
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 16.dp, vertical = 14.dp),
+        verticalArrangement = Arrangement.spacedBy(20.dp)
+    ) {
+        repeat(count) {
+            Column(modifier = Modifier.fillMaxWidth()) {
+                // 1. Baris judul & tahun
+                Box(
+                    modifier = Modifier
+                        .fillMaxWidth(0.65f)
+                        .height(18.dp)
+                        .clip(RoundedCornerShape(4.dp))
+                        .background(brush)
+                )
+
+                Spacer(modifier = Modifier.height(8.dp))
+
+                // 2. Baris bintang
+                Row(horizontalArrangement = Arrangement.spacedBy(3.dp)) {
+                    repeat(5) {
+                        Box(
+                            modifier = Modifier
+                                .size(11.dp)
+                                .clip(RoundedCornerShape(2.dp))
+                                .background(brush)
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(10.dp))
+
+                // 3. Baris isi: Poster (kiri ~33%) + teks review (kanan)
+                Row(
+                    modifier = Modifier.fillMaxWidth(),
+                    horizontalArrangement = Arrangement.spacedBy(14.dp)
+                ) {
+                    // Kotak poster
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth(0.33f)
+                            .aspectRatio(2f / 3f)
+                            .clip(RoundedCornerShape(4.dp))
+                            .background(brush)
+                    )
+
+                    // Garis teks review
+                    Column(
+                        modifier = Modifier.weight(1f),
+                        verticalArrangement = Arrangement.spacedBy(8.dp)
+                    ) {
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth()
+                                .height(13.dp)
+                                .clip(RoundedCornerShape(3.dp))
+                                .background(brush)
+                        )
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth(0.92f)
+                                .height(13.dp)
+                                .clip(RoundedCornerShape(3.dp))
+                                .background(brush)
+                        )
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth(0.78f)
+                                .height(13.dp)
+                                .clip(RoundedCornerShape(3.dp))
+                                .background(brush)
+                        )
+                        Box(
+                            modifier = Modifier
+                                .fillMaxWidth(0.5f)
+                                .height(13.dp)
+                                .clip(RoundedCornerShape(3.dp))
+                                .background(brush)
+                        )
+                    }
+                }
+
+                Spacer(modifier = Modifier.height(18.dp))
+
+                // 4. Garis pemisah tipis
+                HorizontalDivider(
+                    color = FilmverseBorder.copy(alpha = 0.5f),
+                    thickness = 0.5.dp
+                )
+            }
+        }
+    }
+}
+
+/**
+ * Shimmer skeleton list untuk FollowingScreen & FollowerScreen
+ * Menyerupai avatar bulat + baris nama/username + tombol aksi di kanan
+ */
+@Composable
+fun SocialUserListSkeleton(
+    modifier: Modifier = Modifier,
+    count: Int = 6
+) {
+    val brush = rememberHorizontalShimmerBrush()
+    Column(
+        modifier = modifier
+            .fillMaxWidth()
+            .padding(horizontal = 20.dp, vertical = 12.dp),
+        verticalArrangement = Arrangement.spacedBy(16.dp)
+    ) {
+        repeat(count) {
+            Row(
+                modifier = Modifier
+                    .fillMaxWidth()
+                    .padding(vertical = 4.dp),
+                horizontalArrangement = Arrangement.spacedBy(14.dp),
+                verticalAlignment = Alignment.CenterVertically
+            ) {
+                // Avatar bulat
+                Box(
+                    modifier = Modifier
+                        .size(48.dp)
+                        .clip(CircleShape)
+                        .background(brush)
+                )
+
+                // Info nama + username
+                Column(
+                    modifier = Modifier.weight(1f),
+                    verticalArrangement = Arrangement.spacedBy(6.dp)
+                ) {
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth(0.55f)
+                            .height(15.dp)
+                            .clip(RoundedCornerShape(4.dp))
+                            .background(brush)
+                    )
+                    Box(
+                        modifier = Modifier
+                            .fillMaxWidth(0.35f)
+                            .height(12.dp)
+                            .clip(RoundedCornerShape(4.dp))
+                            .background(brush)
+                    )
+                }
+
+                // Tombol aksi kanan (Following / Follow back)
+                Box(
+                    modifier = Modifier
+                        .width(88.dp)
+                        .height(32.dp)
+                        .clip(RoundedCornerShape(16.dp))
+                        .background(brush)
+                )
             }
         }
     }

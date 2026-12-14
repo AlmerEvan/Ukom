@@ -50,6 +50,10 @@ class DetailViewModel(
     var userReview by mutableStateOf<FilmReview?>(null)
         private set
 
+    /** User's rating for this film (synced between MovieOptionsSheet and Review pop-up) */
+    var userRating by mutableStateOf(0f)
+        private set
+
     /** Loading state for reviews */
     var isReviewsLoading by mutableStateOf(false)
         private set
@@ -85,7 +89,11 @@ class DetailViewModel(
             errorMessage = null
 
             try {
-                film = repository.fetchFilmDetail(id)
+                val fetched = repository.fetchFilmDetail(id)
+                film = fetched
+                if (fetched.userRating > 0f) {
+                    userRating = fetched.userRating
+                }
                 loadReviews(id)
             } catch (e: Exception) {
                 errorMessage = "Failed to load film details. Check your connection and try again."
@@ -109,6 +117,7 @@ class DetailViewModel(
                     reviews = res.reviews
                     totalReviews = res.total
                     userReview = res.userReview
+                    res.userReview?.let { userRating = it.rating }
                 }
             } catch (_: Exception) {
                 // Keep existing reviews on error
@@ -116,6 +125,13 @@ class DetailViewModel(
                 isReviewsLoading = false
             }
         }
+    }
+
+    /**
+     * Update user rating in memory (keeps MovieOptionsSheet and Review pop-up in sync)
+     */
+    fun updateUserRating(rating: Float) {
+        userRating = rating
     }
 
     /**
@@ -130,9 +146,11 @@ class DetailViewModel(
         viewModelScope.launch {
             isSubmittingReview = true
             reviewSubmitError = null
+            userRating = rating
             try {
                 val res = repository.submitReview(filmId, rating, reviewText)
                 if (res.success) {
+                    film = film?.copy(isWatched = true, userRating = rating)
                     // Refresh reviews list
                     loadReviews(filmId)
                     onSuccess()
@@ -157,6 +175,7 @@ class DetailViewModel(
             try {
                 val res = repository.deleteReview(filmId)
                 if (res.success) {
+                    userRating = 0f
                     loadReviews(filmId)
                     onSuccess()
                 } else {
@@ -209,6 +228,92 @@ class DetailViewModel(
             } catch (e: Exception) {
                 film = currentFilm
                 errorMessage = "Failed to update watchlist: ${e.message}"
+            }
+        }
+    }
+
+    /**
+     * Toggle watched status
+     */
+    fun toggleWatched() {
+        val currentFilm = film ?: return
+        val optimisticWatched = !currentFilm.isWatched
+        film = currentFilm.copy(
+            isWatched = optimisticWatched,
+            userRating = if (optimisticWatched) userRating else 0f
+        )
+        if (!optimisticWatched) {
+            userRating = 0f
+        }
+        viewModelScope.launch {
+            try {
+                val updatedFilm = repository.toggleWatched(
+                    id = currentFilm.id,
+                    rating = if (optimisticWatched) userRating else null,
+                    isWatched = optimisticWatched
+                )
+                film = updatedFilm
+                userRating = updatedFilm.userRating
+            } catch (e: Exception) {
+                film = currentFilm
+                errorMessage = "Failed to update watched status: ${e.message}"
+            }
+        }
+    }
+
+    /**
+     * Update watched rating persistently to backend
+     */
+    fun updateWatchedRating(rating: Float) {
+        userRating = rating
+        val currentFilm = film ?: return
+        film = currentFilm.copy(isWatched = true, userRating = rating)
+        viewModelScope.launch {
+            try {
+                val updatedFilm = repository.toggleWatched(
+                    id = currentFilm.id,
+                    rating = rating,
+                    isWatched = true
+                )
+                film = updatedFilm
+            } catch (e: Exception) {
+                // Silently keep rating locally
+            }
+        }
+    }
+
+    fun toggleReviewLike(reviewId: Long) {
+        val currentReviews = reviews
+        val index = currentReviews.indexOfFirst { it.id == reviewId }
+        if (index != -1) {
+            val item = currentReviews[index]
+            val newIsLiked = !item.isLiked
+            val newLikesCount = if (newIsLiked) item.likesCount + 1 else maxOf(0, item.likesCount - 1)
+            val updated = item.copy(isLiked = newIsLiked, likesCount = newLikesCount)
+            val mutable = currentReviews.toMutableList()
+            mutable[index] = updated
+            reviews = mutable
+
+            if (userReview?.id == reviewId) {
+                userReview = updated
+            }
+
+            viewModelScope.launch {
+                try {
+                    val res = repository.toggleReviewLike(reviewId)
+                    val confirmed = item.copy(isLiked = res.isLiked, likesCount = res.likesCount)
+                    val confirmedList = reviews.toMutableList()
+                    val idx = confirmedList.indexOfFirst { it.id == reviewId }
+                    if (idx != -1) {
+                        confirmedList[idx] = confirmed
+                        reviews = confirmedList
+                    }
+                    if (userReview?.id == reviewId) {
+                        userReview = confirmed
+                    }
+                } catch (e: Exception) {
+                    reviews = currentReviews
+                }
             }
         }
     }

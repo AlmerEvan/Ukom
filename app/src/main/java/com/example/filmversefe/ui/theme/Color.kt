@@ -46,3 +46,6 @@ val FilmverseBorder = Color(0xFF374151)
 
 /** Overlay - semi-transparent black for modals */
 val FilmverseOverlay = Color(0xCC0A0E17)
+
+/** Star Rating Gold/Yellow */
+val FilmverseGoldYellow = Color(0xFFFFC107)

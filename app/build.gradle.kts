@@ -59,6 +59,7 @@ dependencies {
     implementation(libs.androidx.compose.material3)
     implementation(libs.androidx.compose.material.icons.core)
     implementation(libs.androidx.compose.material.icons.extended)
+    implementation("androidx.compose.ui:ui-text-google-fonts")
 
     implementation(libs.coil.compose)
     implementation(libs.androidx.navigation.compose)
@@ -76,6 +77,13 @@ dependencies {
 
     // Google Play Services Auth for native Google Sign-In with profile photo & bottom sheet
     implementation("com.google.android.gms:play-services-auth:21.3.0")
+
+    // Custom Tabs untuk membuka Midtrans payment page in-app
+    implementation("androidx.browser:browser:1.8.0")
+
+    // QR Code
+    implementation("com.google.zxing:core:3.5.3")
+    implementation("io.github.alexzhirkevich:qrose:1.0.1")
 
     testImplementation(libs.junit)
     testImplementation(libs.robolectric)
