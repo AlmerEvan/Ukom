@@ -1,0 +1,18 @@
+[
+  { "id": 1, "slug": "action", "name": "Action", "description": "High energy scenes, physical stunts, and chases." },
+  { "id": 2, "slug": "adventure", "name": "Adventure", "description": "Exciting journeys, exploration, and heroic quests." },
+  { "id": 3, "slug": "science-fiction", "name": "Science Fiction", "description": "Futuristic concepts, space exploration, and advanced technology." },
+  { "id": 4, "slug": "drama", "name": "Drama", "description": "Realistic character relationships and emotional conflicts." },
+  { "id": 5, "slug": "thriller", "name": "Thriller", "description": "Suspense, high stakes, and psychological tension." },
+  { "id": 6, "slug": "crime", "name": "Crime", "description": "Criminal activities, detectives, and underworld operations." },
+  { "id": 7, "slug": "comedy", "name": "Comedy", "description": "Humorous storylines, witty dialogue, and light entertainment." },
+  { "id": 8, "slug": "mystery", "name": "Mystery", "description": "Unraveling puzzles, secrets, and investigations." },
+  { "id": 9, "slug": "sci-fi-fantasy", "name": "Sci-Fi & Fantasy", "description": "Magical worlds, extraordinary powers, and speculative fiction." },
+  { "id": 10, "slug": "action-adventure", "name": "Action & Adventure", "description": "Action-packed expeditions and high-stakes survival." },
+  { "id": 11, "slug": "history", "name": "History", "description": "Historical events, biographies, and period dramas." },
+  { "id": 12, "slug": "war-politics", "name": "War & Politics", "description": "Military conflicts and high-stakes political intrigue." },
+  { "id": 13, "slug": "animation", "name": "Animation", "description": "Hand-drawn, CGI, and animated artistry across genres." },
+  { "id": 14, "slug": "family", "name": "Family", "description": "Wholesome entertainment suitable for all generations." },
+  { "id": 15, "slug": "fantasy", "name": "Fantasy", "description": "Myths, folklore, magic, and alternate dimensions." },
+  { "id": 16, "slug": "music", "name": "Music", "description": "Musical performances, composers, and sound-driven narratives." }
+]

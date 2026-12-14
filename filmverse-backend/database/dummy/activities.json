@@ -1,0 +1,15 @@
+[
+  { "id": 1, "user_id": "user_1", "user_name": "Demo User", "title_id": "6", "title_name": "Dune: Part Two", "type": "favorite", "created_at": "2024-04-10 12:30:00" },
+  { "id": 2, "user_id": "user_1", "user_name": "Demo User", "title_id": "3", "title_name": "Interstellar", "type": "favorite", "created_at": "2024-04-11 14:10:00" },
+  { "id": 3, "user_id": "user_1", "user_name": "Demo User", "title_id": "11", "title_name": "Gravity", "type": "favorite", "created_at": "2024-04-12 18:45:00" },
+  { "id": 4, "user_id": "user_1", "user_name": "Demo User", "title_id": "5", "title_name": "Everything Everywhere All at Once", "type": "watchlist", "created_at": "2024-04-12 19:00:00" },
+  { "id": 5, "user_id": "user_1", "user_name": "Demo User", "title_id": "7", "title_name": "The Maze Runner", "type": "watchlist", "created_at": "2024-04-13 09:20:00" },
+  { "id": 6, "user_id": "user_1", "user_name": "Demo User", "title_id": "4", "title_name": "Joker", "type": "watchlist", "created_at": "2024-04-13 10:15:00" },
+  { "id": 7, "user_id": "user_2", "user_name": "Ahmad Fauzi", "title_id": "1", "title_name": "Inception", "type": "favorite", "created_at": "2024-04-14 11:00:00" },
+  { "id": 8, "user_id": "user_2", "user_name": "Ahmad Fauzi", "title_id": "3", "title_name": "Interstellar", "type": "favorite", "created_at": "2024-04-14 11:30:00" },
+  { "id": 9, "user_id": "user_2", "user_name": "Ahmad Fauzi", "title_id": "13", "title_name": "Breaking Bad", "type": "watchlist", "created_at": "2024-04-15 15:40:00" },
+  { "id": 10, "user_id": "user_3", "user_name": "Siti Nurhaliza", "title_id": "23", "title_name": "Fullmetal Alchemist: Brotherhood", "type": "favorite", "created_at": "2024-05-12 20:10:00" },
+  { "id": 11, "user_id": "user_3", "user_name": "Siti Nurhaliza", "title_id": "24", "title_name": "Attack on Titan", "type": "favorite", "created_at": "2024-05-14 21:00:00" },
+  { "id": 12, "user_id": "user_3", "user_name": "Siti Nurhaliza", "title_id": "33", "title_name": "Toy Story", "type": "favorite", "created_at": "2024-05-15 13:20:00" },
+  { "id": 13, "user_id": "user_4", "user_name": "Google User", "title_id": "15", "title_name": "Stranger Things", "type": "watchlist", "created_at": "2024-06-02 10:00:00" }
+]

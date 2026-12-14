@@ -1,0 +1,52 @@
+[
+  {
+    "id": "user_1",
+    "name": "Demo User",
+    "email": "demo@movieapp.com",
+    "avatar_url": "https://images.unsplash.com/photo-1535713875002-d1d0cf377fde?auto=format&fit=crop&w=200&q=80",
+    "status": "active",
+    "bio": "Movie enthusiast | Lover of cinema | Always discovering new stories",
+    "registered_at": "2024-01-15 08:30:00",
+    "last_login_at": "2026-10-23 10:14:00"
+  },
+  {
+    "id": "user_2",
+    "name": "Ahmad Fauzi",
+    "email": "ahmad@filmverse.id",
+    "avatar_url": "https://images.unsplash.com/photo-1570295999919-56ceb5ecca61?auto=format&fit=crop&w=200&q=80",
+    "status": "active",
+    "bio": "Sci-Fi addict and Christopher Nolan superfan.",
+    "registered_at": "2024-03-22 14:15:00",
+    "last_login_at": "2026-10-22 19:45:00"
+  },
+  {
+    "id": "user_3",
+    "name": "Siti Nurhaliza",
+    "email": "siti@filmverse.id",
+    "avatar_url": "https://images.unsplash.com/photo-1494790108377-be9c29b29330?auto=format&fit=crop&w=200&q=80",
+    "status": "active",
+    "bio": "Anime and Studio Ghibli collector.",
+    "registered_at": "2024-05-10 11:00:00",
+    "last_login_at": "2026-10-21 08:20:00"
+  },
+  {
+    "id": "user_4",
+    "name": "Google User",
+    "email": "google.user@filmverse.id",
+    "avatar_url": "https://images.unsplash.com/photo-1507003211169-0a1dd7228f2d?auto=format&fit=crop&w=200&q=80",
+    "status": "active",
+    "bio": "Casual weekend binge watcher.",
+    "registered_at": "2024-06-01 09:12:00",
+    "last_login_at": "2026-10-20 16:05:00"
+  },
+  {
+    "id": "user_5",
+    "name": "Rian Pratama",
+    "email": "rian.p@gmail.com",
+    "avatar_url": "https://images.unsplash.com/photo-1500648767791-00dcc994a43e?auto=format&fit=crop&w=200&q=80",
+    "status": "banned",
+    "bio": "Suspended due to multiple policy violations.",
+    "registered_at": "2024-02-18 16:40:00",
+    "last_login_at": "2024-09-02 11:22:00"
+  }
+]

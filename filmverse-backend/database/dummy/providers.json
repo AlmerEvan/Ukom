@@ -1,0 +1,110 @@
+[
+  {
+    "id": 1,
+    "key": "netflix",
+    "name": "Netflix",
+    "tmdb_provider_id": 8,
+    "type": "stream",
+    "is_cinema": false,
+    "region": "Global",
+    "logo_url": "https://image.tmdb.org/t/p/original/pbpMk2JmcoNnQwx5JGpXngfoWtp.jpg",
+    "search_url_template": "https://www.netflix.com/search?q=%s",
+    "display_priority": 1
+  },
+  {
+    "id": 2,
+    "key": "prime_video",
+    "name": "Amazon Prime Video",
+    "tmdb_provider_id": 9,
+    "type": "stream",
+    "is_cinema": false,
+    "region": "Global",
+    "logo_url": "https://image.tmdb.org/t/p/original/emthp39XA2zhzgTvILudnhsm73v.jpg",
+    "search_url_template": "https://www.primevideo.com/search?queryText=%s",
+    "display_priority": 2
+  },
+  {
+    "id": 3,
+    "key": "disney_plus",
+    "name": "Disney+ Hotstar",
+    "tmdb_provider_id": 337,
+    "type": "stream",
+    "is_cinema": false,
+    "region": "Global",
+    "logo_url": "https://image.tmdb.org/t/p/original/7rwgEs15tFwyR9NPQ5vpzxTj19Q.jpg",
+    "search_url_template": "https://www.disneyplus.com/search?q=%s",
+    "display_priority": 3
+  },
+  {
+    "id": 4,
+    "key": "vidio",
+    "name": "Vidio",
+    "tmdb_provider_id": 157,
+    "type": "stream",
+    "is_cinema": false,
+    "region": "Indonesia",
+    "logo_url": "https://image.tmdb.org/t/p/original/mX99s4kR9L2JjV9Mcfj2g4GvKxT.jpg",
+    "search_url_template": "https://www.vidio.com/search?q=%s",
+    "display_priority": 4
+  },
+  {
+    "id": 5,
+    "key": "goplay",
+    "name": "GoPlay",
+    "tmdb_provider_id": 0,
+    "type": "stream",
+    "is_cinema": false,
+    "region": "Indonesia",
+    "logo_url": "https://image.tmdb.org/t/p/original/uK79f536cQ8P14T7H7F5n6U7e4k.jpg",
+    "search_url_template": "https://goplay.go.id/search?q=%s",
+    "display_priority": 5
+  },
+  {
+    "id": 6,
+    "key": "catchplay",
+    "name": "Catchplay+",
+    "tmdb_provider_id": 0,
+    "type": "stream",
+    "is_cinema": false,
+    "region": "Asia",
+    "logo_url": "https://image.tmdb.org/t/p/original/r8G21CjN3Gv4X5bKqH9J9L6P2hP.jpg",
+    "search_url_template": "https://www.catchplay.com/search?q=%s",
+    "display_priority": 6
+  },
+  {
+    "id": 7,
+    "key": "xxi",
+    "name": "Cinema XXI",
+    "tmdb_provider_id": 0,
+    "type": "cinema",
+    "is_cinema": true,
+    "region": "Indonesia",
+    "logo_url": "https://upload.wikimedia.org/wikipedia/commons/4/4b/Cinema_XXI_2019.svg",
+    "search_url_template": "https://www.21cinema.id/",
+    "display_priority": 7
+  },
+  {
+    "id": 8,
+    "key": "cgv",
+    "name": "CGV Cinemas",
+    "tmdb_provider_id": 0,
+    "type": "cinema",
+    "is_cinema": true,
+    "region": "Indonesia",
+    "logo_url": "https://upload.wikimedia.org/wikipedia/commons/e/e7/CGV_Cinemas_logo.svg",
+    "search_url_template": "https://www.cgvcinemas.com/",
+    "display_priority": 8
+  },
+  {
+    "id": 9,
+    "key": "cinepolis",
+    "name": "Cinépolis",
+    "tmdb_provider_id": 0,
+    "type": "cinema",
+    "is_cinema": true,
+    "region": "Indonesia",
+    "logo_url": "https://upload.wikimedia.org/wikipedia/commons/8/87/Cin%C3%A9polis_logo.svg",
+    "search_url_template": "https://www.cinepolis.co.id/",
+    "display_priority": 9
+  }
+]

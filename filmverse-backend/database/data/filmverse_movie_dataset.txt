@@ -1,0 +1,1472 @@
+FILMVERSE DATASET - DRAFT / VERIFICATION NEEDED
+Generated from the requested titles. Ratings are approximate public user ratings and may change.
+Poster/Backdrop are set to null pending verified image URLs. Trailer links are YouTube search links, not verified official video URLs.
+Provider availability is region/time-dependent; provider_title is null unless verified for Indonesia.
+Status Bioskop: null means not assigned to a current theatrical listing.
+==========================================================================================
+
+=== 1. DATA FILM (titles) ===
+Judul: The Avengers
+ID / Slug: the_avengers_2012
+Kategori: FILM
+Tipe: film
+Tahun & Tanggal Rilis: 2012-05-04
+Durasi: 143 menit
+Rating: 8.0
+Sinopsis: Earth's mightiest heroes assemble to stop Loki and his alien army from conquering Earth.
+Studio: Marvel Studios
+Negara: United States
+Status Film: Finished
+Status Bioskop: null
+Link Poster (Vertikal ~2:3): null
+Link Backdrop (Lanskap 16:9): null
+Link Trailer (YouTube): https://www.youtube.com/results?search_query=The+Avengers+official+trailer
+
+=== 2. GENRE ===
+Genre: Action, Adventure, Science Fiction
+
+=== 3. SUTRADARA & PRODUSER (people) ===
+Sutradara: Joss Whedon
+  Tahun Lahir: null
+  Tempat Lahir: null
+  Bio Singkat: null
+Produser: Kevin Feige
+  Tahun Lahir: null
+  Tempat Lahir: null
+  Bio Singkat: null
+
+=== 4. AKTOR / PEMAIN (Maksimal 5) ===
+1. Nama: Robert Downey Jr.
+   Karakter: Tony Stark / Iron Man
+2. Nama: Chris Evans
+   Karakter: Steve Rogers / Captain America
+3. Nama: Chris Hemsworth
+   Karakter: Thor
+4. Nama: Scarlett Johansson
+   Karakter: Natasha Romanoff / Black Widow
+5. Nama: Mark Ruffalo
+   Karakter: Bruce Banner / Hulk
+
+=== 5. PROVIDER (provider_title) ===
+Pilihan Tersedia:
+- Streaming: Netflix, Amazon Prime Video, Disney+ Hotstar, Vidio, GoPlay, Catchplay+
+- Bioskop: Cinema XXI, CGV Cinemas, Cinépolis
+Provider Tayang: null (belum diverifikasi untuk wilayah Indonesia)
+------------------------------------------------------------------------------------------
+
+=== 1. DATA FILM (titles) ===
+Judul: Avengers: Age of Ultron
+ID / Slug: avengers_age_of_ultron_2015
+Kategori: FILM
+Tipe: film
+Tahun & Tanggal Rilis: 2015-05-01
+Durasi: 141 menit
+Rating: 7.3
+Sinopsis: The Avengers face Ultron, an artificial intelligence created through Tony Stark's attempt to protect the world.
+Studio: Marvel Studios
+Negara: United States
+Status Film: Finished
+Status Bioskop: null
+Link Poster (Vertikal ~2:3): null
+Link Backdrop (Lanskap 16:9): null
+Link Trailer (YouTube): https://www.youtube.com/results?search_query=Avengers:+Age+of+Ultron+official+trailer
+
+=== 2. GENRE ===
+Genre: Action, Adventure, Science Fiction
+
+=== 3. SUTRADARA & PRODUSER (people) ===
+Sutradara: Joss Whedon
+  Tahun Lahir: null
+  Tempat Lahir: null
+  Bio Singkat: null
+Produser: Kevin Feige
+  Tahun Lahir: null
+  Tempat Lahir: null
+  Bio Singkat: null
+
+=== 4. AKTOR / PEMAIN (Maksimal 5) ===
+1. Nama: Robert Downey Jr.
+   Karakter: Tony Stark / Iron Man
+2. Nama: Chris Evans
+   Karakter: Steve Rogers / Captain America
+3. Nama: Mark Ruffalo
+   Karakter: Bruce Banner / Hulk
+4. Nama: Chris Hemsworth
+   Karakter: Thor
+5. Nama: Scarlett Johansson
+   Karakter: Natasha Romanoff / Black Widow
+
+=== 5. PROVIDER (provider_title) ===
+Pilihan Tersedia:
+- Streaming: Netflix, Amazon Prime Video, Disney+ Hotstar, Vidio, GoPlay, Catchplay+
+- Bioskop: Cinema XXI, CGV Cinemas, Cinépolis
+Provider Tayang: null (belum diverifikasi untuk wilayah Indonesia)
+------------------------------------------------------------------------------------------
+
+=== 1. DATA FILM (titles) ===
+Judul: Avengers: Endgame
+ID / Slug: avengers_endgame_2019
+Kategori: FILM
+Tipe: film
+Tahun & Tanggal Rilis: 2019-04-26
+Durasi: 181 menit
+Rating: 8.4
+Sinopsis: The surviving Avengers attempt to reverse the devastation caused by Thanos and make one final stand.
+Studio: Marvel Studios
+Negara: United States
+Status Film: Finished
+Status Bioskop: null
+Link Poster (Vertikal ~2:3): null
+Link Backdrop (Lanskap 16:9): null
+Link Trailer (YouTube): https://www.youtube.com/results?search_query=Avengers:+Endgame+official+trailer
+
+=== 2. GENRE ===
+Genre: Action, Adventure, Science Fiction, Drama
+
+=== 3. SUTRADARA & PRODUSER (people) ===
+Sutradara: Anthony Russo; Joe Russo
+  Tahun Lahir: null
+  Tempat Lahir: null
+  Bio Singkat: null
+Produser: Kevin Feige
+  Tahun Lahir: null
+  Tempat Lahir: null
+  Bio Singkat: null
+
+=== 4. AKTOR / PEMAIN (Maksimal 5) ===
+1. Nama: Robert Downey Jr.
+   Karakter: Tony Stark / Iron Man
+2. Nama: Chris Evans
+   Karakter: Steve Rogers / Captain America
+3. Nama: Mark Ruffalo
+   Karakter: Bruce Banner / Hulk
+4. Nama: Chris Hemsworth
+   Karakter: Thor
+5. Nama: Scarlett Johansson
+   Karakter: Natasha Romanoff / Black Widow
+
+=== 5. PROVIDER (provider_title) ===
+Pilihan Tersedia:
+- Streaming: Netflix, Amazon Prime Video, Disney+ Hotstar, Vidio, GoPlay, Catchplay+
+- Bioskop: Cinema XXI, CGV Cinemas, Cinépolis
+Provider Tayang: null (belum diverifikasi untuk wilayah Indonesia)
+------------------------------------------------------------------------------------------
+
+=== 1. DATA FILM (titles) ===
+Judul: Joker: Folie à Deux
+ID / Slug: joker_folie_a_deux_2024
+Kategori: FILM
+Tipe: film
+Tahun & Tanggal Rilis: 2024-10-04
+Durasi: 138 menit
+Rating: 5.2
+Sinopsis: Institutionalized at Arkham, Arthur Fleck awaits trial and encounters a woman who shares his fascination with his Joker persona.
+Studio: Warner Bros. Pictures
+Negara: United States
+Status Film: Finished
+Status Bioskop: null
+Link Poster (Vertikal ~2:3): null
+Link Backdrop (Lanskap 16:9): null
+Link Trailer (YouTube): https://www.youtube.com/results?search_query=Joker:+Folie+à+Deux+official+trailer
+
+=== 2. GENRE ===
+Genre: Drama, Crime, Music, Thriller
+
+=== 3. SUTRADARA & PRODUSER (people) ===
+Sutradara: Todd Phillips
+  Tahun Lahir: null
+  Tempat Lahir: null
+  Bio Singkat: null
+Produser: Todd Phillips; Emma Tillinger Koskoff; Joseph Garner
+  Tahun Lahir: null
+  Tempat Lahir: null
+  Bio Singkat: null
+
+=== 4. AKTOR / PEMAIN (Maksimal 5) ===
+1. Nama: Joaquin Phoenix
+   Karakter: Arthur Fleck / Joker
+2. Nama: Lady Gaga
+   Karakter: Harleen 'Lee' Quinzel
+3. Nama: Brendan Gleeson
+   Karakter: Jackie Sullivan
+4. Nama: Catherine Keener
+   Karakter: Maryanne Stewart
+5. Nama: Zazie Beetz
+   Karakter: Sophie Dumond
+
+=== 5. PROVIDER (provider_title) ===
+Pilihan Tersedia:
+- Streaming: Netflix, Amazon Prime Video, Disney+ Hotstar, Vidio, GoPlay, Catchplay+
+- Bioskop: Cinema XXI, CGV Cinemas, Cinépolis
+Provider Tayang: null (belum diverifikasi untuk wilayah Indonesia)
+------------------------------------------------------------------------------------------
+
+=== 1. DATA FILM (titles) ===
+Judul: Dune
+ID / Slug: dune_2021
+Kategori: FILM
+Tipe: film
+Tahun & Tanggal Rilis: 2021-10-22
+Durasi: 155 menit
+Rating: 8.0
+Sinopsis: Paul Atreides travels to Arrakis, a dangerous desert planet, as powerful forces compete for control of its valuable resource.
+Studio: Warner Bros. Pictures; Legendary Pictures
+Negara: United States
+Status Film: Finished
+Status Bioskop: null
+Link Poster (Vertikal ~2:3): null
+Link Backdrop (Lanskap 16:9): null
+Link Trailer (YouTube): https://www.youtube.com/results?search_query=Dune+official+trailer
+
+=== 2. GENRE ===
+Genre: Science Fiction, Adventure, Action, Drama
+
+=== 3. SUTRADARA & PRODUSER (people) ===
+Sutradara: Denis Villeneuve
+  Tahun Lahir: null
+  Tempat Lahir: null
+  Bio Singkat: null
+Produser: Mary Parent; Cale Boyter; Joseph Caracciolo Jr.
+  Tahun Lahir: null
+  Tempat Lahir: null
+  Bio Singkat: null
+
+=== 4. AKTOR / PEMAIN (Maksimal 5) ===
+1. Nama: Timothée Chalamet
+   Karakter: Paul Atreides
+2. Nama: Rebecca Ferguson
+   Karakter: Lady Jessica
+3. Nama: Oscar Isaac
+   Karakter: Duke Leto Atreides
+4. Nama: Josh Brolin
+   Karakter: Gurney Halleck
+5. Nama: Zendaya
+   Karakter: Chani
+
+=== 5. PROVIDER (provider_title) ===
+Pilihan Tersedia:
+- Streaming: Netflix, Amazon Prime Video, Disney+ Hotstar, Vidio, GoPlay, Catchplay+
+- Bioskop: Cinema XXI, CGV Cinemas, Cinépolis
+Provider Tayang: null (belum diverifikasi untuk wilayah Indonesia)
+------------------------------------------------------------------------------------------
+
+=== 1. DATA FILM (titles) ===
+Judul: Maze Runner: The Scorch Trials
+ID / Slug: maze_runner_the_scorch_trials_2015
+Kategori: FILM
+Tipe: film
+Tahun & Tanggal Rilis: 2015-09-18
+Durasi: 131 menit
+Rating: 6.3
+Sinopsis: Thomas and the escaped Gladers search for answers about WCKD while crossing a dangerous wasteland known as the Scorch.
+Studio: 20th Century Fox
+Negara: United States
+Status Film: Finished
+Status Bioskop: null
+Link Poster (Vertikal ~2:3): null
+Link Backdrop (Lanskap 16:9): null
+Link Trailer (YouTube): https://www.youtube.com/results?search_query=Maze+Runner:+The+Scorch+Trials+official+trailer
+
+=== 2. GENRE ===
+Genre: Action, Adventure, Science Fiction, Thriller
+
+=== 3. SUTRADARA & PRODUSER (people) ===
+Sutradara: Wes Ball
+  Tahun Lahir: null
+  Tempat Lahir: null
+  Bio Singkat: null
+Produser: Ellen Goldsmith-Vein; Wyck Godfrey; Marty Bowen; Lee Stollman; Joe Hartwick Jr.
+  Tahun Lahir: null
+  Tempat Lahir: null
+  Bio Singkat: null
+
+=== 4. AKTOR / PEMAIN (Maksimal 5) ===
+1. Nama: Dylan O'Brien
+   Karakter: Thomas
+2. Nama: Kaya Scodelario
+   Karakter: Teresa
+3. Nama: Thomas Brodie-Sangster
+   Karakter: Newt
+4. Nama: Giancarlo Esposito
+   Karakter: Jorge
+5. Nama: Aidan Gillen
+   Karakter: Janson
+
+=== 5. PROVIDER (provider_title) ===
+Pilihan Tersedia:
+- Streaming: Netflix, Amazon Prime Video, Disney+ Hotstar, Vidio, GoPlay, Catchplay+
+- Bioskop: Cinema XXI, CGV Cinemas, Cinépolis
+Provider Tayang: null (belum diverifikasi untuk wilayah Indonesia)
+------------------------------------------------------------------------------------------
+
+=== 1. DATA FILM (titles) ===
+Judul: Maze Runner: The Death Cure
+ID / Slug: maze_runner_the_death_cure_2018
+Kategori: FILM
+Tipe: film
+Tahun & Tanggal Rilis: 2018-01-26
+Durasi: 143 menit
+Rating: 6.3
+Sinopsis: Thomas leads a final mission into the Last City to rescue friends and uncover the truth behind WCKD.
+Studio: 20th Century Fox
+Negara: United States
+Status Film: Finished
+Status Bioskop: null
+Link Poster (Vertikal ~2:3): null
+Link Backdrop (Lanskap 16:9): null
+Link Trailer (YouTube): https://www.youtube.com/results?search_query=Maze+Runner:+The+Death+Cure+official+trailer
+
+=== 2. GENRE ===
+Genre: Action, Adventure, Science Fiction, Thriller
+
+=== 3. SUTRADARA & PRODUSER (people) ===
+Sutradara: Wes Ball
+  Tahun Lahir: null
+  Tempat Lahir: null
+  Bio Singkat: null
+Produser: Ellen Goldsmith-Vein; Wyck Godfrey; Marty Bowen; Joe Hartwick Jr.
+  Tahun Lahir: null
+  Tempat Lahir: null
+  Bio Singkat: null
+
+=== 4. AKTOR / PEMAIN (Maksimal 5) ===
+1. Nama: Dylan O'Brien
+   Karakter: Thomas
+2. Nama: Kaya Scodelario
+   Karakter: Teresa
+3. Nama: Thomas Brodie-Sangster
+   Karakter: Newt
+4. Nama: Ki Hong Lee
+   Karakter: Minho
+5. Nama: Rosa Salazar
+   Karakter: Brenda
+
+=== 5. PROVIDER (provider_title) ===
+Pilihan Tersedia:
+- Streaming: Netflix, Amazon Prime Video, Disney+ Hotstar, Vidio, GoPlay, Catchplay+
+- Bioskop: Cinema XXI, CGV Cinemas, Cinépolis
+Provider Tayang: null (belum diverifikasi untuk wilayah Indonesia)
+------------------------------------------------------------------------------------------
+
+=== 1. DATA FILM (titles) ===
+Judul: Spider-Man: Homecoming
+ID / Slug: spider_man_homecoming_2017
+Kategori: FILM
+Tipe: film
+Tahun & Tanggal Rilis: 2017-07-07
+Durasi: 133 menit
+Rating: 7.4
+Sinopsis: Peter Parker balances high-school life with his responsibilities as Spider-Man while confronting a new threat.
+Studio: Marvel Studios; Columbia Pictures
+Negara: United States
+Status Film: Finished
+Status Bioskop: null
+Link Poster (Vertikal ~2:3): null
+Link Backdrop (Lanskap 16:9): null
+Link Trailer (YouTube): https://www.youtube.com/results?search_query=Spider-Man:+Homecoming+official+trailer
+
+=== 2. GENRE ===
+Genre: Action, Adventure, Science Fiction
+
+=== 3. SUTRADARA & PRODUSER (people) ===
+Sutradara: Jon Watts
+  Tahun Lahir: null
+  Tempat Lahir: null
+  Bio Singkat: null
+Produser: Kevin Feige; Amy Pascal
+  Tahun Lahir: null
+  Tempat Lahir: null
+  Bio Singkat: null
+
+=== 4. AKTOR / PEMAIN (Maksimal 5) ===
+1. Nama: Tom Holland
+   Karakter: Peter Parker / Spider-Man
+2. Nama: Michael Keaton
+   Karakter: Adrian Toomes / Vulture
+3. Nama: Zendaya
+   Karakter: Michelle Jones
+4. Nama: Jacob Batalon
+   Karakter: Ned Leeds
+5. Nama: Robert Downey Jr.
+   Karakter: Tony Stark
+
+=== 5. PROVIDER (provider_title) ===
+Pilihan Tersedia:
+- Streaming: Netflix, Amazon Prime Video, Disney+ Hotstar, Vidio, GoPlay, Catchplay+
+- Bioskop: Cinema XXI, CGV Cinemas, Cinépolis
+Provider Tayang: null (belum diverifikasi untuk wilayah Indonesia)
+------------------------------------------------------------------------------------------
+
+=== 1. DATA FILM (titles) ===
+Judul: Spider-Man: Far From Home
+ID / Slug: spider_man_far_from_home_2019
+Kategori: FILM
+Tipe: film
+Tahun & Tanggal Rilis: 2019-07-02
+Durasi: 129 menit
+Rating: 7.4
+Sinopsis: Peter Parker's school trip becomes a mission when mysterious elemental threats appear and a new hero offers help.
+Studio: Marvel Studios; Columbia Pictures
+Negara: United States
+Status Film: Finished
+Status Bioskop: null
+Link Poster (Vertikal ~2:3): null
+Link Backdrop (Lanskap 16:9): null
+Link Trailer (YouTube): https://www.youtube.com/results?search_query=Spider-Man:+Far+From+Home+official+trailer
+
+=== 2. GENRE ===
+Genre: Action, Adventure, Science Fiction
+
+=== 3. SUTRADARA & PRODUSER (people) ===
+Sutradara: Jon Watts
+  Tahun Lahir: null
+  Tempat Lahir: null
+  Bio Singkat: null
+Produser: Kevin Feige; Amy Pascal
+  Tahun Lahir: null
+  Tempat Lahir: null
+  Bio Singkat: null
+
+=== 4. AKTOR / PEMAIN (Maksimal 5) ===
+1. Nama: Tom Holland
+   Karakter: Peter Parker / Spider-Man
+2. Nama: Zendaya
+   Karakter: MJ
+3. Nama: Jake Gyllenhaal
+   Karakter: Quentin Beck / Mysterio
+4. Nama: Jacob Batalon
+   Karakter: Ned Leeds
+5. Nama: Samuel L. Jackson
+   Karakter: Nick Fury
+
+=== 5. PROVIDER (provider_title) ===
+Pilihan Tersedia:
+- Streaming: Netflix, Amazon Prime Video, Disney+ Hotstar, Vidio, GoPlay, Catchplay+
+- Bioskop: Cinema XXI, CGV Cinemas, Cinépolis
+Provider Tayang: null (belum diverifikasi untuk wilayah Indonesia)
+------------------------------------------------------------------------------------------
+
+=== 1. DATA FILM (titles) ===
+Judul: Spider-Man: Brand New Day
+ID / Slug: spider_man_brand_new_day_2026
+Kategori: FILM
+Tipe: film
+Tahun & Tanggal Rilis: 2026-07-31
+Durasi: 139 menit
+Rating: 0
+Sinopsis: Peter Parker continues as Spider-Man in a world that no longer remembers him, facing a new threat while navigating life alone.
+Studio: Marvel Studios; Columbia Pictures; Pascal Pictures
+Negara: United States
+Status Film: Finished
+Status Bioskop: null
+Link Poster (Vertikal ~2:3): null
+Link Backdrop (Lanskap 16:9): null
+Link Trailer (YouTube): https://www.youtube.com/results?search_query=Spider-Man:+Brand+New+Day+official+trailer
+
+=== 2. GENRE ===
+Genre: Action, Adventure, Fantasy
+
+=== 3. SUTRADARA & PRODUSER (people) ===
+Sutradara: Destin Daniel Cretton
+  Tahun Lahir: null
+  Tempat Lahir: null
+  Bio Singkat: null
+Produser: Kevin Feige; Amy Pascal; Avi Arad; Rachel O'Connor
+  Tahun Lahir: null
+  Tempat Lahir: null
+  Bio Singkat: null
+
+=== 4. AKTOR / PEMAIN (Maksimal 5) ===
+1. Nama: Tom Holland
+   Karakter: Peter Parker / Spider-Man
+2. Nama: Zendaya
+   Karakter: MJ
+3. Nama: Sadie Sink
+   Karakter: Jean Grey
+4. Nama: Jacob Batalon
+   Karakter: Ned Leeds
+5. Nama: Jon Bernthal
+   Karakter: Frank Castle / Punisher
+
+=== 5. PROVIDER (provider_title) ===
+Pilihan Tersedia:
+- Streaming: Netflix, Amazon Prime Video, Disney+ Hotstar, Vidio, GoPlay, Catchplay+
+- Bioskop: Cinema XXI, CGV Cinemas, Cinépolis
+Provider Tayang: null (belum diverifikasi untuk wilayah Indonesia)
+------------------------------------------------------------------------------------------
+
+=== 1. DATA FILM (titles) ===
+Judul: Avatar
+ID / Slug: avatar_2009
+Kategori: FILM
+Tipe: film
+Tahun & Tanggal Rilis: 2009-12-18
+Durasi: 161 menit
+Rating: 7.9
+Sinopsis: A former Marine becomes part of the Na'vi world on Pandora and must choose between his mission and protecting the planet's inhabitants.
+Studio: 20th Century Fox; Lightstorm Entertainment
+Negara: United States
+Status Film: Finished
+Status Bioskop: null
+Link Poster (Vertikal ~2:3): null
+Link Backdrop (Lanskap 16:9): null
+Link Trailer (YouTube): https://www.youtube.com/results?search_query=Avatar+official+trailer
+
+=== 2. GENRE ===
+Genre: Action, Adventure, Science Fiction, Fantasy
+
+=== 3. SUTRADARA & PRODUSER (people) ===
+Sutradara: James Cameron
+  Tahun Lahir: null
+  Tempat Lahir: null
+  Bio Singkat: null
+Produser: James Cameron; Jon Landau
+  Tahun Lahir: null
+  Tempat Lahir: null
+  Bio Singkat: null
+
+=== 4. AKTOR / PEMAIN (Maksimal 5) ===
+1. Nama: Sam Worthington
+   Karakter: Jake Sully
+2. Nama: Zoe Saldaña
+   Karakter: Neytiri
+3. Nama: Sigourney Weaver
+   Karakter: Dr. Grace Augustine
+4. Nama: Stephen Lang
+   Karakter: Colonel Miles Quaritch
+5. Nama: Michelle Rodriguez
+   Karakter: Trudy Chacón
+
+=== 5. PROVIDER (provider_title) ===
+Pilihan Tersedia:
+- Streaming: Netflix, Amazon Prime Video, Disney+ Hotstar, Vidio, GoPlay, Catchplay+
+- Bioskop: Cinema XXI, CGV Cinemas, Cinépolis
+Provider Tayang: null (belum diverifikasi untuk wilayah Indonesia)
+------------------------------------------------------------------------------------------
+
+=== 1. DATA FILM (titles) ===
+Judul: Avatar: Fire and Ash
+ID / Slug: avatar_fire_and_ash_2025
+Kategori: FILM
+Tipe: film
+Tahun & Tanggal Rilis: 2025-12-19
+Durasi: 197 menit
+Rating: 0
+Sinopsis: Jake Sully, Neytiri, and their family return to Pandora and encounter a new Na'vi group connected to fire and ash.
+Studio: 20th Century Studios; Lightstorm Entertainment
+Negara: United States
+Status Film: Finished
+Status Bioskop: null
+Link Poster (Vertikal ~2:3): null
+Link Backdrop (Lanskap 16:9): null
+Link Trailer (YouTube): https://www.youtube.com/results?search_query=Avatar:+Fire+and+Ash+official+trailer
+
+=== 2. GENRE ===
+Genre: Action, Adventure, Science Fiction, Fantasy
+
+=== 3. SUTRADARA & PRODUSER (people) ===
+Sutradara: James Cameron
+  Tahun Lahir: null
+  Tempat Lahir: null
+  Bio Singkat: null
+Produser: James Cameron; Jon Landau
+  Tahun Lahir: null
+  Tempat Lahir: null
+  Bio Singkat: null
+
+=== 4. AKTOR / PEMAIN (Maksimal 5) ===
+1. Nama: Sam Worthington
+   Karakter: Jake Sully
+2. Nama: Zoe Saldaña
+   Karakter: Neytiri
+3. Nama: Sigourney Weaver
+   Karakter: Kiri
+4. Nama: Stephen Lang
+   Karakter: Quaritch
+5. Nama: Oona Chaplin
+   Karakter: Varang
+
+=== 5. PROVIDER (provider_title) ===
+Pilihan Tersedia:
+- Streaming: Netflix, Amazon Prime Video, Disney+ Hotstar, Vidio, GoPlay, Catchplay+
+- Bioskop: Cinema XXI, CGV Cinemas, Cinépolis
+Provider Tayang: null (belum diverifikasi untuk wilayah Indonesia)
+------------------------------------------------------------------------------------------
+
+=== 1. DATA FILM (titles) ===
+Judul: Godzilla Minus One
+ID / Slug: godzilla_minus_one_2023
+Kategori: FILM
+Tipe: film
+Tahun & Tanggal Rilis: 2023-11-03
+Durasi: 125 menit
+Rating: 8.3
+Sinopsis: Postwar Japan faces a new crisis when Godzilla emerges and threatens a nation already devastated by war.
+Studio: Toho; Robot Communications
+Negara: Japan
+Status Film: Finished
+Status Bioskop: null
+Link Poster (Vertikal ~2:3): null
+Link Backdrop (Lanskap 16:9): null
+Link Trailer (YouTube): https://www.youtube.com/results?search_query=Godzilla+Minus+One+official+trailer
+
+=== 2. GENRE ===
+Genre: Action, Adventure, Science Fiction, Drama
+
+=== 3. SUTRADARA & PRODUSER (people) ===
+Sutradara: Takashi Yamazaki
+  Tahun Lahir: null
+  Tempat Lahir: null
+  Bio Singkat: null
+Produser: Minami Ichikawa; Kazuaki Kishida; Keiichiro Moriya; Kenji Yamada
+  Tahun Lahir: null
+  Tempat Lahir: null
+  Bio Singkat: null
+
+=== 4. AKTOR / PEMAIN (Maksimal 5) ===
+1. Nama: Ryunosuke Kamiki
+   Karakter: Koichi Shikishima
+2. Nama: Minami Hamabe
+   Karakter: Noriko Oishi
+3. Nama: Munetaka Aoki
+   Karakter: Sosaku Tachibana
+4. Nama: Hidetaka Yoshioka
+   Karakter: Kenji Noda
+5. Nama: Yuki Yamada
+   Karakter: Shiro Mizushima
+
+=== 5. PROVIDER (provider_title) ===
+Pilihan Tersedia:
+- Streaming: Netflix, Amazon Prime Video, Disney+ Hotstar, Vidio, GoPlay, Catchplay+
+- Bioskop: Cinema XXI, CGV Cinemas, Cinépolis
+Provider Tayang: null (belum diverifikasi untuk wilayah Indonesia)
+------------------------------------------------------------------------------------------
+
+=== 1. DATA FILM (titles) ===
+Judul: The Hunger Games
+ID / Slug: the_hunger_games_2012
+Kategori: FILM
+Tipe: film
+Tahun & Tanggal Rilis: 2012-03-23
+Durasi: 142 menit
+Rating: 7.2
+Sinopsis: Katniss Everdeen volunteers to compete in a televised survival contest held by a powerful dystopian government.
+Studio: Lionsgate
+Negara: United States
+Status Film: Finished
+Status Bioskop: null
+Link Poster (Vertikal ~2:3): null
+Link Backdrop (Lanskap 16:9): null
+Link Trailer (YouTube): https://www.youtube.com/results?search_query=The+Hunger+Games+official+trailer
+
+=== 2. GENRE ===
+Genre: Action, Adventure, Science Fiction, Drama
+
+=== 3. SUTRADARA & PRODUSER (people) ===
+Sutradara: Gary Ross
+  Tahun Lahir: null
+  Tempat Lahir: null
+  Bio Singkat: null
+Produser: Nina Jacobson; Jon Kilik
+  Tahun Lahir: null
+  Tempat Lahir: null
+  Bio Singkat: null
+
+=== 4. AKTOR / PEMAIN (Maksimal 5) ===
+1. Nama: Jennifer Lawrence
+   Karakter: Katniss Everdeen
+2. Nama: Josh Hutcherson
+   Karakter: Peeta Mellark
+3. Nama: Liam Hemsworth
+   Karakter: Gale Hawthorne
+4. Nama: Woody Harrelson
+   Karakter: Haymitch Abernathy
+5. Nama: Elizabeth Banks
+   Karakter: Effie Trinket
+
+=== 5. PROVIDER (provider_title) ===
+Pilihan Tersedia:
+- Streaming: Netflix, Amazon Prime Video, Disney+ Hotstar, Vidio, GoPlay, Catchplay+
+- Bioskop: Cinema XXI, CGV Cinemas, Cinépolis
+Provider Tayang: null (belum diverifikasi untuk wilayah Indonesia)
+------------------------------------------------------------------------------------------
+
+=== 1. DATA FILM (titles) ===
+Judul: The Hunger Games: Catching Fire
+ID / Slug: the_hunger_games_catching_fire_2013
+Kategori: FILM
+Tipe: film
+Tahun & Tanggal Rilis: 2013-11-22
+Durasi: 146 menit
+Rating: 7.5
+Sinopsis: Katniss and Peeta are forced back into the arena as unrest grows across the districts.
+Studio: Lionsgate
+Negara: United States
+Status Film: Finished
+Status Bioskop: null
+Link Poster (Vertikal ~2:3): null
+Link Backdrop (Lanskap 16:9): null
+Link Trailer (YouTube): https://www.youtube.com/results?search_query=The+Hunger+Games:+Catching+Fire+official+trailer
+
+=== 2. GENRE ===
+Genre: Action, Adventure, Science Fiction, Drama
+
+=== 3. SUTRADARA & PRODUSER (people) ===
+Sutradara: Francis Lawrence
+  Tahun Lahir: null
+  Tempat Lahir: null
+  Bio Singkat: null
+Produser: Nina Jacobson; Jon Kilik
+  Tahun Lahir: null
+  Tempat Lahir: null
+  Bio Singkat: null
+
+=== 4. AKTOR / PEMAIN (Maksimal 5) ===
+1. Nama: Jennifer Lawrence
+   Karakter: Katniss Everdeen
+2. Nama: Josh Hutcherson
+   Karakter: Peeta Mellark
+3. Nama: Liam Hemsworth
+   Karakter: Gale Hawthorne
+4. Nama: Woody Harrelson
+   Karakter: Haymitch Abernathy
+5. Nama: Sam Claflin
+   Karakter: Finnick Odair
+
+=== 5. PROVIDER (provider_title) ===
+Pilihan Tersedia:
+- Streaming: Netflix, Amazon Prime Video, Disney+ Hotstar, Vidio, GoPlay, Catchplay+
+- Bioskop: Cinema XXI, CGV Cinemas, Cinépolis
+Provider Tayang: null (belum diverifikasi untuk wilayah Indonesia)
+------------------------------------------------------------------------------------------
+
+=== 1. DATA FILM (titles) ===
+Judul: The Hunger Games: Mockingjay – Part 1
+ID / Slug: the_hunger_games_mockingjay_part_1_2014
+Kategori: FILM
+Tipe: film
+Tahun & Tanggal Rilis: 2014-11-21
+Durasi: 123 menit
+Rating: 6.6
+Sinopsis: Katniss becomes the symbol of a rebellion as the districts unite against the Capitol.
+Studio: Lionsgate
+Negara: United States
+Status Film: Finished
+Status Bioskop: null
+Link Poster (Vertikal ~2:3): null
+Link Backdrop (Lanskap 16:9): null
+Link Trailer (YouTube): https://www.youtube.com/results?search_query=The+Hunger+Games:+Mockingjay+–+Part+1+official+trailer
+
+=== 2. GENRE ===
+Genre: Action, Adventure, Science Fiction, Drama
+
+=== 3. SUTRADARA & PRODUSER (people) ===
+Sutradara: Francis Lawrence
+  Tahun Lahir: null
+  Tempat Lahir: null
+  Bio Singkat: null
+Produser: Nina Jacobson; Jon Kilik
+  Tahun Lahir: null
+  Tempat Lahir: null
+  Bio Singkat: null
+
+=== 4. AKTOR / PEMAIN (Maksimal 5) ===
+1. Nama: Jennifer Lawrence
+   Karakter: Katniss Everdeen
+2. Nama: Josh Hutcherson
+   Karakter: Peeta Mellark
+3. Nama: Liam Hemsworth
+   Karakter: Gale Hawthorne
+4. Nama: Julianne Moore
+   Karakter: President Alma Coin
+5. Nama: Philip Seymour Hoffman
+   Karakter: Plutarch Heavensbee
+
+=== 5. PROVIDER (provider_title) ===
+Pilihan Tersedia:
+- Streaming: Netflix, Amazon Prime Video, Disney+ Hotstar, Vidio, GoPlay, Catchplay+
+- Bioskop: Cinema XXI, CGV Cinemas, Cinépolis
+Provider Tayang: null (belum diverifikasi untuk wilayah Indonesia)
+------------------------------------------------------------------------------------------
+
+=== 1. DATA FILM (titles) ===
+Judul: The Hunger Games: Mockingjay – Part 2
+ID / Slug: the_hunger_games_mockingjay_part_2_2015
+Kategori: FILM
+Tipe: film
+Tahun & Tanggal Rilis: 2015-11-20
+Durasi: 137 menit
+Rating: 6.5
+Sinopsis: Katniss and her allies launch a final campaign to overthrow President Snow and end the war.
+Studio: Lionsgate
+Negara: United States
+Status Film: Finished
+Status Bioskop: null
+Link Poster (Vertikal ~2:3): null
+Link Backdrop (Lanskap 16:9): null
+Link Trailer (YouTube): https://www.youtube.com/results?search_query=The+Hunger+Games:+Mockingjay+–+Part+2+official+trailer
+
+=== 2. GENRE ===
+Genre: Action, Adventure, Science Fiction, Drama
+
+=== 3. SUTRADARA & PRODUSER (people) ===
+Sutradara: Francis Lawrence
+  Tahun Lahir: null
+  Tempat Lahir: null
+  Bio Singkat: null
+Produser: Nina Jacobson; Jon Kilik
+  Tahun Lahir: null
+  Tempat Lahir: null
+  Bio Singkat: null
+
+=== 4. AKTOR / PEMAIN (Maksimal 5) ===
+1. Nama: Jennifer Lawrence
+   Karakter: Katniss Everdeen
+2. Nama: Josh Hutcherson
+   Karakter: Peeta Mellark
+3. Nama: Liam Hemsworth
+   Karakter: Gale Hawthorne
+4. Nama: Julianne Moore
+   Karakter: President Alma Coin
+5. Nama: Woody Harrelson
+   Karakter: Haymitch Abernathy
+
+=== 5. PROVIDER (provider_title) ===
+Pilihan Tersedia:
+- Streaming: Netflix, Amazon Prime Video, Disney+ Hotstar, Vidio, GoPlay, Catchplay+
+- Bioskop: Cinema XXI, CGV Cinemas, Cinépolis
+Provider Tayang: null (belum diverifikasi untuk wilayah Indonesia)
+------------------------------------------------------------------------------------------
+
+=== 1. DATA FILM (titles) ===
+Judul: The Hunger Games: The Ballad of Songbirds & Snakes
+ID / Slug: the_hunger_games_ballad_of_songbirds_and_snakes_2023
+Kategori: FILM
+Tipe: film
+Tahun & Tanggal Rilis: 2023-11-17
+Durasi: 157 menit
+Rating: 6.7
+Sinopsis: Young Coriolanus Snow mentors a tribute during the early years of the Hunger Games and becomes entangled in the events that shape his future.
+Studio: Lionsgate
+Negara: United States
+Status Film: Finished
+Status Bioskop: null
+Link Poster (Vertikal ~2:3): null
+Link Backdrop (Lanskap 16:9): null
+Link Trailer (YouTube): https://www.youtube.com/results?search_query=The+Hunger+Games:+The+Ballad+of+Songbirds+&+Snakes+official+trailer
+
+=== 2. GENRE ===
+Genre: Action, Adventure, Science Fiction, Drama
+
+=== 3. SUTRADARA & PRODUSER (people) ===
+Sutradara: Francis Lawrence
+  Tahun Lahir: null
+  Tempat Lahir: null
+  Bio Singkat: null
+Produser: Nina Jacobson; Brad Simpson
+  Tahun Lahir: null
+  Tempat Lahir: null
+  Bio Singkat: null
+
+=== 4. AKTOR / PEMAIN (Maksimal 5) ===
+1. Nama: Tom Blyth
+   Karakter: Coriolanus Snow
+2. Nama: Rachel Zegler
+   Karakter: Lucy Gray Baird
+3. Nama: Peter Dinklage
+   Karakter: Dean Casca Highbottom
+4. Nama: Hunter Schafer
+   Karakter: Tigris Snow
+5. Nama: Josh Andrés Rivera
+   Karakter: Sejanus Plinth
+
+=== 5. PROVIDER (provider_title) ===
+Pilihan Tersedia:
+- Streaming: Netflix, Amazon Prime Video, Disney+ Hotstar, Vidio, GoPlay, Catchplay+
+- Bioskop: Cinema XXI, CGV Cinemas, Cinépolis
+Provider Tayang: null (belum diverifikasi untuk wilayah Indonesia)
+------------------------------------------------------------------------------------------
+
+=== 1. DATA FILM (titles) ===
+Judul: Better Call Saul
+ID / Slug: better_call_saul
+Kategori: SERIES
+Tipe: series
+Tahun & Tanggal Rilis: 2015-02-08
+Durasi: 45 menit
+Rating: 9.0
+Sinopsis: A struggling lawyer gradually transforms into the morally compromised criminal attorney Saul Goodman.
+Studio: Sony Pictures Television; AMC
+Negara: United States
+Status Film: Finished
+Status Bioskop: null
+Link Poster (Vertikal ~2:3): null
+Link Backdrop (Lanskap 16:9): null
+Link Trailer (YouTube): https://www.youtube.com/results?search_query=Better+Call+Saul+official+trailer
+
+=== 2. GENRE ===
+Genre: Drama, Crime, Comedy
+
+=== 3. SUTRADARA & PRODUSER (people) ===
+Sutradara: Vince Gilligan; Peter Gould
+  Tahun Lahir: null
+  Tempat Lahir: null
+  Bio Singkat: null
+Produser: Vince Gilligan; Peter Gould
+  Tahun Lahir: null
+  Tempat Lahir: null
+  Bio Singkat: null
+
+=== 4. AKTOR / PEMAIN (Maksimal 5) ===
+1. Nama: Bob Odenkirk
+   Karakter: Jimmy McGill / Saul Goodman
+2. Nama: Rhea Seehorn
+   Karakter: Kim Wexler
+3. Nama: Jonathan Banks
+   Karakter: Mike Ehrmantraut
+4. Nama: Michael McKean
+   Karakter: Chuck McGill
+5. Nama: Giancarlo Esposito
+   Karakter: Gus Fring
+
+=== 5. PROVIDER (provider_title) ===
+Pilihan Tersedia:
+- Streaming: Netflix, Amazon Prime Video, Disney+ Hotstar, Vidio, GoPlay, Catchplay+
+- Bioskop: Cinema XXI, CGV Cinemas, Cinépolis
+Provider Tayang: null (belum diverifikasi untuk wilayah Indonesia)
+------------------------------------------------------------------------------------------
+
+=== 1. DATA FILM (titles) ===
+Judul: Gen V
+ID / Slug: gen_v
+Kategori: SERIES
+Tipe: series
+Tahun & Tanggal Rilis: 2023-09-29
+Durasi: 50 menit
+Rating: 7.7
+Sinopsis: Young superheroes at Godolkin University discover a hidden conspiracy while competing for fame and status.
+Studio: Sony Pictures Television; Amazon MGM Studios
+Negara: United States
+Status Film: Ongoing
+Status Bioskop: null
+Link Poster (Vertikal ~2:3): null
+Link Backdrop (Lanskap 16:9): null
+Link Trailer (YouTube): https://www.youtube.com/results?search_query=Gen+V+official+trailer
+
+=== 2. GENRE ===
+Genre: Action, Comedy, Drama, Science Fiction
+
+=== 3. SUTRADARA & PRODUSER (people) ===
+Sutradara: Michele Fazekas; Tara Butters
+  Tahun Lahir: null
+  Tempat Lahir: null
+  Bio Singkat: null
+Produser: Eric Kripke; Evan Goldberg; Seth Rogen; Michele Fazekas; Tara Butters
+  Tahun Lahir: null
+  Tempat Lahir: null
+  Bio Singkat: null
+
+=== 4. AKTOR / PEMAIN (Maksimal 5) ===
+1. Nama: Jaz Sinclair
+   Karakter: Marie Moreau
+2. Nama: Chance Perdomo
+   Karakter: Andre Anderson
+3. Nama: Lizze Broadway
+   Karakter: Emma Meyer
+4. Nama: Maddie Phillips
+   Karakter: Cate Dunlap
+5. Nama: London Thor / Derek Luh
+   Karakter: Jordan Li
+
+=== 5. PROVIDER (provider_title) ===
+Pilihan Tersedia:
+- Streaming: Netflix, Amazon Prime Video, Disney+ Hotstar, Vidio, GoPlay, Catchplay+
+- Bioskop: Cinema XXI, CGV Cinemas, Cinépolis
+Provider Tayang: null (belum diverifikasi untuk wilayah Indonesia)
+------------------------------------------------------------------------------------------
+
+=== 1. DATA FILM (titles) ===
+Judul: The Mandalorian and Grogu
+ID / Slug: the_mandalorian_and_grogu_2026
+Kategori: FILM
+Tipe: film
+Tahun & Tanggal Rilis: 2026-05-22
+Durasi: 132 menit
+Rating: 0
+Sinopsis: Din Djarin and Grogu are enlisted by the New Republic to confront Imperial warlords scattered across the galaxy.
+Studio: Lucasfilm; Walt Disney Pictures
+Negara: United States
+Status Film: Finished
+Status Bioskop: null
+Link Poster (Vertikal ~2:3): null
+Link Backdrop (Lanskap 16:9): null
+Link Trailer (YouTube): https://www.youtube.com/results?search_query=The+Mandalorian+and+Grogu+official+trailer
+
+=== 2. GENRE ===
+Genre: Action, Adventure, Science Fiction
+
+=== 3. SUTRADARA & PRODUSER (people) ===
+Sutradara: Jon Favreau
+  Tahun Lahir: null
+  Tempat Lahir: null
+  Bio Singkat: null
+Produser: Jon Favreau; Kathleen Kennedy; Dave Filoni; Ian Bryce
+  Tahun Lahir: null
+  Tempat Lahir: null
+  Bio Singkat: null
+
+=== 4. AKTOR / PEMAIN (Maksimal 5) ===
+1. Nama: Pedro Pascal
+   Karakter: Din Djarin
+2. Nama: Sigourney Weaver
+   Karakter: Character TBA
+3. Nama: Jeremy Allen White
+   Karakter: Rotta
+
+=== 5. PROVIDER (provider_title) ===
+Pilihan Tersedia:
+- Streaming: Netflix, Amazon Prime Video, Disney+ Hotstar, Vidio, GoPlay, Catchplay+
+- Bioskop: Cinema XXI, CGV Cinemas, Cinépolis
+Provider Tayang: null (belum diverifikasi untuk wilayah Indonesia)
+------------------------------------------------------------------------------------------
+
+=== 1. DATA FILM (titles) ===
+Judul: Demon Slayer: Kimetsu no Yaiba – The Movie: Mugen Train
+ID / Slug: demon_slayer_mugen_train_2020
+Kategori: ANIMATION
+Tipe: animation
+Tahun & Tanggal Rilis: 2020-10-16
+Durasi: 117 menit
+Rating: 8.2
+Sinopsis: Tanjiro and his companions board the Mugen Train to investigate disappearances and encounter a powerful demon alongside Flame Hashira Kyojuro Rengoku.
+Studio: ufotable; Aniplex; Shueisha
+Negara: Japan
+Status Film: Finished
+Status Bioskop: null
+Link Poster (Vertikal ~2:3): null
+Link Backdrop (Lanskap 16:9): null
+Link Trailer (YouTube): https://www.youtube.com/results?search_query=Demon+Slayer:+Kimetsu+no+Yaiba+–+The+Movie:+Mugen+Train+official+trailer
+
+=== 2. GENRE ===
+Genre: Animation, Action, Adventure, Fantasy
+
+=== 3. SUTRADARA & PRODUSER (people) ===
+Sutradara: Haruo Sotozaki
+  Tahun Lahir: null
+  Tempat Lahir: null
+  Bio Singkat: null
+Produser: Akifumi Fujio; Masanori Miyake; Yuma Takahashi
+  Tahun Lahir: null
+  Tempat Lahir: null
+  Bio Singkat: null
+
+=== 4. AKTOR / PEMAIN (Maksimal 5) ===
+1. Nama: Natsuki Hanae
+   Karakter: Tanjiro Kamado
+2. Nama: Akari Kito
+   Karakter: Nezuko Kamado
+3. Nama: Hiro Shimono
+   Karakter: Zenitsu Agatsuma
+4. Nama: Yoshitsugu Matsuoka
+   Karakter: Inosuke Hashibira
+5. Nama: Satoshi Hino
+   Karakter: Kyojuro Rengoku
+
+=== 5. PROVIDER (provider_title) ===
+Pilihan Tersedia:
+- Streaming: Netflix, Amazon Prime Video, Disney+ Hotstar, Vidio, GoPlay, Catchplay+
+- Bioskop: Cinema XXI, CGV Cinemas, Cinépolis
+Provider Tayang: null (belum diverifikasi untuk wilayah Indonesia)
+------------------------------------------------------------------------------------------
+
+=== 1. DATA FILM (titles) ===
+Judul: Demon Slayer: Kimetsu no Yaiba – Infinity Castle
+ID / Slug: demon_slayer_infinity_castle_2025
+Kategori: ANIMATION
+Tipe: animation
+Tahun & Tanggal Rilis: 2025-07-18
+Durasi: 155 menit
+Rating: 0
+Sinopsis: The Demon Slayer Corps enters Infinity Castle for the final confrontation against Muzan Kibutsuji and the Upper Rank demons.
+Studio: ufotable; Aniplex; Shueisha
+Negara: Japan
+Status Film: Finished
+Status Bioskop: null
+Link Poster (Vertikal ~2:3): null
+Link Backdrop (Lanskap 16:9): null
+Link Trailer (YouTube): https://www.youtube.com/results?search_query=Demon+Slayer:+Kimetsu+no+Yaiba+–+Infinity+Castle+official+trailer
+
+=== 2. GENRE ===
+Genre: Animation, Action, Adventure, Fantasy
+
+=== 3. SUTRADARA & PRODUSER (people) ===
+Sutradara: Haruo Sotozaki
+  Tahun Lahir: null
+  Tempat Lahir: null
+  Bio Singkat: null
+Produser: Akifumi Fujio; Masanori Miyake; Yuma Takahashi
+  Tahun Lahir: null
+  Tempat Lahir: null
+  Bio Singkat: null
+
+=== 4. AKTOR / PEMAIN (Maksimal 5) ===
+1. Nama: Natsuki Hanae
+   Karakter: Tanjiro Kamado
+2. Nama: Toshihiko Seki
+   Karakter: Muzan Kibutsuji
+3. Nama: Akira Ishida
+   Karakter: Akaza
+4. Nama: Takahiro Sakurai
+   Karakter: Giyu Tomioka
+5. Nama: Saori Hayami
+   Karakter: Shinobu Kocho
+
+=== 5. PROVIDER (provider_title) ===
+Pilihan Tersedia:
+- Streaming: Netflix, Amazon Prime Video, Disney+ Hotstar, Vidio, GoPlay, Catchplay+
+- Bioskop: Cinema XXI, CGV Cinemas, Cinépolis
+Provider Tayang: null (belum diverifikasi untuk wilayah Indonesia)
+------------------------------------------------------------------------------------------
+
+=== 1. DATA FILM (titles) ===
+Judul: Toy Story 2
+ID / Slug: toy_story_2_1999
+Kategori: ANIMATION
+Tipe: animation
+Tahun & Tanggal Rilis: 1999-11-24
+Durasi: 92 menit
+Rating: 7.9
+Sinopsis: Woody is taken by a toy collector, prompting Buzz and the other toys to embark on a rescue mission.
+Studio: Pixar Animation Studios; Walt Disney Pictures
+Negara: United States
+Status Film: Finished
+Status Bioskop: null
+Link Poster (Vertikal ~2:3): null
+Link Backdrop (Lanskap 16:9): null
+Link Trailer (YouTube): https://www.youtube.com/results?search_query=Toy+Story+2+official+trailer
+
+=== 2. GENRE ===
+Genre: Animation, Adventure, Comedy, Family
+
+=== 3. SUTRADARA & PRODUSER (people) ===
+Sutradara: John Lasseter
+  Tahun Lahir: null
+  Tempat Lahir: null
+  Bio Singkat: null
+Produser: Helene Plotkin; Karen Robert Jackson
+  Tahun Lahir: null
+  Tempat Lahir: null
+  Bio Singkat: null
+
+=== 4. AKTOR / PEMAIN (Maksimal 5) ===
+1. Nama: Tom Hanks
+   Karakter: Woody
+2. Nama: Tim Allen
+   Karakter: Buzz Lightyear
+3. Nama: Joan Cusack
+   Karakter: Jessie
+4. Nama: Kelsey Grammer
+   Karakter: Stinky Pete
+5. Nama: Don Rickles
+   Karakter: Mr. Potato Head
+
+=== 5. PROVIDER (provider_title) ===
+Pilihan Tersedia:
+- Streaming: Netflix, Amazon Prime Video, Disney+ Hotstar, Vidio, GoPlay, Catchplay+
+- Bioskop: Cinema XXI, CGV Cinemas, Cinépolis
+Provider Tayang: null (belum diverifikasi untuk wilayah Indonesia)
+------------------------------------------------------------------------------------------
+
+=== 1. DATA FILM (titles) ===
+Judul: Toy Story 3
+ID / Slug: toy_story_3_2010
+Kategori: ANIMATION
+Tipe: animation
+Tahun & Tanggal Rilis: 2010-06-18
+Durasi: 103 menit
+Rating: 8.3
+Sinopsis: Andy's toys are accidentally sent to a daycare center as he prepares to leave for college.
+Studio: Pixar Animation Studios; Walt Disney Pictures
+Negara: United States
+Status Film: Finished
+Status Bioskop: null
+Link Poster (Vertikal ~2:3): null
+Link Backdrop (Lanskap 16:9): null
+Link Trailer (YouTube): https://www.youtube.com/results?search_query=Toy+Story+3+official+trailer
+
+=== 2. GENRE ===
+Genre: Animation, Adventure, Comedy, Family
+
+=== 3. SUTRADARA & PRODUSER (people) ===
+Sutradara: Lee Unkrich
+  Tahun Lahir: null
+  Tempat Lahir: null
+  Bio Singkat: null
+Produser: Darla K. Anderson
+  Tahun Lahir: null
+  Tempat Lahir: null
+  Bio Singkat: null
+
+=== 4. AKTOR / PEMAIN (Maksimal 5) ===
+1. Nama: Tom Hanks
+   Karakter: Woody
+2. Nama: Tim Allen
+   Karakter: Buzz Lightyear
+3. Nama: Joan Cusack
+   Karakter: Jessie
+4. Nama: Ned Beatty
+   Karakter: Lotso
+5. Nama: Michael Keaton
+   Karakter: Ken
+
+=== 5. PROVIDER (provider_title) ===
+Pilihan Tersedia:
+- Streaming: Netflix, Amazon Prime Video, Disney+ Hotstar, Vidio, GoPlay, Catchplay+
+- Bioskop: Cinema XXI, CGV Cinemas, Cinépolis
+Provider Tayang: null (belum diverifikasi untuk wilayah Indonesia)
+------------------------------------------------------------------------------------------
+
+=== 1. DATA FILM (titles) ===
+Judul: Toy Story 4
+ID / Slug: toy_story_4_2019
+Kategori: ANIMATION
+Tipe: animation
+Tahun & Tanggal Rilis: 2019-06-21
+Durasi: 100 menit
+Rating: 7.7
+Sinopsis: Woody and the toys accompany Bonnie on a road trip and meet Forky, a toy struggling to understand his identity.
+Studio: Pixar Animation Studios; Walt Disney Pictures
+Negara: United States
+Status Film: Finished
+Status Bioskop: null
+Link Poster (Vertikal ~2:3): null
+Link Backdrop (Lanskap 16:9): null
+Link Trailer (YouTube): https://www.youtube.com/results?search_query=Toy+Story+4+official+trailer
+
+=== 2. GENRE ===
+Genre: Animation, Adventure, Comedy, Family
+
+=== 3. SUTRADARA & PRODUSER (people) ===
+Sutradara: Josh Cooley
+  Tahun Lahir: null
+  Tempat Lahir: null
+  Bio Singkat: null
+Produser: Mark Nielsen; Jonas Rivera
+  Tahun Lahir: null
+  Tempat Lahir: null
+  Bio Singkat: null
+
+=== 4. AKTOR / PEMAIN (Maksimal 5) ===
+1. Nama: Tom Hanks
+   Karakter: Woody
+2. Nama: Tim Allen
+   Karakter: Buzz Lightyear
+3. Nama: Annie Potts
+   Karakter: Bo Peep
+4. Nama: Tony Hale
+   Karakter: Forky
+5. Nama: Keegan-Michael Key
+   Karakter: Ducky
+
+=== 5. PROVIDER (provider_title) ===
+Pilihan Tersedia:
+- Streaming: Netflix, Amazon Prime Video, Disney+ Hotstar, Vidio, GoPlay, Catchplay+
+- Bioskop: Cinema XXI, CGV Cinemas, Cinépolis
+Provider Tayang: null (belum diverifikasi untuk wilayah Indonesia)
+------------------------------------------------------------------------------------------
+
+=== 1. DATA FILM (titles) ===
+Judul: Toy Story 5
+ID / Slug: toy_story_5_2026
+Kategori: ANIMATION
+Tipe: animation
+Tahun & Tanggal Rilis: 2026-06-19
+Durasi: 102 menit
+Rating: 0
+Sinopsis: The toys face a new challenge as technology changes the way Bonnie spends her playtime.
+Studio: Pixar Animation Studios; Walt Disney Pictures
+Negara: United States
+Status Film: Finished
+Status Bioskop: null
+Link Poster (Vertikal ~2:3): null
+Link Backdrop (Lanskap 16:9): null
+Link Trailer (YouTube): https://www.youtube.com/results?search_query=Toy+Story+5+official+trailer
+
+=== 2. GENRE ===
+Genre: Animation, Adventure, Comedy, Family
+
+=== 3. SUTRADARA & PRODUSER (people) ===
+Sutradara: Andrew Stanton
+  Tahun Lahir: null
+  Tempat Lahir: null
+  Bio Singkat: null
+Produser: Lindsey Collins
+  Tahun Lahir: null
+  Tempat Lahir: null
+  Bio Singkat: null
+
+=== 4. AKTOR / PEMAIN (Maksimal 5) ===
+1. Nama: Tom Hanks
+   Karakter: Woody
+2. Nama: Tim Allen
+   Karakter: Buzz Lightyear
+3. Nama: Joan Cusack
+   Karakter: Jessie
+4. Nama: Tony Hale
+   Karakter: Forky
+5. Nama: Greta Lee
+   Karakter: Lillypad
+
+=== 5. PROVIDER (provider_title) ===
+Pilihan Tersedia:
+- Streaming: Netflix, Amazon Prime Video, Disney+ Hotstar, Vidio, GoPlay, Catchplay+
+- Bioskop: Cinema XXI, CGV Cinemas, Cinépolis
+Provider Tayang: null (belum diverifikasi untuk wilayah Indonesia)
+------------------------------------------------------------------------------------------
+
+=== 1. DATA FILM (titles) ===
+Judul: Finding Dory
+ID / Slug: finding_dory_2016
+Kategori: ANIMATION
+Tipe: animation
+Tahun & Tanggal Rilis: 2016-06-17
+Durasi: 97 menit
+Rating: 7.3
+Sinopsis: Dory sets out to find her family, discovering memories and friends along the way.
+Studio: Pixar Animation Studios; Walt Disney Pictures
+Negara: United States
+Status Film: Finished
+Status Bioskop: null
+Link Poster (Vertikal ~2:3): null
+Link Backdrop (Lanskap 16:9): null
+Link Trailer (YouTube): https://www.youtube.com/results?search_query=Finding+Dory+official+trailer
+
+=== 2. GENRE ===
+Genre: Animation, Adventure, Comedy, Family
+
+=== 3. SUTRADARA & PRODUSER (people) ===
+Sutradara: Andrew Stanton; Angus MacLane
+  Tahun Lahir: null
+  Tempat Lahir: null
+  Bio Singkat: null
+Produser: Lindsey Collins
+  Tahun Lahir: null
+  Tempat Lahir: null
+  Bio Singkat: null
+
+=== 4. AKTOR / PEMAIN (Maksimal 5) ===
+1. Nama: Ellen DeGeneres
+   Karakter: Dory
+2. Nama: Albert Brooks
+   Karakter: Marlin
+3. Nama: Ed O'Neill
+   Karakter: Hank
+4. Nama: Kaitlin Olson
+   Karakter: Destiny
+5. Nama: Ty Burrell
+   Karakter: Bailey
+
+=== 5. PROVIDER (provider_title) ===
+Pilihan Tersedia:
+- Streaming: Netflix, Amazon Prime Video, Disney+ Hotstar, Vidio, GoPlay, Catchplay+
+- Bioskop: Cinema XXI, CGV Cinemas, Cinépolis
+Provider Tayang: null (belum diverifikasi untuk wilayah Indonesia)
+------------------------------------------------------------------------------------------
+
+=== 1. DATA FILM (titles) ===
+Judul: Inside Out 2
+ID / Slug: inside_out_2_2024
+Kategori: ANIMATION
+Tipe: animation
+Tahun & Tanggal Rilis: 2024-06-14
+Durasi: 96 menit
+Rating: 7.6
+Sinopsis: As Riley enters adolescence, new emotions arrive and disrupt the familiar headquarters inside her mind.
+Studio: Pixar Animation Studios; Walt Disney Pictures
+Negara: United States
+Status Film: Finished
+Status Bioskop: null
+Link Poster (Vertikal ~2:3): null
+Link Backdrop (Lanskap 16:9): null
+Link Trailer (YouTube): https://www.youtube.com/results?search_query=Inside+Out+2+official+trailer
+
+=== 2. GENRE ===
+Genre: Animation, Adventure, Comedy, Family
+
+=== 3. SUTRADARA & PRODUSER (people) ===
+Sutradara: Kelsey Mann
+  Tahun Lahir: null
+  Tempat Lahir: null
+  Bio Singkat: null
+Produser: Mark Nielsen
+  Tahun Lahir: null
+  Tempat Lahir: null
+  Bio Singkat: null
+
+=== 4. AKTOR / PEMAIN (Maksimal 5) ===
+1. Nama: Amy Poehler
+   Karakter: Joy
+2. Nama: Phyllis Smith
+   Karakter: Sadness
+3. Nama: Maya Hawke
+   Karakter: Anxiety
+4. Nama: Kensington Tallman
+   Karakter: Riley
+5. Nama: Lewis Black
+   Karakter: Anger
+
+=== 5. PROVIDER (provider_title) ===
+Pilihan Tersedia:
+- Streaming: Netflix, Amazon Prime Video, Disney+ Hotstar, Vidio, GoPlay, Catchplay+
+- Bioskop: Cinema XXI, CGV Cinemas, Cinépolis
+Provider Tayang: null (belum diverifikasi untuk wilayah Indonesia)
+------------------------------------------------------------------------------------------
+
+=== 1. DATA FILM (titles) ===
+Judul: Zootopia 2
+ID / Slug: zootopia_2_2025
+Kategori: ANIMATION
+Tipe: animation
+Tahun & Tanggal Rilis: 2025-11-26
+Durasi: 108 menit
+Rating: 0
+Sinopsis: Judy Hopps and Nick Wilde investigate a new mystery involving a reptile newcomer in Zootopia.
+Studio: Walt Disney Animation Studios; Walt Disney Pictures
+Negara: United States
+Status Film: Finished
+Status Bioskop: null
+Link Poster (Vertikal ~2:3): null
+Link Backdrop (Lanskap 16:9): null
+Link Trailer (YouTube): https://www.youtube.com/results?search_query=Zootopia+2+official+trailer
+
+=== 2. GENRE ===
+Genre: Animation, Adventure, Comedy, Mystery, Family
+
+=== 3. SUTRADARA & PRODUSER (people) ===
+Sutradara: Jared Bush; Byron Howard
+  Tahun Lahir: null
+  Tempat Lahir: null
+  Bio Singkat: null
+Produser: Yvett Merino
+  Tahun Lahir: null
+  Tempat Lahir: null
+  Bio Singkat: null
+
+=== 4. AKTOR / PEMAIN (Maksimal 5) ===
+1. Nama: Ginnifer Goodwin
+   Karakter: Judy Hopps
+2. Nama: Jason Bateman
+   Karakter: Nick Wilde
+3. Nama: Ke Huy Quan
+   Karakter: Gary De'Snake
+4. Nama: Fortune Feimster
+   Karakter: Nibbles
+5. Nama: Shakira
+   Karakter: Gazelle
+
+=== 5. PROVIDER (provider_title) ===
+Pilihan Tersedia:
+- Streaming: Netflix, Amazon Prime Video, Disney+ Hotstar, Vidio, GoPlay, Catchplay+
+- Bioskop: Cinema XXI, CGV Cinemas, Cinépolis
+Provider Tayang: null (belum diverifikasi untuk wilayah Indonesia)
+------------------------------------------------------------------------------------------
