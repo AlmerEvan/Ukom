@@ -2,19 +2,42 @@
 
 namespace Database\Seeders;
 
-use App\Models\CinemaApplication;
-use App\Models\User;
 use Illuminate\Database\Seeder;
-use Illuminate\Support\Facades\Hash;
 
+/**
+ * Satu perintah untuk menyiapkan seluruh data demo:
+ *
+ *     php artisan migrate:fresh --seed
+ *
+ * Urutan seeder penting:
+ * 1. Katalog film + relasi (genre, pemain, film serupa)
+ * 2. Provider & bioskop beserta studio dan kursinya
+ * 3. Akun demo (admin & pengguna)
+ * 4. Pemilik bioskop + pengajuan film tiap bioskop
+ * 5. Jadwal tayang 7 hari ke depan
+ */
 class DatabaseSeeder extends Seeder
 {
     public function run(): void
     {
-        // Seeder khusus untuk dataset baru agar data lama tidak tertimpa/berubah
         $this->call([
+            // 1. Katalog film
+            FilmVerseSeeder::class,
             FilmverseMovieDatasetSeeder::class,
             RelatedAndSimilarMoviesSeeder::class,
+            CinemaAndComingSoonSeeder::class,
+
+            // 2. Bioskop, studio, dan kursi
+            TicketingSeeder::class,
+
+            // 3. Akun demo (admin, pengguna)
+            DemoAccountsSeeder::class,
+
+            // 4. Pemilik bioskop + film yang diajukan tiap bioskop
+            CinemaOwnerSeeder::class,
+
+            // 5. Jadwal tayang 7 hari ke depan
+            ShowtimeScheduleSeeder::class,
         ]);
     }
 }

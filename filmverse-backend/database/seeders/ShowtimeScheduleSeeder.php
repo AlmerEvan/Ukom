@@ -6,19 +6,23 @@ use App\Models\Cinema;
 use App\Models\FilmSubmission;
 use App\Models\Showtime;
 use App\Models\Title;
+use App\Support\TitleAvailability;
 use Carbon\Carbon;
 use Illuminate\Database\Seeder;
 
 /**
- * Jadwal tayang demo: 1 - 7 Desember 2026 untuk semua bioskop yang punya pemilik.
+ * Jadwal tayang demo: 7 hari ke depan (hari ini s/d hari ke-6) untuk semua
+ * bioskop yang sudah punya pemilik.
  *
- * Untuk setiap studio di bioskop tersebut dibuat 4 jam tayang per hari
- * (11:00, 14:00, 17:00, 20:00) dengan film yang sudah disetujui untuk bioskop itu.
- * Aman dijalankan berulang: memakai firstOrCreate pada (studio_id, start_time).
+ * Tanggal dibuat relatif terhadap hari seeder dijalankan supaya setelah clone
+ * repository aplikasi langsung menampilkan film yang sedang tayang.
+ *
+ * Untuk setiap studio dibuat 4 jam tayang per hari (11:00, 14:00, 17:00, 20:00)
+ * dengan film yang sudah disetujui untuk bioskop tersebut.
+ * Aman dijalankan berulang: memakai pengecekan (studio_id, start_time).
  */
 class ShowtimeScheduleSeeder extends Seeder
 {
-    private const START_DATE  = '2026-12-01';
     private const TOTAL_DAYS  = 7;
     private const SLOTS       = ['11:00', '14:00', '17:00', '20:00'];
     private const BASE_PRICE  = 45000;
@@ -29,7 +33,8 @@ class ShowtimeScheduleSeeder extends Seeder
         $created = 0;
         $skipped = 0;
 
-        $firstDay = Carbon::parse(self::START_DATE)->startOfDay();
+        // Mulai dari hari ini supaya daftar "Now Playing" tidak kosong.
+        $firstDay = Carbon::today();
 
         $cinemas = Cinema::whereNotNull('owner_id')
             ->with('studios')
@@ -94,6 +99,9 @@ class ShowtimeScheduleSeeder extends Seeder
                 }
             }
         }
+
+        // Film dianggap tayang bila punya jadwal aktif (lihat TitleAvailability).
+        TitleAvailability::syncAll();
 
         $this->command?->info("Showtime demo dibuat: {$created} jadwal, dilewati (sudah ada): {$skipped}");
     }

@@ -9,6 +9,11 @@ class TurnstileService
 {
     public function verify(string $token): bool
     {
+        // Captcha bisa dimatikan (mis. demo di jaringan tanpa internet).
+        if (!config('services.turnstile.enabled', true)) {
+            return true;
+        }
+
         $secret = config('services.turnstile.secret_key');
         if (! is_string($secret) || trim($secret) === '') {
             throw new TurnstileUnavailableException('Turnstile secret key is not configured.');

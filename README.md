@@ -105,24 +105,31 @@ Ukom/
 
 ## 4. Prasyarat
 
-- PHP 8.2+ dan Composer
-- MySQL/MariaDB (Laragon/XAMPP)
-- Android Studio (JDK 17) untuk build aplikasi
-- Ekstensi PHP **GD** (untuk thumbnail poster) — opsional, lihat bagian 5.6
+| Kebutuhan | Keterangan |
+|---|---|
+| **PHP 8.2+** | Laragon / XAMPP sudah cukup (`php -v`) |
+| **Composer** | `composer -V` |
+| **MySQL / MariaDB** | Ikut Laragon/XAMPP. Bisa juga memakai SQLite tanpa instalasi apa pun |
+| **Android Studio** (JDK 17) | Untuk build aplikasi Android |
+| Ekstensi PHP **GD** | Opsional, hanya untuk membuat thumbnail poster |
 
 ---
 
-## 5. Menjalankan Backend
+## 5. Menjalankan Backend (± 5 menit)
 
-### 5.1 Instalasi
+### 5.1 Clone & install
+
 ```bash
-cd filmverse-backend
+git clone https://github.com/AlmerEvan/Ukom.git
+cd Ukom/filmverse-backend
+
 composer install
-cp .env.example .env        # lalu sesuaikan kredensial di bawah
+cp .env.example .env          # Windows: copy .env.example .env
 php artisan key:generate
 ```
 
-Isi `.env` minimal:
+Isi bagian penting di `.env`:
+
 ```env
 APP_NAME="FilmVerse Admin"
 APP_URL=http://127.0.0.1:8000
@@ -135,85 +142,109 @@ DB_DATABASE=filmverse
 DB_USERNAME=root
 DB_PASSWORD=
 
-MAIL_MAILER=smtp            # dipakai untuk OTP email
+MAIL_MAILER=log              # OTP tampil di storage/logs/laravel.log untuk demo
 ```
 
-### 5.2 Buat database & migrasi
+> Tidak punya MySQL? Pakai SQLite: `DB_CONNECTION=sqlite`, lalu buat file kosong
+> `filmverse-backend/database/database.sqlite` (tidak perlu mengisi host/user).
+
+**Captcha (Cloudflare Turnstile).** `.env.example` sudah memakai *test key* resmi Cloudflare yang selalu lolos,
+jadi login bisa langsung dipakai. Bila demo **tanpa internet**, set `TURNSTILE_ENABLED=false` agar verifikasi captcha dilewati.
+Untuk memakai key sendiri: daftar di dash.cloudflare.com → Turnstile, lalu isi `TURNSTILE_SITE_KEY` & `TURNSTILE_SECRET_KEY`.
+
+### 5.2 Buat database, lalu isi semua data demo (satu perintah)
+
 ```bash
 mysql -u root -e "CREATE DATABASE filmverse CHARACTER SET utf8mb4 COLLATE utf8mb4_unicode_ci;"
-php artisan migrate
-php artisan db:seed                       # data film + bioskop + studio + jadwal
-php artisan storage:link                  # agar /storage/... bisa diakses
+
+php artisan migrate:fresh --seed     # semua tabel + seluruh data demo
+php artisan storage:link             # supaya /storage/... bisa diakses
 ```
 
-Seeder tambahan (opsional, urut):
-```bash
-php artisan db:seed --class=CinemaAndComingSoonSeeder
-php artisan db:seed --class=CinemaOwnerSeeder
-php artisan db:seed --class=TicketingSeeder
-php artisan db:seed --class=ShowtimeScheduleSeeder   # jadwal demo 1-7 Desember untuk bioskop milik owner
-```
+`migrate:fresh --seed` menjalankan seeder berurutan (`DatabaseSeeder`):
+
+1. `FilmVerseSeeder` + `FilmverseMovieDatasetSeeder` + `RelatedAndSimilarMoviesSeeder` — katalog film, genre, pemain, film serupa
+2. `CinemaAndComingSoonSeeder` — film Now Playing & Coming Soon
+3. `TicketingSeeder` — provider + **6 bioskop**, studio, dan kursi
+4. `DemoAccountsSeeder` — akun **admin** dan **user** demo
+5. `CinemaOwnerSeeder` — 6 akun pemilik bioskop + pengajuan film tiap bioskop
+6. `ShowtimeScheduleSeeder` — **jadwal tayang 7 hari ke depan** (mulai hari ini, 4 jam per studio per hari)
+
+Hasil yang didapat: **±81 film** (6 berstatus Now Playing), **6 bioskop**, **15 studio**, **±900 kursi**, dan **±945 jadwal** — aplikasi langsung bisa dipakai seperti saat demo.
 
 ### 5.3 Jalankan server
+
 ```bash
 php artisan serve --host=0.0.0.0 --port=8000
 ```
+
 - Web admin: `http://127.0.0.1:8000/admin`
 - API: `http://127.0.0.1:8000/api`
 
-### 5.4 Akun demo
-| Peran | Email | Password | Keterangan |
+### 5.4 Akun demo (sudah otomatis dibuat)
+
+| Peran | Email | Password | Untuk |
 |---|---|---|---|
-| Cinema Owner | `owner.ciplaz@filmverse.com` | `owner123` | dibuat oleh `CinemaOwnerSeeder` |
-| Akun user | — | — | daftar sendiri dari aplikasi (OTP) |
+| Admin | `admin@filmverse.com` | `admin123` | Web admin `http://127.0.0.1:8000/admin` |
+| Pengguna | `user@filmverse.com` | `user123` | Aplikasi Android |
+| Pemilik bioskop | `owner.ciplaz@filmverse.com` | `owner123` | Aplikasi Android (pemilik **Ciplaz Sidoarjo XXI**) |
 
-Akun admin tidak ikut ter-seed. Buat sekali dengan:
-```bash
-php artisan tinker --execute='
-App\Models\User::firstOrCreate(
-  ["email" => "admin@filmverse.com"],
-  ["name" => "Administrator", "password" => bcrypt("admin123"),
-   "role" => "admin", "is_active" => true, "is_verified" => true,
-   "status" => "active"]
-);'
-```
-Lalu login web admin: `admin@filmverse.com` / `admin123`.
+Pemilik bioskop lain: `owner.ciputra@…`, `owner.cinepolis.lippo@…`, `owner.cinepolis.cito@…`, `owner.cgv.marvell@…`, `owner.cgv.bgjunction@…` (domain `@filmverse.com`, password `owner123`).
 
-### 5.5 Thumbnail poster (opsional, mempercepat gambar)
+Ingin akun pengguna sendiri? Daftar dari aplikasi. Pada demo, kode OTP juga tercetak di `storage/logs/laravel.log` dan ditampilkan pada toast bila `APP_DEBUG=true`.
+
+### 5.5 Reset data demo
+
 ```bash
-# butuh PHP dengan ekstensi GD + WebP (mis. PHP Laragon)
-php tools/gen_thumbs.php
+php artisan migrate:fresh --seed
 ```
-Menghasilkan `storage/app/public/uploads/posters/thumbs/*.webp` (300×450). File asli tidak diubah; aplikasi otomatis memakai thumbnail dan kembali ke poster asli bila thumbnail tidak ada.
+
+Semua data dihapus lalu diisi ulang (jadwal selalu dimulai dari hari ini).
+
+### 5.6 Thumbnail poster (opsional)
+
+Poster asli **sudah ikut di repository** (`storage/app/public/uploads/…`), jadi gambar langsung tampil. Thumbnail hanya untuk mempercepat pemuatan dan menghemat kuota:
+
+```bash
+php tools/gen_thumbs.php     # butuh PHP dengan ekstensi GD + WebP (Laragon sudah punya)
+```
 
 ---
 
 ## 6. Menjalankan Aplikasi Android
 
-1. Buka `filmverse-frontend/` di Android Studio, tunggu Gradle sync.
-2. Atur base URL API di:
-   `app/src/main/java/com/example/filmversefe/data/api/RetrofitClient.kt`
+1. Buka folder `filmverse-frontend/` di **Android Studio**, tunggu Gradle sync selesai.
+2. Atur alamat API di
+   `app/src/main/java/com/example/filmversefe/data/api/RetrofitClient.kt`:
    ```kotlin
-   const val BASE_URL = "http://192.168.43.26:8000/api/"   // Wi-Fi LAN (HP & laptop satu jaringan)
+   const val BASE_URL = "http://192.168.43.26:8000/api/"   // HP & laptop di Wi-Fi yang sama
    ```
-   Emulator: `http://10.0.2.2:8000/api/`
-   Perangkat via USB: `adb reverse tcp:8000 tcp:8000` lalu `http://127.0.0.1:8000/api/`
-3. Build & install:
-   ```bash
-   ./gradlew assembleDebug
-   adb install -r app/build/outputs/apk/debug/app-debug.apk
-   ```
-4. Jalankan backend (`php artisan serve --host=0.0.0.0 --port=8000`) sebelum membuka aplikasi.
+   - Emulator Android Studio → `http://10.0.2.2:8000/api/`
+   - HP via kabel USB → `adb reverse tcp:8000 tcp:8000`, lalu `http://127.0.0.1:8000/api/`
+   - Alamat IP laptop bisa dilihat dengan `ipconfig` (Windows) / `ip a` (Linux/Mac).
+3. Backend harus berjalan (`php artisan serve --host=0.0.0.0 --port=8000`) sebelum aplikasi dibuka.
+4. Jalankan aplikasi (Run ▶), lalu login dengan `user@filmverse.com` / `user123`
+   atau `owner.ciplaz@filmverse.com` / `owner123` untuk mode pemilik bioskop.
+
+Build lewat terminal (opsional):
+
+```bash
+./gradlew assembleDebug
+adb install -r app/build/outputs/apk/debug/app-debug.apk
+```
 
 ### 6.1 Memakai ngrok (opsional, untuk akses dari luar jaringan lokal)
 1. `ngrok http 8000` → salin URL HTTPS.
 2. Set `BASE_URL` ke `https://<domain-ngrok>/api/` (harus diakhiri `/`).
    Interceptor sudah otomatis mengirim header `ngrok-skip-browser-warning`.
 3. Set `APP_URL` di `.env` ke URL ngrok agar gambar/poster ikut benar.
-4. Untuk demo di sekolah, **Wi-Fi LAN lebih disarankan** (lebih cepat dan tidak butuh internet).
+4. Untuk demo di sekolah, **Wi-Fi LAN lebih disarankan** (lebih cepat, tanpa internet).
+
+### 6.2 Login dari perangkat baru (OTP)
+Login email + password langsung masuk bila perangkatnya sama dan terakhir dipakai < 30 hari.
+Dari perangkat lain, aplikasi meminta kode OTP yang dikirim ke email (atau tercetak di log saat `APP_DEBUG=true`).
 
 ---
-
 ## 7. Alur Demo (5 menit)
 
 **A. Aplikasi — pengguna**
@@ -264,8 +295,24 @@ Aturan bisnis penting:
 
 ---
 
-## 9. Pengujian
+---
 
+## 9. Kalau ada masalah saat mencoba
+
+| Gejala | Penyebab & solusi |
+|---|---|
+| Aplikasi "Network error" / data kosong | Backend belum jalan atau `BASE_URL` salah. Jalankan `php artisan serve --host=0.0.0.0 --port=8000`, lalu pastikan IP di `RetrofitClient.kt` sama dengan IP laptop (`ipconfig`). HP & laptop harus satu Wi-Fi. |
+| Poster/gambar tidak muncul | `php artisan storage:link` belum dijalankan. |
+| Halaman admin putih / error 500 | `APP_KEY` kosong (`php artisan key:generate`) atau folder `storage/` tidak bisa ditulis. |
+| Login/daftar gagal "CAPTCHA verification" | Tidak ada internet → set `TURNSTILE_ENABLED=false` di `.env`, lalu `php artisan config:clear`. |
+| Error "could not find driver" (MySQL) | Ekstensi `pdo_mysql` belum aktif — pakai PHP bawaan Laragon/XAMPP, atau pindah ke SQLite. |
+| Data jadwal kosong / "Now Playing" kosong | Jalankan `php artisan migrate:fresh --seed` (jadwal dibuat mulai hari ini). |
+| OTP tidak masuk email | Pada demo, `MAIL_MAILER=log`: kode OTP ada di `filmverse-backend/storage/logs/laravel.log` dan di toast aplikasi saat `APP_DEBUG=true`. |
+| Sudah login tapi diminta OTP terus | Perangkat baru dianggap perlu verifikasi. Masukkan kode dari log, atau kosongkan tabel `trusted_devices`. |
+
+---
+
+## 10. Pengujian
 ```bash
 cd filmverse-backend
 php artisan test          # 38 lolos, 3 gagal (lihat bagian 10)
@@ -288,7 +335,7 @@ Laporan hasil uji (HTML): `artifacts/reports/filmverse-flow-test.html`
 
 ---
 
-## 10. Batasan & Catatan
+## 11. Batasan & Catatan
 
 - **Pembayaran dan tiket tidak dipakai secara nyata** pada demo; Midtrans hanya konfigurasi sandbox.
 - Jadwal yang jam tayangnya sudah lewat **otomatis dinonaktifkan** (`is_active = false`) saat daftar jadwal dibuka — data tidak dihapus agar riwayat booking/tiket tetap utuh.
@@ -301,7 +348,7 @@ Laporan hasil uji (HTML): `artifacts/reports/filmverse-flow-test.html`
 
 ---
 
-## 11. Dokumentasi Tambahan
+## 12. Dokumentasi Tambahan
 
 - `CLAUDE.md` — aturan kerja & konvensi proyek (backend: controller tipis + service, Android: MVVM, tema warna wajib).
 - `filmverse-backend/docs/` — catatan analisis frontend & konteks proyek.
